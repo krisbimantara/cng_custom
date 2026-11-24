@@ -1,0 +1,114 @@
+app_name = "cng_custom"
+app_title = "CNG Custom"
+app_publisher = "CNG"
+app_description = "Custom app ERPNext v16 untuk PT Cakra Niaga Gunatama (daur ulang plastik)"
+app_email = "dev@cng.local"
+app_license = "mit"
+
+required_apps = ["erpnext"]
+
+# Fixtures: custom fields, property setters, stock entry types and site sidebars owned by this app.
+fixtures = [
+	{"dt": "Custom Field", "filters": [["fieldname", "like", "cng_%"]]},
+	{
+		"dt": "Property Setter",
+		"filters": [
+			[
+				"name",
+				"in",
+				[
+					"Purchase Order Item-rate-precision",
+					"Purchase Receipt Item-rate-precision",
+					"Purchase Invoice Item-rate-precision",
+					# Buying: sembunyikan Price List (tetap terisi default), Scan Barcode, Is Subcontracted,
+					# Ignore Pricing Rule. Request for Quotation tidak punya keempat field ini; Material Request
+					# tidak punya is_subcontracted / ignore_pricing_rule; Supplier Quotation tidak punya scan_barcode.
+					"Material Request-buying_price_list-hidden",
+					"Material Request-scan_barcode-hidden",
+					"Supplier Quotation-buying_price_list-hidden",
+					"Supplier Quotation-is_subcontracted-hidden",
+					"Purchase Order-buying_price_list-hidden",
+					"Purchase Order-scan_barcode-hidden",
+					"Purchase Order-is_subcontracted-hidden",
+					"Purchase Receipt-buying_price_list-hidden",
+					"Purchase Receipt-scan_barcode-hidden",
+					"Purchase Receipt-is_subcontracted-hidden",
+					"Purchase Invoice-buying_price_list-hidden",
+					"Purchase Invoice-scan_barcode-hidden",
+					"Purchase Invoice-is_subcontracted-hidden",
+					"Supplier Quotation-ignore_pricing_rule-hidden",
+					"Purchase Order-ignore_pricing_rule-hidden",
+					"Purchase Receipt-ignore_pricing_rule-hidden",
+					"Purchase Invoice-ignore_pricing_rule-hidden",
+					# Selling: sembunyikan Price List (wajib, tetap terisi default Selling Settings), Scan Barcode,
+					# Ignore Pricing Rule; Is Subcontracted hanya ada di Sales Order.
+					# Price List wajib, jadi butuh default agar boleh hidden. Tanpa ini setiap validasi ulang doctype di
+					# luar migrate (Customize Form, Custom Field baru, Workflow) gagal "hidden and mandatory".
+					"Quotation-selling_price_list-default",
+					"Sales Order-selling_price_list-default",
+					"Delivery Note-selling_price_list-default",
+					"Sales Invoice-selling_price_list-default",
+					"Quotation-selling_price_list-hidden",
+					"Quotation-scan_barcode-hidden",
+					"Quotation-ignore_pricing_rule-hidden",
+					"Sales Order-selling_price_list-hidden",
+					"Sales Order-scan_barcode-hidden",
+					"Sales Order-is_subcontracted-hidden",
+					"Sales Order-ignore_pricing_rule-hidden",
+					"Delivery Note-selling_price_list-hidden",
+					"Delivery Note-scan_barcode-hidden",
+					"Delivery Note-ignore_pricing_rule-hidden",
+					"Sales Invoice-selling_price_list-hidden",
+					"Sales Invoice-scan_barcode-hidden",
+					"Sales Invoice-ignore_pricing_rule-hidden",
+					# Label section "Currency and Price List" -> "Currency" (Price List sudah disembunyikan).
+					"Supplier Quotation-currency_and_price_list-label",
+					"Purchase Order-currency_and_price_list-label",
+					"Purchase Receipt-currency_and_price_list-label",
+					"Purchase Invoice-currency_and_price_list-label",
+					"Quotation-currency_and_price_list-label",
+					"Sales Order-currency_and_price_list-label",
+					"Delivery Note-currency_and_price_list-label",
+					"Sales Invoice-currency_and_price_list-label",
+					# Accounts: seluruh tab Tax di form Item disembunyikan. Pajak hanya diatur di level transaksi
+					# (template di invoice) dan PPh di master Supplier/Customer, bukan per item.
+					"Item-item_tax_section_break-hidden",
+					"Item-taxes-hidden",
+					# Stock: Putaway Rule tidak dipakai (satu gudang per tahap), checkbox-nya disembunyikan.
+					"Purchase Receipt-apply_putaway_rule-hidden",
+					"Stock Entry-apply_putaway_rule-hidden",
+				],
+			]
+		],
+	},
+	{"dt": "Stock Entry Type", "filters": [["name", "in", ["Crushing"]]]},
+	# Sidebar (layer site, bukan per user): Home di setiap module dan menu Accounts
+	# yang tidak dipakai disembunyikan. Satu dokumen per module, nama "cng-custom-<module>".
+	{"dt": "Custom Sidebar", "filters": [["user", "is", "not set"]]},
+]
+
+# Dropdown Entry Type di Journal Entry dan Stock Entry Type di Stock Entry hanya menampilkan tipe yang dipakai
+# (kecuali Administrator).
+doctype_js = {
+	"Journal Entry": "public/js/journal_entry.js",
+	"Stock Entry": "public/js/stock_entry.js",
+}
+
+doc_events = {
+	"Stock Entry": {
+		"before_validate": [
+			"cng_custom.overrides.stock_entry.before_validate",
+			"cng_custom.overrides.lot_otomatis.stock_entry_before_validate",
+		],
+		"validate": "cng_custom.overrides.stock_entry.validate",
+		"on_submit": "cng_custom.overrides.stock_entry.on_submit",
+		"on_cancel": "cng_custom.overrides.lot_otomatis.on_cancel",
+		"on_trash": "cng_custom.overrides.lot_otomatis.on_trash",
+	},
+	# Nomor lot otomatis S<YY>-##### saat PR disimpan; lot otomatis dirapikan saat baris/dokumen dihapus atau cancel.
+	"Purchase Receipt": {
+		"before_validate": "cng_custom.overrides.lot_otomatis.purchase_receipt_before_validate",
+		"on_cancel": "cng_custom.overrides.lot_otomatis.on_cancel",
+		"on_trash": "cng_custom.overrides.lot_otomatis.on_trash",
+	},
+}

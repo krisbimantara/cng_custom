@@ -1,0 +1,47 @@
+# CNG Custom
+
+Custom app ERPNext v16 untuk PT Cakra Niaga Gunatama (daur ulang plastik). Diturunkan dari app `cng_poc`, tanpa
+workflow approval PO/SO, data demo, dan master data contoh.
+
+Alur produksi: lot pembelian (Batch) → **Stock Entry Repack tipe "Crushing"** → satu produk (flakes) + residu
+(scrap). Report yield per lot melacak hasilnya.
+
+| Komponen | Isi |
+| --- | --- |
+| Fixtures (`cng_custom/fixtures/`) | Custom Field `cng_*`, Property Setter (precision rate, field Buying/Selling/Item/Putaway disembunyikan), Stock Entry Type **Crushing** (Repack), Custom Sidebar layer site (`cng-custom-<module>`) |
+| Hook Stock Entry (`overrides/stock_entry.py`) | Residu otomatis menjadi baris Scrap, Qty/% Susut, Lot Induk batch output |
+| Hook lot otomatis (`overrides/lot_otomatis.py`) | Nomor lot `S<YY>-#####` di Purchase Receipt, `<lot>-FL` / `<lot>-RSD` di Crushing, perapian lot saat hapus/cancel/amend |
+| Form script (`public/js/`) | Dropdown Entry Type (Journal Entry) dan Stock Entry Type disaring, kecuali untuk Administrator |
+| Report **Yield per Lot** | Yield per tahap, Lot Campur, dan yield berantai per lot akar |
+| Patch `remove_tiket_timbang_and_proses_lot` | Membersihkan data fitur lama; tidak berbuat apa-apa di site baru |
+| Script `setup/initial_config.py` | Settings, akun, kurs, pajak, gudang, item group, UOM, QC, asset category (idempoten). **Tidak** membuat Item, Supplier, Customer, atau Territory |
+
+Tidak termasuk (tetap di `cng_poc`): workflow Approval Purchase Order / Sales Order beserta role Owner, Workflow
+State, dan Workflow Action Master; `setup/data_historis.py`; test.
+
+## Install
+
+```bash
+cd /home/krist/frappe/erpnext
+bench --site cng.localhost install-app cng_custom
+bench --site cng.localhost migrate
+```
+
+`migrate` setelah install memastikan Property Setter ikut terimpor (Price List Selling yang wajib ikut
+disembunyikan hanya lolos validasi saat migrate).
+
+## Konfigurasi awal
+
+Prasyarat: setup wizard selesai dengan abbr company **CNG**, mata uang IDR, chart "Indonesia - Chart of Accounts".
+
+```bash
+bench --site cng.localhost execute cng_custom.setup.initial_config.apply --kwargs "{'dry_run': True}"
+bench --site cng.localhost execute cng_custom.setup.initial_config.apply --kwargs "{'dry_run': False}"
+bench --site cng.localhost execute cng_custom.setup.initial_config.check
+```
+
+> **Catatan fixtures:** custom field, property setter, Stock Entry Type, dan Custom Sidebar milik app ditimpa ulang
+> setiap `migrate`. Ubah lewat kode app, bukan lewat Customize Form, agar tidak hilang. Jangan pasang `cng_custom` dan
+> `cng_poc` di site yang sama: fixtures-nya bentrok (custom field sama, dan hanya boleh satu Custom Sidebar per module).
+
+Detail kustomisasi: lihat `docs/kustomisasi.md` di app `cng_poc` (bagian 1–5, kecuali workflow dan data demo).

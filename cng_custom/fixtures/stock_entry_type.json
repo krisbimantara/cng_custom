@@ -1,0 +1,9 @@
+[
+ {
+  "doctype": "Stock Entry Type",
+  "name": "Crushing",
+  "purpose": "Repack",
+  "add_to_transit": 0,
+  "is_standard": 0
+ }
+]

@@ -1,0 +1,493 @@
+[
+ {
+  "doctype": "Custom Sidebar",
+  "name": "cng-custom-accounts",
+  "module": "Accounts",
+  "user": null,
+  "label": null,
+  "header_icon": null,
+  "sidebar_items": [
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Home",
+    "link_type": "Workspace",
+    "link_to": "Accounting",
+    "url": null,
+    "child": 0,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   },
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Banking",
+    "link_type": "URL",
+    "link_to": null,
+    "url": "/banking",
+    "child": 1,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   },
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Bank Clearance",
+    "link_type": "DocType",
+    "link_to": "Bank Clearance",
+    "url": null,
+    "child": 1,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   },
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Item Tax Template",
+    "link_type": "DocType",
+    "link_to": "Item Tax Template",
+    "url": null,
+    "child": 1,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   },
+   {
+    "doctype": "Sidebar Item",
+    "type": "Section Break",
+    "label": "Budgeting",
+    "link_type": "DocType",
+    "link_to": null,
+    "url": null,
+    "child": 0,
+    "indent": 1,
+    "collapsible": 1,
+    "keep_closed": 1,
+    "hidden": 1,
+    "added": 0,
+    "key": "27f0aa17a7"
+   },
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Budget",
+    "link_type": "DocType",
+    "link_to": "Budget",
+    "url": null,
+    "child": 1,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   },
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Cost Center Allocation",
+    "link_type": "DocType",
+    "link_to": "Cost Center Allocation",
+    "url": null,
+    "child": 1,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   },
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Monthly Distribution",
+    "link_type": "DocType",
+    "link_to": "Monthly Distribution",
+    "url": null,
+    "child": 1,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   },
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Budget Variance",
+    "link_type": "Report",
+    "link_to": "Budget Variance Report",
+    "url": null,
+    "child": 1,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   },
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Accounting Dimension",
+    "link_type": "DocType",
+    "link_to": "Accounting Dimension",
+    "url": null,
+    "child": 1,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   },
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Account Category",
+    "link_type": "DocType",
+    "link_to": "Account Category",
+    "url": null,
+    "child": 1,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   },
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Financial Report Template",
+    "link_type": "DocType",
+    "link_to": "Financial Report Template",
+    "url": null,
+    "child": 1,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   }
+  ]
+ },
+ {
+  "doctype": "Custom Sidebar",
+  "name": "cng-custom-assets",
+  "module": "Assets",
+  "user": null,
+  "label": null,
+  "header_icon": null,
+  "sidebar_items": [
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Home",
+    "link_type": "Workspace",
+    "link_to": "Assets",
+    "url": null,
+    "child": 0,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   }
+  ]
+ },
+ {
+  "doctype": "Custom Sidebar",
+  "name": "cng-custom-build",
+  "module": "Build",
+  "user": null,
+  "label": null,
+  "header_icon": null,
+  "sidebar_items": [
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Home",
+    "link_type": "Workspace",
+    "link_to": "Build",
+    "url": null,
+    "child": 0,
+    "indent": 0,
+    "collapsible": 0,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   }
+  ]
+ },
+ {
+  "doctype": "Custom Sidebar",
+  "name": "cng-custom-buying",
+  "module": "Buying",
+  "user": null,
+  "label": null,
+  "header_icon": null,
+  "sidebar_items": [
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Home",
+    "link_type": "Workspace",
+    "link_to": "Buying",
+    "url": null,
+    "child": 0,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   }
+  ]
+ },
+ {
+  "doctype": "Custom Sidebar",
+  "name": "cng-custom-crm",
+  "module": "CRM",
+  "user": null,
+  "label": null,
+  "header_icon": null,
+  "sidebar_items": [
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Home",
+    "link_type": "Dashboard",
+    "link_to": "CRM",
+    "url": null,
+    "child": 0,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   }
+  ]
+ },
+ {
+  "doctype": "Custom Sidebar",
+  "name": "cng-custom-manufacturing",
+  "module": "Manufacturing",
+  "user": null,
+  "label": null,
+  "header_icon": null,
+  "sidebar_items": [
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Home",
+    "link_type": "Workspace",
+    "link_to": "Manufacturing",
+    "url": null,
+    "child": 0,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   }
+  ]
+ },
+ {
+  "doctype": "Custom Sidebar",
+  "name": "cng-custom-projects",
+  "module": "Projects",
+  "user": null,
+  "label": null,
+  "header_icon": null,
+  "sidebar_items": [
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Home",
+    "link_type": "Workspace",
+    "link_to": "Projects",
+    "url": null,
+    "child": 0,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   }
+  ]
+ },
+ {
+  "doctype": "Custom Sidebar",
+  "name": "cng-custom-quality-management",
+  "module": "Quality Management",
+  "user": null,
+  "label": null,
+  "header_icon": null,
+  "sidebar_items": [
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Home",
+    "link_type": "Workspace",
+    "link_to": "Quality",
+    "url": null,
+    "child": 0,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   }
+  ]
+ },
+ {
+  "doctype": "Custom Sidebar",
+  "name": "cng-custom-selling",
+  "module": "Selling",
+  "user": null,
+  "label": null,
+  "header_icon": null,
+  "sidebar_items": [
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Home",
+    "link_type": "Workspace",
+    "link_to": "Selling",
+    "url": null,
+    "child": 0,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   }
+  ]
+ },
+ {
+  "doctype": "Custom Sidebar",
+  "name": "cng-custom-setup",
+  "module": "Setup",
+  "user": null,
+  "label": null,
+  "header_icon": null,
+  "sidebar_items": [
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Home",
+    "link_type": "Workspace",
+    "link_to": "Home",
+    "url": null,
+    "child": 0,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   }
+  ]
+ },
+ {
+  "doctype": "Custom Sidebar",
+  "name": "cng-custom-stock",
+  "module": "Stock",
+  "user": null,
+  "label": null,
+  "header_icon": null,
+  "sidebar_items": [
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Home",
+    "link_type": "Workspace",
+    "link_to": "Stock",
+    "url": null,
+    "child": 0,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   }
+  ]
+ },
+ {
+  "doctype": "Custom Sidebar",
+  "name": "cng-custom-support",
+  "module": "Support",
+  "user": null,
+  "label": null,
+  "header_icon": null,
+  "sidebar_items": [
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Home",
+    "link_type": "Workspace",
+    "link_to": "Support",
+    "url": null,
+    "child": 0,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   }
+  ]
+ },
+ {
+  "doctype": "Custom Sidebar",
+  "name": "cng-custom-users",
+  "module": "Users",
+  "user": null,
+  "label": null,
+  "header_icon": null,
+  "sidebar_items": [
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Home",
+    "link_type": "Workspace",
+    "link_to": "Users",
+    "url": null,
+    "child": 0,
+    "indent": 0,
+    "collapsible": 0,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   }
+  ]
+ },
+ {
+  "doctype": "Custom Sidebar",
+  "name": "cng-custom-website",
+  "module": "Website",
+  "user": null,
+  "label": null,
+  "header_icon": null,
+  "sidebar_items": [
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Home",
+    "link_type": "Workspace",
+    "link_to": "Website",
+    "url": null,
+    "child": 0,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   }
+  ]
+ }
+]
