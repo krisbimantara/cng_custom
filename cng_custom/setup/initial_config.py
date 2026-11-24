@@ -6,22 +6,19 @@ Pemakaian (dari folder bench):
     bench --site cng.localhost execute cng_custom.setup.initial_config.apply --kwargs "{'dry_run': False}"
     bench --site cng.localhost execute cng_custom.setup.initial_config.check
 
-Opsional: ``'tanggal_d': '2026-10-01'`` (default: tanggal 1 bulan sebelumnya).
+Opsional: ``'tanggal_d': '2026-10-01'`` (default: tanggal 1 bulan sebelumnya); menentukan fiscal year yang dipastikan ada.
 
 Semua langkah idempoten: record dicari berdasarkan nama atau kunci, dibuat bila belum ada, dan bila sudah ada
 dengan nilai berbeda hanya field yang disebut di spesifikasi yang diperbarui. Pemetaan akun ke chart of accounts
 site dan perbedaan dari spesifikasi dicatat di ``docs/v16_findings.md`` bagian 10 (app cng_poc).
 
-Tidak membuat Item, Supplier, Customer, atau Territory: master data itu diisi terpisah.
+Tidak membuat Item, Supplier, Customer, Territory, kurs manual, atau pengaturan Quality Inspection.
 """
 
 import frappe
-from frappe.utils import add_days, add_months, cstr, flt, get_first_day, getdate, nowdate
+from frappe.utils import add_months, cstr, flt, get_first_day, getdate, nowdate
 
 ABBR = "CNG"
-
-# Kurs USD -> IDR: (selisih hari dari D, kurs)
-KURS_USD_IDR = [(0, 16500), (6, 16500), (7, 16500), (8, 16550), (10, 16600)]
 
 # Akun yang dipakai ulang dari "Indonesia - Chart of Accounts" (chart site ini, dipilih di setup wizard).
 # Ditulis tanpa akhiran " - CNG". Berbentuk list agar kandidat cadangan bisa ditambah bila chart berbeda.
@@ -38,7 +35,6 @@ AKUN = {
 	"beban_penyusutan": ["5310.001 - By Peny Aktiva"],
 	"eiiv": ["2132.001 - Biaya Yang Akan di Bayar - Freight"],
 	"grup_biaya_yad": ["2130.000 - Biaya Yang Akan di Bayar"],
-	"grup_bank_idr": ["1121.000 - Bank Rupiah"],
 	"dp_penjualan": ["2121.001 - Dp Penjualan"],
 	"uang_muka_pembelian": ["1142.001 - Uang Muka Pembelian"],
 }
@@ -50,10 +46,6 @@ DEFAULT_PIHAK = {
 	"default_payable_account": "2111.001 - Hutang Dagang Dalam Negeri",
 	"default_receivable_account": "1131.0010 - Piutang Dagang",
 }
-
-# Default bank company. Setup wizard mengisinya dengan "2121.001 - Dp Penjualan" (akun uang muka penjualan), sehingga
-# Payment Entry / Bank Entry tanpa akun eksplisit memakai akun uang muka sebagai bank.
-DEFAULT_BANK = "1121.001 - Bank BCA 662"
 
 # Uang muka (DP) dicatat di akun terpisah dari piutang/hutang dagang (Company: "Book Advance Payments in Separate
 # Party Account"). DP diterima dari customer masuk ke kewajiban Dp Penjualan, DP dibayar ke supplier ke aset Uang Muka
@@ -82,7 +74,6 @@ MATA_UANG_AKTIF = sorted({cur for _, cur in AKUN_VALAS})
 AKUN_BARU = [
 	("1131.002", "Piutang Dagang Luar Negeri (USD)", "grup_piutang_usd", "Receivable", "USD"),
 	("1122.001", "Bank USD", "grup_bank_usd", "Bank", "USD"),
-	("1121.001", "Bank BCA 662", "grup_bank_idr", "Bank", "IDR"),
 	("1152.003", "PPh 22 Dibayar di Muka", "grup_pajak_aset", "Tax", None),
 	("2143.000", "Hutang PPh 23", "grup_pajak_hutang", "Tax", None),
 	("5510.011", "Selisih Kurs Belum Terealisasi", "induk:selisih_kurs", None, None),
@@ -105,14 +96,6 @@ GUDANG = [
 ]
 ITEM_GROUP = ["Raw Material", "Sub Assemblies", "Products", "Consumable", "Services", "Waste"]
 TAX_CATEGORY = ["Ekspor", "Dalam Kawasan FTZ", "Keluar Kawasan"]
-QC_TEMPLATE = "QC Scrap Masuk"
-QC_PARAMETER = [
-	# parameter, numerik, min, max, nilai diterima
-	("Kadar Air (%)", 1, 0, 5, ""),
-	("Impurity (%)", 1, 0, 6, ""),
-	("Jenis Polymer Sesuai", 0, 0, 0, "Sesuai"),
-]
-
 TWC_NAME = "PPh 23 Jasa"
 ASSET_CATEGORY = "Mesin Produksi"
 
@@ -327,7 +310,6 @@ def step_settings(ctx):
 			("valuation_method", "Moving Average", "Stock Settings: default valuation method"),
 			("enable_serial_and_batch_no_for_item", 1, "Stock Settings: aktifkan Serial/Batch No (v16)"),
 			("use_serial_batch_fields", 1, "Stock Settings: use_serial_batch_fields"),
-			("action_if_quality_inspection_is_rejected", "Stop", "Stock Settings: aksi QI ditolak"),
 			("allow_negative_stock", 0, "Stock Settings: allow negative stock"),
 			("do_not_use_batchwise_valuation", 0, "Batch: valuasi per batch untuk batch baru"),
 			# Bila aktif, transaksi IDR pertama per item membuat Item Price di Standard Buying/Selling, lalu transaksi
@@ -440,7 +422,14 @@ def step_accounts(ctx):
 	]
 	for f, acc in DEFAULT_PIHAK.items():
 		fields.append((f, ctx.acc(acc), f"Company: {f} (usulan)"))
-	fields.append(("default_bank_account", ctx.acc(DEFAULT_BANK), "Company: default bank account"))
+	# Setup wizard mengisi default bank dengan akun uang muka (2121.001 Dp Penjualan, satu-satunya akun bertipe Bank
+	# di chart selain 1142.001). Setelah tipenya diubah di atas, akun itu bukan bank lagi, jadi default bank
+	# dikosongkan. Default bank lain yang dipilih sendiri tidak diubah.
+	bank = frappe.db.get_value("Company", ctx.company, "default_bank_account")
+	if bank in {ctx.acc(a) for a, _ in AKUN_UANG_MUKA}:
+		fields.append(("default_bank_account", None, "Company: default bank account bukan akun uang muka"))
+	else:
+		ctx.add("Company", "Company: default bank account bukan akun uang muka", "OK", _show(bank))
 	fields += [
 		("book_advance_payments_in_separate_party_account", 1, "Company: uang muka di akun terpisah"),
 		("default_advance_received_account", ctx.acc(AKUN_UANG_MUKA[0][0]), "Company: akun DP penjualan"),
@@ -466,32 +455,6 @@ def step_currency(ctx):
 		[("disabled", 1, "Currency Exchange Settings: ambil kurs otomatis nonaktif")],
 		single_via_db=True,
 	)
-	wanted = set()
-	for offset, rate in KURS_USD_IDR:
-		date = add_days(ctx.d, offset)
-		wanted.add(cstr(getdate(date)))
-		key = {"date": date, "from_currency": "USD", "to_currency": "IDR", "for_buying": 1, "for_selling": 1}
-		ensure_doc(
-			ctx,
-			b,
-			f"USD→IDR {date} (D+{offset})",
-			"Currency Exchange",
-			lookup=key,
-			values={"exchange_rate": rate},
-			insert=key,
-			ket_ok=f"{rate:,}".replace(",", "."),
-		)
-	others = [
-		r.name
-		for r in frappe.get_all(
-			"Currency Exchange",
-			filters={"from_currency": "USD", "to_currency": "IDR", "date": ("between", [ctx.d, add_days(ctx.d, 30)])},
-			fields=["name", "date", "for_buying", "for_selling"],
-		)
-		if cstr(r.date) not in wanted or not (r.for_buying and r.for_selling)
-	]
-	# hanya dilaporkan, tidak dihapus (data lain di site tidak diubah)
-	ctx.add(b, "Tidak ada kurs USD→IDR lain di D..D+30", "BERBEDA" if others else "OK", ", ".join(others))
 
 
 def step_tax(ctx):
@@ -626,31 +589,6 @@ def step_warehouse_group_uom(ctx):
 	ensure_doc(ctx, "UOM", "UOM Nos", "UOM", "Nos", {}, insert={"uom_name": "Nos"})
 
 
-def step_qc(ctx):
-	b = "QC"
-	for p, *_ in QC_PARAMETER:
-		ensure_doc(ctx, b, f"QI Parameter {p}", "Quality Inspection Parameter", p, insert={"parameter": p})
-	rows = [
-		{"specification": p, "numeric": num, "min_value": lo, "max_value": hi, "value": val}
-		for p, num, lo, hi, val in QC_PARAMETER
-	]
-	ensure_doc(
-		ctx,
-		b,
-		f"QI Template {QC_TEMPLATE}",
-		"Quality Inspection Template",
-		QC_TEMPLATE,
-		insert={"quality_inspection_template_name": QC_TEMPLATE},
-		tables=[
-			Exact(
-				"item_quality_inspection_parameter",
-				["specification", "numeric", "min_value", "max_value", "value"],
-				rows,
-			)
-		],
-	)
-
-
 def step_asset_category(ctx):
 	ensure_doc(
 		ctx,
@@ -694,7 +632,6 @@ STEPS = [
 	step_accounts,
 	step_tax,
 	step_warehouse_group_uom,
-	step_qc,
 	step_asset_category,
 ]
 
@@ -709,7 +646,6 @@ def _print(ctx):
 	print(f"\n=== CNG initial config — {judul} ===")
 	print(f"Company : {ctx.company}")
 	print(f"Tanggal D: {ctx.d}")
-	print("Kurs USD→IDR: " + ", ".join(f"{add_days(ctx.d, o)}={r}" for o, r in KURS_USD_IDR))
 	print()
 	w_b = max(len(r[0]) for r in ctx.rows)
 	w_i = max(len(r[1]) for r in ctx.rows)
