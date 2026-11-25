@@ -77,10 +77,14 @@ fixtures = [
 					# Stock: Putaway Rule tidak dipakai (satu gudang per tahap), checkbox-nya disembunyikan.
 					"Purchase Receipt-apply_putaway_rule-hidden",
 					"Stock Entry-apply_putaway_rule-hidden",
-					# Print: invoice dicetak bersama bukti jurnalnya (print format di cng_custom/print_format).
-					# Nama mengikuti property setter bawaan ERPNext ("-main-"), jadi fixture menimpa nilai Classic.
+					# Print: invoice, pembayaran dan jurnal dicetak bersama bukti jurnalnya; surat jalan tanpa harga
+					# dengan nomor lot (print format di cng_custom/print_format). Nama mengikuti property setter bawaan
+					# ERPNext ("-main-"), jadi fixture menimpa nilai Classic.
 					"Sales Invoice-main-default_print_format",
 					"Purchase Invoice-main-default_print_format",
+					"Delivery Note-main-default_print_format",
+					"Payment Entry-main-default_print_format",
+					"Journal Entry-main-default_print_format",
 				],
 			]
 		],

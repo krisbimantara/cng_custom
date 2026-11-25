@@ -1,0 +1,159 @@
+{#-
+	Surat jalan (Delivery Note) tanpa harga, untuk sopir dan gudang customer. Dipakai print format
+	"Delivery Note dengan Lot" lewat field Custom HTML:
+		{% include "cng_custom/templates/print_formats/delivery_note.html" %}
+	Lot dibaca dari batch_no baris atau dari Serial and Batch Bundle (satu baris bisa memuat beberapa lot).
+	Field pengiriman (kendaraan, sopir, transporter, field cng_ pengapalan) hanya tampil bila terisi.
+-#}
+{%- set fmt_qty = frappe.utils.fmt_money -%}
+{%- macro qty(v) -%}{{ fmt_qty(v, precision=(0 if v == (v | int) else 3)) }}{%- endmacro -%}
+{%- set ship_to = doc.get("shipping_address") or doc.get("address_display") or "" -%}
+{%- set sales_orders = doc.items | map(attribute="against_sales_order") | select | unique | list -%}
+{%- set transport = [] -%}
+{%- for label, value in [
+	("Vehicle No", doc.get("vehicle_no")),
+	("Driver Name", doc.get("driver_name")),
+	("Transporter", doc.get("transporter_name")),
+	("Transport Receipt No", doc.get("lr_no")),
+	("Container No", doc.get("cng_no_kontainer")),
+	("Seal No", doc.get("cng_no_seal")),
+	("B/L No", doc.get("cng_no_bl")),
+	("Customs Document No", doc.get("cng_no_dok_pabean")),
+] -%}
+	{%- if value %}{% set _x = transport.append((label, value)) %}{% endif -%}
+{%- endfor -%}
+{%- set uoms = doc.items | map(attribute="uom") | unique | list -%}
+{%- set prepared_by = frappe.db.get_value("User", doc.owner, "full_name") or doc.owner -%}
+
+<style>
+	.cng-dn { font-size: 12px; color: #1f2328; }
+	.cng-dn-top { display: flex; justify-content: space-between; gap: 24px; margin-bottom: 14px; }
+	.cng-dn-top .to { width: 50%; }
+	.cng-dn-top .meta { width: 46%; }
+	.cng-dn .lbl { color: #6b7280; }
+	.cng-dn-top .to .name { font-weight: 700; font-size: 13px; margin: 2px 0; }
+	.cng-dn-meta { width: 100%; border-collapse: collapse; }
+	.cng-dn-meta td { padding: 5px 0; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+	.cng-dn-meta td.val { text-align: right; }
+	.cng-dn-meta tr.head td { font-weight: 700; }
+	.cng-dn-transport { width: 100%; border-collapse: collapse; margin-bottom: 14px; background: #f8f8f8; }
+	.cng-dn-transport td { padding: 5px 10px; vertical-align: top; width: 25%; }
+	.cng-dn-transport .val { font-weight: 600; }
+	.cng-dn-tbl { width: 100%; border-collapse: collapse; }
+	.cng-dn-tbl th { background: #f3f4f6; font-weight: 600; text-align: left; border: 1px solid #d1d5db; padding: 6px 8px; }
+	.cng-dn-tbl td { border: 1px solid #d1d5db; padding: 6px 8px; vertical-align: top; }
+	.cng-dn-tbl .no { width: 5%; text-align: center; }
+	.cng-dn-tbl .num { text-align: right; white-space: nowrap; }
+	.cng-dn-tbl .uom { width: 8%; }
+	.cng-dn-tbl .qty { width: 14%; }
+	.cng-dn-tbl .lot { width: 32%; }
+	.cng-dn-tbl .sub { color: #6b7280; font-size: 11px; }
+	.cng-dn-tbl .lot-row { display: flex; justify-content: space-between; gap: 8px; }
+	.cng-dn-tbl tr.total td { font-weight: 700; background: #f9fafb; }
+	.cng-dn-notes { margin-top: 12px; }
+	.cng-dn-sign { width: 100%; margin-top: 40px; border-collapse: collapse; page-break-inside: avoid; }
+	.cng-dn-sign td { width: 33.3%; text-align: center; vertical-align: top; padding: 0 12px; }
+	.cng-dn-sign .line { border-top: 1px solid #1f2328; margin-top: 60px; padding-top: 4px; height: 18px; line-height: 18px; }
+	.cng-dn-sign .role { color: #6b7280; }
+	.cng-dn-sign .hint { color: #9ca3af; font-size: 10px; }
+</style>
+
+<div class="cng-dn">
+	<div class="cng-dn-top">
+		<div class="to">
+			<div class="lbl">{{ _("Ship To") }}</div>
+			<div class="name">{{ doc.customer_name }}</div>
+			{%- if ship_to %}<div>{{ ship_to }}</div>{% endif %}
+			{%- if doc.get("contact_display") %}<div class="lbl" style="margin-top: 6px;">{{ _("Contact") }}: <span style="color:#1f2328;">{{ doc.contact_display }}{% if doc.get("contact_mobile") %} · {{ doc.contact_mobile }}{% endif %}</span></div>{% endif %}
+		</div>
+		<div class="meta">
+			<table class="cng-dn-meta">
+				<tr class="head"><td>{{ _("Delivery Note") }}</td><td class="val">{{ doc.name }}</td></tr>
+				<tr><td class="lbl">{{ _("Posting Date") }}</td><td class="val">{{ frappe.utils.format_date(doc.posting_date) }}</td></tr>
+				{%- if sales_orders %}
+				<tr><td class="lbl">{{ _("Sales Order") }}</td><td class="val">{{ sales_orders | join(", ") }}</td></tr>
+				{%- endif %}
+				{%- if doc.get("po_no") %}
+				<tr><td class="lbl">{{ _("Customer's Purchase Order") }}</td><td class="val">{{ doc.po_no }}{% if doc.get("po_date") %} ({{ frappe.utils.format_date(doc.po_date) }}){% endif %}</td></tr>
+				{%- endif %}
+			</table>
+		</div>
+	</div>
+
+	{%- if transport %}
+	<table class="cng-dn-transport">
+		{%- for row in transport | batch(4) %}
+		<tr>
+			{%- for label, value in row %}
+			<td><div class="lbl">{{ _(label) }}</div><div class="val">{{ value }}</div></td>
+			{%- endfor %}
+		</tr>
+		{%- endfor %}
+	</table>
+	{%- endif %}
+
+	<table class="cng-dn-tbl">
+		<thead>
+			<tr>
+				<th class="no">{{ _("No") }}</th>
+				<th>{{ _("Item") }}</th>
+				<th class="lot">{{ _("Batch No") }}</th>
+				<th class="num qty">{{ _("Quantity") }}</th>
+				<th class="uom">{{ _("UOM") }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{%- for item in doc.items %}
+			{%- if item.serial_and_batch_bundle %}
+				{%- set lots = frappe.get_all("Serial and Batch Entry",
+					filters={"parent": item.serial_and_batch_bundle},
+					fields=["batch_no", "qty"], order_by="idx asc") %}
+			{%- elif item.batch_no %}
+				{%- set lots = [{"batch_no": item.batch_no, "qty": item.stock_qty}] %}
+			{%- else %}
+				{%- set lots = [] %}
+			{%- endif %}
+			<tr>
+				<td class="no">{{ item.idx }}</td>
+				<td>
+					<b>{{ item.item_name }}</b>
+					<div class="sub">{{ item.item_code }}</div>
+				</td>
+				<td class="lot">
+					{%- if lots | length > 1 %}
+						{%- for lot in lots %}
+						<div class="lot-row"><span>{{ lot.batch_no }}</span><span class="sub">{{ qty(lot.qty | abs) }} {{ item.stock_uom }}</span></div>
+						{%- endfor %}
+					{%- elif lots %}
+						{{ lots[0].batch_no }}
+					{%- endif %}
+				</td>
+				<td class="num">{{ qty(item.qty) }}</td>
+				<td class="uom">{{ item.uom }}</td>
+			</tr>
+			{%- endfor %}
+			{%- if uoms | length == 1 and doc.items | length > 1 %}
+			<tr class="total">
+				<td colspan="3" class="num">{{ _("Total Quantity") }}</td>
+				<td class="num">{{ qty(doc.total_qty) }}</td>
+				<td class="uom">{{ uoms[0] }}</td>
+			</tr>
+			{%- endif %}
+		</tbody>
+	</table>
+
+	{%- if doc.get("total_net_weight") %}
+	<div class="cng-dn-notes"><span class="lbl">{{ _("Total Net Weight") }}:</span> {{ qty(doc.total_net_weight) }} {{ doc.items[0].weight_uom or "" }}</div>
+	{%- endif %}
+	{%- if doc.get("instructions") %}
+	<div class="cng-dn-notes"><span class="lbl">{{ _("Instructions") }}:</span> {{ doc.instructions }}</div>
+	{%- endif %}
+
+	<table class="cng-dn-sign">
+		<tr>
+			<td><div class="line">{{ prepared_by }}</div><div class="role">{{ _("Prepared By") }}</div></td>
+			<td><div class="line">{{ doc.get("driver_name") or "&nbsp;" }}</div><div class="role">{{ _("Driver") }}</div></td>
+			<td><div class="line">&nbsp;</div><div class="role">{{ _("Received By") }}</div><div class="hint">{{ _("Name, date and company stamp") }}</div></td>
+		</tr>
+	</table>
+</div>
