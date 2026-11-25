@@ -1,0 +1,135 @@
+{#-
+	Bukti jurnal (GL Entry) dari satu voucher. Dipakai sebagai halaman lampiran di print format
+	"Sales Invoice dengan Jurnal" / "Purchase Invoice dengan Jurnal" lewat field Custom HTML:
+		{% include "cng_custom/templates/print_formats/jurnal_voucher.html" %}
+	Konteks: hanya `doc`. Baris debit ditampilkan lebih dulu, lalu kredit; total dihitung dari GL
+	(bukan grand_total), sehingga baris PPN / persediaan / HPP / pembulatan ikut terjumlah.
+	Label berbahasa Inggris dan dibungkus _() seperti print format bawaan ERPNext.
+-#}
+{%- set company_currency = frappe.db.get_value("Company", doc.company, "default_currency") -%}
+{%- set gl = frappe.get_all("GL Entry",
+	filters={"voucher_type": doc.doctype, "voucher_no": doc.name, "is_cancelled": 0},
+	fields=["account", "party_type", "party", "debit", "credit", "remarks"],
+	order_by="creation asc, name asc") -%}
+{%- set accounts = {} -%}
+{%- for a in frappe.get_all("Account", filters={"name": ["in", gl | map(attribute="account") | list or [""]]},
+	fields=["name", "account_number", "account_name"]) -%}
+	{%- set _x = accounts.update({a.name: a}) -%}
+{%- endfor -%}
+{%- set rows = (gl | selectattr("debit") | list) + (gl | rejectattr("debit") | list) -%}
+{%- set total_debit = gl | sum(attribute="debit") -%}
+{%- set total_credit = gl | sum(attribute="credit") -%}
+{%- set party = doc.get("customer_name") or doc.get("supplier_name") or doc.get("party_name") or "" -%}
+{%- set party_label = "Customer" if doc.doctype == "Sales Invoice" else "Supplier" if doc.doctype == "Purchase Invoice" else "Party" -%}
+{%- set remarks = doc.get("remarks") or (gl[0].remarks if gl else "") or "" -%}
+{%- set prepared_by = frappe.db.get_value("User", doc.owner, "full_name") or doc.owner -%}
+{%- macro money(v) -%}{{ frappe.utils.fmt_money(v, currency=company_currency) }}{%- endmacro -%}
+
+<style>
+	.cng-jv { font-size: 12px; color: #1f2328; }
+	.cng-jv-title { display: flex; justify-content: space-between; align-items: baseline;
+		border-bottom: 2px solid #1f2328; padding-bottom: 6px; margin-bottom: 12px; }
+	.cng-jv-title h2 { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: .5px; text-transform: uppercase; }
+	.cng-jv-title span { color: #6b7280; }
+	.cng-jv-meta { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+	.cng-jv-meta td { padding: 2px 0; vertical-align: top; }
+	.cng-jv-meta td.lbl { color: #6b7280; width: 18%; }
+	.cng-jv-meta td.val { width: 32%; padding-right: 12px; }
+	.cng-jv-tbl { width: 100%; border-collapse: collapse; }
+	.cng-jv-tbl th { background: #f3f4f6; font-weight: 600; text-align: left;
+		border: 1px solid #d1d5db; padding: 6px 8px; }
+	.cng-jv-tbl td { border: 1px solid #d1d5db; padding: 5px 8px; vertical-align: top; }
+	.cng-jv-tbl .num { text-align: right; white-space: nowrap; }
+	.cng-jv-tbl .no { width: 5%; text-align: center; }
+	.cng-jv-tbl .kode { width: 13%; white-space: nowrap; }
+	.cng-jv-tbl .amt { width: 20%; }
+	.cng-jv-tbl td.cr-acc { padding-left: 24px; }
+	.cng-jv-tbl .sub { color: #6b7280; font-size: 11px; }
+	.cng-jv-tbl tr.total td { font-weight: 700; background: #f9fafb; }
+	.cng-jv-status { margin-top: 6px; font-size: 11px; color: #b91c1c; font-weight: 600; }
+	.cng-jv-note { border: 1px dashed #9ca3af; padding: 14px; text-align: center; color: #4b5563; }
+	.cng-jv-sign { width: 100%; margin-top: 36px; border-collapse: collapse; page-break-inside: avoid; }
+	.cng-jv-sign td { width: 33.3%; text-align: center; vertical-align: bottom; padding: 0 12px; }
+	.cng-jv-sign .line { border-top: 1px solid #1f2328; margin-top: 56px; padding-top: 4px; }
+	.cng-jv-sign .role { color: #6b7280; }
+</style>
+
+<div class="cng-jv">
+	<div class="cng-jv-title">
+		<h2>{{ _("Journal Voucher") }}</h2>
+		<span>{{ _(doc.doctype) }} · {{ doc.name }}</span>
+	</div>
+
+	<table class="cng-jv-meta">
+		<tr>
+			<td class="lbl">{{ _("Voucher No") }}</td><td class="val">{{ doc.name }}</td>
+			<td class="lbl">{{ _("Posting Date") }}</td><td class="val">{{ frappe.utils.format_date(doc.posting_date) }}</td>
+		</tr>
+		<tr>
+			<td class="lbl">{{ _(party_label) }}</td>
+			<td class="val">{{ party }}</td>
+			{%- if doc.get("bill_no") %}
+			<td class="lbl">{{ _("Supplier Invoice No") }}</td><td class="val">{{ doc.bill_no }}{% if doc.get("bill_date") %} ({{ frappe.utils.format_date(doc.bill_date) }}){% endif %}</td>
+			{%- else %}
+			<td class="lbl">{{ _("Company") }}</td><td class="val">{{ doc.company }}</td>
+			{%- endif %}
+		</tr>
+		{%- if remarks %}
+		<tr>
+			<td class="lbl">{{ _("Remarks") }}</td><td class="val" colspan="3">{{ remarks }}</td>
+		</tr>
+		{%- endif %}
+	</table>
+
+	{%- if doc.docstatus == 0 %}
+	<div class="cng-jv-note">{{ _("This document is a Draft. Accounting entries are created on Submit.") }}</div>
+	{%- elif doc.docstatus == 2 %}
+	<div class="cng-jv-note">{{ _("This document is cancelled. Its accounting entries have been reversed.") }}</div>
+	{%- elif not gl %}
+	<div class="cng-jv-note">{{ _("No accounting entries for this document.") }}</div>
+	{%- else %}
+	<table class="cng-jv-tbl">
+		<thead>
+			<tr>
+				<th class="no">{{ _("No") }}</th>
+				<th class="kode">{{ _("Account Number") }}</th>
+				<th>{{ _("Account Name") }}</th>
+				<th class="num amt">{{ _("Debit") }}</th>
+				<th class="num amt">{{ _("Credit") }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{%- for e in rows %}
+			{%- set acc = accounts.get(e.account) %}
+			<tr>
+				<td class="no">{{ loop.index }}</td>
+				<td class="kode">{{ acc.account_number if acc and acc.account_number else "" }}</td>
+				<td class="{{ 'cr-acc' if not e.debit else '' }}">
+					{{ acc.account_name if acc else e.account }}
+					{%- if e.party %}<div class="sub">{{ _(e.party_type) }}: {{ e.party }}</div>{% endif %}
+				</td>
+				<td class="num">{{ money(e.debit) if e.debit else "" }}</td>
+				<td class="num">{{ money(e.credit) if e.credit else "" }}</td>
+			</tr>
+			{%- endfor %}
+			<tr class="total">
+				<td colspan="3" class="num">{{ _("Total") }}</td>
+				<td class="num">{{ money(total_debit) }}</td>
+				<td class="num">{{ money(total_credit) }}</td>
+			</tr>
+		</tbody>
+	</table>
+	{%- set difference = (total_debit - total_credit) | round(2) %}
+	{%- if difference != 0 %}
+	<div class="cng-jv-status">{{ _("Debit and Credit not equal. Difference is {0}.").format(money(difference)) }}</div>
+	{%- endif %}
+	{%- endif %}
+
+	<table class="cng-jv-sign">
+		<tr>
+			<td><div class="line">{{ prepared_by }}</div><div class="role">{{ _("Prepared By") }}</div></td>
+			<td><div class="line">&nbsp;</div><div class="role">{{ _("Checked By") }}</div></td>
+			<td><div class="line">&nbsp;</div><div class="role">{{ _("Approved By") }}</div></td>
+		</tr>
+	</table>
+</div>

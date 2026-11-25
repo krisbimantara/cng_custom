@@ -8,11 +8,12 @@ Alur produksi: lot pembelian (Batch) → **Stock Entry Repack tipe "Crushing"** 
 
 | Komponen | Isi |
 | --- | --- |
-| Fixtures (`cng_custom/fixtures/`) | 8 Custom Field `cng_*` (Batch, Item, Stock Entry, Sales/Purchase Invoice), Property Setter (precision rate, field Buying/Selling/Item/Putaway disembunyikan), Stock Entry Type **Crushing** (Repack), Custom Sidebar layer site (`cng-custom-<module>`) |
+| Fixtures (`cng_custom/fixtures/`) | 8 Custom Field `cng_*` (Batch, Item, Stock Entry, Sales/Purchase Invoice), Property Setter (precision rate, field Buying/Selling/Item/Putaway disembunyikan, default print format Sales/Purchase Invoice), Stock Entry Type **Crushing** (Repack), Custom Sidebar layer site (`cng-custom-<module>`) |
 | Hook Stock Entry (`overrides/stock_entry.py`) | Residu otomatis menjadi baris Scrap, Qty/% Susut, Lot Induk batch output |
 | Hook lot otomatis (`overrides/lot_otomatis.py`) | Nomor lot `S<YY>-#####` di Purchase Receipt, `<lot>-FL` / `<lot>-RSD` di Crushing, perapian lot saat hapus/cancel/amend |
 | Form script (`public/js/`) | Dropdown Entry Type (Journal Entry) dan Stock Entry Type disaring, kecuali untuk Administrator |
 | Report **Yield per Lot** | Yield per tahap, Lot Campur, dan yield berantai per lot akar |
+| Print Format **Sales Invoice dengan Jurnal** / **Purchase Invoice dengan Jurnal** | Layout Classic + halaman 2 "Journal Voucher" (GL Entry voucher, total dari GL, kolom tanda tangan), default print format kedua doctype. Template jurnal bersama: `templates/print_formats/jurnal_voucher.html` |
 | Patch `remove_tiket_timbang_and_proses_lot` | Membersihkan data fitur lama; tidak berbuat apa-apa di site baru |
 | Script `setup/initial_config.py` | Settings, fiscal year, mata uang, akun, pajak, gudang, item group, UOM, asset category (idempoten). **Tidak** membuat Item, Supplier, Customer, Territory, kurs manual, pengaturan Quality Inspection, atau akun Bank BCA 662; default bank company dikosongkan bila masih menunjuk akun uang muka |
 
