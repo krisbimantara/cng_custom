@@ -18,6 +18,8 @@ Tidak membuat Item, Supplier, Customer, Territory, kurs manual, atau pengaturan 
 import frappe
 from frappe.utils import add_months, cstr, flt, get_first_day, getdate, nowdate
 
+from cng_custom.kurs_harian import MATA_UANG as MATA_UANG_KURS_HARIAN
+
 ABBR = "CNG"
 
 # Akun yang dipakai ulang dari "Indonesia - Chart of Accounts" (chart site ini, dipilih di setup wizard).
@@ -68,7 +70,8 @@ AKUN_VALAS = [
 	("2112.003 - Hutang Dagang Biaya Kirim Luar Negeri (USD)", "USD"),
 	("2112.004 - Hutang Dagang Biaya Kirim Luar Negeri (SGD)", "SGD"),
 ]
-MATA_UANG_AKTIF = sorted({cur for _, cur in AKUN_VALAS})
+# Mata uang akun valas ditambah mata uang yang kursnya diambil harian (cng_custom/kurs_harian.py).
+MATA_UANG_AKTIF = sorted({cur for _, cur in AKUN_VALAS} | set(MATA_UANG_KURS_HARIAN))
 
 # Akun yang belum ada di chart: (nomor, nama, kunci grup induk atau "induk:<kunci akun>", account_type, mata uang)
 AKUN_BARU = [
@@ -446,6 +449,8 @@ def step_currency(ctx):
 	b = "Kurs"
 	for cur in MATA_UANG_AKTIF:
 		ensure_doc(ctx, b, f"Currency {cur} aktif", "Currency", cur, {"enabled": 1})
+	# Kurs diisi job harian cng_custom.kurs_harian sebagai record Currency Exchange; pengambilan bawaan ERPNext
+	# (on-demand, hanya disimpan di cache) dimatikan.
 	# disimpan lewat set_single_value: save() dokumen ini memvalidasi ke API kurs di internet
 	ensure_fields(
 		ctx,

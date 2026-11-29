@@ -120,3 +120,11 @@ doc_events = {
 		"on_trash": "cng_custom.overrides.lot_otomatis.on_trash",
 	},
 }
+
+# Kurs harian valas→IDR dari Frankfurter (kurs ECB) ke Currency Exchange. 23:30 WIB setelah ECB terbit (±16:00 CET),
+# 07:30 WIB sebagai susulan; setiap jalan mengisi hari yang terlewat dalam 10 hari terakhir.
+scheduler_events = {
+	"cron": {
+		"30 7,23 * * *": ["cng_custom.kurs_harian.ambil_harian"],
+	},
+}

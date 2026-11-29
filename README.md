@@ -16,6 +16,7 @@ Alur produksi: lot pembelian (Batch) → **Stock Entry Repack tipe "Crushing"** 
 | Print Format **Sales Invoice dengan Jurnal** / **Purchase Invoice dengan Jurnal** | Layout Classic + halaman 2 "Journal Voucher" (GL Entry voucher, total dari GL, kolom tanda tangan), default print format kedua doctype. Template jurnal bersama: `templates/print_formats/jurnal_voucher.html` |
 | Print Format **Payment Entry dengan Jurnal** / **Journal Entry Voucher** | Payment/Receipt Voucher (pihak, rekening, referensi transfer, dokumen yang dilunasi, terbilang) dan Journal Voucher, keduanya dengan tabel jurnal dan tanda tangan dari template yang sama; default print format |
 | Print Format **Delivery Note dengan Lot** | Surat jalan tanpa harga: alamat kirim, Sales Order / PO customer, kendaraan dan sopir (bila terisi), lot per baris dari Serial and Batch Bundle, tanda tangan Prepared By / Driver / Received By; default print format. Template: `templates/print_formats/delivery_note.html` |
+| Job **kurs harian** (`kurs_harian.py`) | Kurs USD, EUR, JPY, SGD, CNY → IDR dari Frankfurter (kurs referensi ECB) disimpan sebagai Currency Exchange, 07:30 dan 23:30 WIB; hanya menambah, record yang sudah ada/dikoreksi manual tidak ditimpa |
 | Patch `remove_tiket_timbang_and_proses_lot` | Membersihkan data fitur lama; tidak berbuat apa-apa di site baru |
 | Script `setup/initial_config.py` | Settings, fiscal year, mata uang, akun, pajak, gudang, item group, UOM, asset category (idempoten). **Tidak** membuat Item, Supplier, Customer, Territory, kurs manual, pengaturan Quality Inspection, atau akun Bank BCA 662; default bank company dikosongkan bila masih menunjuk akun uang muka |
 
@@ -42,6 +43,24 @@ bench --site cng.localhost execute cng_custom.setup.initial_config.apply --kwarg
 bench --site cng.localhost execute cng_custom.setup.initial_config.apply --kwargs "{'dry_run': False}"
 bench --site cng.localhost execute cng_custom.setup.initial_config.check
 ```
+
+## Kurs harian
+
+Scheduler menjalankan `cng_custom.kurs_harian.ambil_harian` pukul 07:30 dan 23:30 WIB (kurs ECB terbit ±16:00 CET).
+Setiap jalan mengisi kurs 10 hari terakhir yang belum ada, jadi hari yang terlewat (server mati, internet putus)
+tersusul otomatis. Akhir pekan dan libur ECB tidak punya record; ERPNext memakai kurs hari kerja sebelumnya
+(Accounts Settings *Allow Stale Exchange Rates* harus tetap aktif). Kegagalan tercatat di Error Log
+"Kurs harian Frankfurter".
+
+```bash
+# isi kurs lampau (mis. sebelum go-live / opening balance)
+bench --site cng.localhost execute cng_custom.kurs_harian.isi_mundur --kwargs "{'dari': '2026-01-01'}"
+# jalankan job sekarang
+bench --site cng.localhost execute cng_custom.kurs_harian.ambil_harian
+```
+
+Untuk mengoreksi kurs suatu hari, edit record Currency Exchange-nya; job tidak menimpanya. Mata uang yang nonaktif
+dilewati (`initial_config` mengaktifkan kelimanya). Ini kurs ECB, bukan kurs tengah BI atau Kurs Pajak (KMK).
 
 > **Catatan fixtures:** custom field, property setter, Stock Entry Type, dan Custom Sidebar milik app ditimpa ulang
 > setiap `migrate`. Ubah lewat kode app, bukan lewat Customize Form, agar tidak hilang. Jangan pasang `cng_custom` dan
