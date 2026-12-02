@@ -12,13 +12,15 @@ Semua langkah idempoten: record dicari berdasarkan nama atau kunci, dibuat bila 
 dengan nilai berbeda hanya field yang disebut di spesifikasi yang diperbarui. Akun dirujuk lewat nomor COA
 Accurate (lihat ``AKUN``); chart of accounts-nya sendiri diimport terpisah lewat Chart of Accounts Importer.
 
-Tidak membuat Item, Supplier/Customer (lihat import_pemasok.py / import_pelanggan.py), Territory, kurs manual, atau pengaturan Quality Inspection.
+Tidak membuat Item/Supplier/Customer (lihat import_barang.py / import_pemasok.py / import_pelanggan.py), Territory, kurs manual, atau pengaturan Quality Inspection.
 """
 
 import frappe
 from frappe.utils import add_months, cstr, flt, get_first_day, getdate, nowdate
 
 from cng_custom.kurs_harian import MATA_UANG as MATA_UANG_KURS_HARIAN
+from cng_custom.setup.import_barang import GRUP as GRUP_BARANG
+from cng_custom.setup.import_barang import SATUAN_BARU
 
 ABBR = "CNG"
 
@@ -657,6 +659,19 @@ def step_warehouse_group_uom(ctx):
 		)
 	ensure_doc(ctx, "UOM", "UOM Kg (boleh desimal)", "UOM", "Kg", {"must_be_whole_number": 0})
 	ensure_doc(ctx, "UOM", "UOM Nos", "UOM", "Nos", {}, insert={"uom_name": "Nos"})
+	# Kategori barang dan satuan Accurate yang belum ada padanannya di ERPNext (lihat setup/import_barang.py)
+	for g in GRUP_BARANG.values():
+		ensure_doc(
+			ctx,
+			"Item Group",
+			g,
+			"Item Group",
+			g,
+			{"parent_item_group": "All Item Groups", "is_group": 0},
+			insert={"item_group_name": g},
+		)
+	for u in SATUAN_BARU:
+		ensure_doc(ctx, "UOM", f"UOM {u}", "UOM", u, {"enabled": 1, "must_be_whole_number": 0}, insert={"uom_name": u})
 	for g in CUSTOMER_GROUP:
 		ensure_doc(
 			ctx,
