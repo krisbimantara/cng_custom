@@ -1,0 +1,350 @@
+{#-
+	Satu template untuk tiga dokumen penjualan yang meniru format PDF lama CNG:
+		Sales Order    → print format "Sales Order Confirmation"
+		Sales Invoice  → print format "Invoice"
+		Delivery Note  → print format "Packing List" (layout sendiri: kotak bergaris, tanpa harga dan bank)
+	Kop = Letter Head yang dipilih saat print (default "CNG", lihat setup/kop.py).
+	Dipakai print format masing-masing lewat:
+		{% include "cng_custom/templates/print_formats/dokumen_ekspor.html" %}
+	Kolom dan baris info mengikuti PDF lama; data tambahan ERPNext (Incoterm, PO, B/L) tidak dicetak.
+	Packing List: Expedisi/Pelabuhan tujuan = negara alamat kirim (atau alamat customer, lalu Named Place), huruf besar;
+	satuan total dicetak kode UN/ECE "KGM" bila semua barang ber-UOM Kg, selain itu UOM-nya (huruf besar).
+	Dokumen valas memakai format angka 1,234.5 (pembeli luar negeri); dokumen IDR memakai format angka sistem.
+	Label total mengikuti Incoterm dokumen: CFR dicetak "Total CNF", lainnya "Total <kode>", tanpa Incoterm "Total".
+	Keterangan: Sales Order = Terms and Conditions; Invoice dan Packing List = baris tabel Detail Kontainer.
+	Bank Detail = Bank Account perusahaan (Is Company Account) yang akun GL-nya sama mata uangnya dengan dokumen,
+	lalu yang Is Default.
+-#}
+{%- set NAMA_REKENING = "PT CAKRA NIAGA GUNATAMA" -%}
+{%- set dt = doc.doctype -%}
+{%- set is_so, is_dn, is_si = dt == "Sales Order", dt == "Delivery Note", dt == "Sales Invoice" -%}
+{%- set mata_uang_pt = frappe.db.get_value("Company", doc.company, "default_currency") -%}
+{%- set valas = doc.currency and doc.currency != mata_uang_pt -%}
+{%- set fmt_angka = "#,###.##" if valas else (frappe.db.get_default("number_format") or "#.###,##") -%}
+
+{%- macro angka(v, maks=2) -%}
+	{#- desimal secukupnya: 23,407.8 / 0.3 / 78,026 seperti format lama -#}
+	{%- set v = frappe.utils.flt(v) -%}
+	{%- set ns = namespace(p=maks) -%}
+	{%- for p in range(maks, -1, -1) -%}
+		{%- if frappe.utils.flt(v, p) == frappe.utils.flt(v, maks) %}{% set ns.p = p %}{% endif -%}
+	{%- endfor -%}
+	{{ frappe.utils.fmt_money(v, precision=ns.p, format=fmt_angka) }}
+{%- endmacro -%}
+{%- macro tgl(v) -%}{{ frappe.utils.formatdate(v, "dd MMM yyyy") if v else "" }}{%- endmacro -%}
+{%- macro satuan(uom) -%}{{ (uom or "") | upper }}{%- endmacro -%}
+
+{#- Tanggal kirim: SO = Delivery Date; Invoice = tanggal Delivery Note terkait, atau Delivery Date SO -#}
+{%- set ref = namespace(dn=none, so=none, tgl_kirim=none) -%}
+{%- for it in doc.items -%}
+	{%- if not ref.dn and it.get("delivery_note") %}{% set ref.dn = it.delivery_note %}{% endif -%}
+	{%- if not ref.so and (it.get("sales_order") or it.get("against_sales_order")) %}{% set ref.so = it.get("sales_order") or it.get("against_sales_order") %}{% endif -%}
+{%- endfor -%}
+{%- if is_so -%}
+	{%- set ref.tgl_kirim = doc.delivery_date -%}
+{%- elif ref.dn -%}
+	{%- set ref.tgl_kirim = frappe.db.get_value("Delivery Note", ref.dn, "posting_date") -%}
+{%- elif ref.so -%}
+	{%- set ref.tgl_kirim = frappe.db.get_value("Sales Order", ref.so, "delivery_date") -%}
+{%- endif -%}
+
+{%- set label_inco = {"CFR": "CNF"}.get(doc.get("incoterm"), doc.get("incoterm")) if doc.get("incoterm") else "" -%}
+{%- set kontainer = doc.get("cng_kontainer") or [] -%}
+
+<style>
+	@font-face { font-family: "CNG Inter"; font-weight: 400; font-style: normal; src: url("/assets/frappe/css/fonts/inter/Inter-Regular.woff2") format("woff2"); }
+	@font-face { font-family: "CNG Inter"; font-weight: 400; font-style: italic; src: url("/assets/frappe/css/fonts/inter/Inter-Italic.woff2") format("woff2"); }
+	@font-face { font-family: "CNG Inter"; font-weight: 700; font-style: normal; src: url("/assets/frappe/css/fonts/inter/Inter-Bold.woff2") format("woff2"); }
+	.cng-ex, #footer-html .cng-hal { font-family: "CNG Inter", Arial, Helvetica, sans-serif; }
+	.cng-ex { font-size: 11.5px; color: #1a1a1a; line-height: 1.35; }
+	.cng-ex .kop svg { display: block; width: 100%; height: auto; }
+	/* Banner Print / Get PDF halaman printview tidak ikut tercetak walau print.bundle.css gagal dimuat */
+	@media print { .action-banner, .print-hide { display: none !important; } }
+	/* Nomor halaman hanya untuk PDF (Chrome memindahkannya ke footer); di layar/print browser angkanya kosong */
+	.print-format #footer-html { display: none !important; }
+	.cng-ex .r { text-align: right; white-space: nowrap; }
+	.cng-ex .c { text-align: center; }
+	.cng-ex .knt { margin-bottom: 8px; }
+
+	/* Sales Order Confirmation dan Invoice */
+	.cng-ex .atas { display: flex; justify-content: space-between; gap: 6%; margin-top: 14px; }
+	.cng-ex .kepada { width: 44%; }
+	.cng-ex .kepada .lbl { color: #1d3c64; border-bottom: 1px solid #1a1a1a; padding-bottom: 2px; }
+	.cng-ex .kepada .isi { background: #e3e4e8; padding: 4px 6px 6px; }
+	.cng-ex .info { width: 50%; }
+	.cng-ex .info .judul { font-size: 22px; border-bottom: 1px solid #1a1a1a; padding-bottom: 2px; white-space: nowrap; }
+	.cng-ex .info table { width: 100%; border-collapse: collapse; background: #e3e4e8; }
+	.cng-ex .info td { padding: 3px 6px; vertical-align: top; }
+	.cng-ex .info td.k { width: 30%; }
+	.cng-ex .info td.v:before { content: ": "; }
+	.cng-ex table.brg { width: 100%; border-collapse: collapse; margin-top: 16px; }
+	.cng-ex table.brg th { background: #183a5e; color: #fff; font-weight: 400; font-size: 12.5px; text-align: left; padding: 6px 4px; white-space: nowrap; }
+	.cng-ex table.brg th.r { text-align: right; }
+	.cng-ex table.brg th.c { text-align: center; }
+	.cng-ex table.brg td { padding: 4px; border-bottom: 1px solid #1a1a1a; vertical-align: top; }
+	.cng-ex .tengah { display: flex; justify-content: space-between; gap: 6%; margin-top: 14px; page-break-inside: avoid; }
+	.cng-ex .kiri { width: 50%; }
+	.cng-ex .kanan { width: 30%; }
+	.cng-ex .bank td { padding: 0 6px 0 0; vertical-align: top; }
+	.cng-ex table.total { width: 100%; border-collapse: collapse; background: #e3e4e8; }
+	.cng-ex table.total td { padding: 3px 4px; }
+	.cng-ex table.total tr.sub td { font-weight: 700; border-top: 1px solid #1a1a1a; }
+	.cng-ex table.total tr.grand td { background: #183a5e; color: #fff; font-weight: 700; }
+	.cng-ex .ket { margin-top: 8px; width: 50%; page-break-inside: avoid; }
+	.cng-ex .ket .lbl { font-size: 12.5px; border-top: 1px solid #1a1a1a; border-bottom: 1px solid #1a1a1a; padding: 3px 0; margin-bottom: 6px; }
+	.cng-ex .ket .terms p { margin: 0 0 4px; }
+	.cng-ex .ttd { width: 50%; margin-top: 4px; border-top: 1px dashed #1a1a1a; display: flex; page-break-inside: avoid; }
+	.cng-ex .ttd > div { width: 50%; text-align: center; padding-top: 4px; }
+	.cng-ex .ttd > div + div { margin-left: 16px; }
+	.cng-ex .ttd .garis { margin-top: 64px; border-top: 1px solid #1a1a1a; text-align: left; padding-top: 2px; }
+
+	/* Packing List */
+	.cng-ex .pl-judul { font-size: 24px; text-align: right; margin: 10px 0 6px; width: 50%; margin-left: 50%; text-align: center; }
+	.cng-ex .pl-atas { display: flex; justify-content: space-between; gap: 4%; }
+	.cng-ex .pl-kepada { width: 44%; }
+	.cng-ex .pl-kepada .lbl { font-weight: 700; border-bottom: 1px solid #1a1a1a; padding-bottom: 2px; }
+	.cng-ex .pl-kepada .nama { font-weight: 700; border-bottom: 1px solid #1a1a1a; padding: 3px 0; margin-bottom: 4px; }
+	.cng-ex table.pl-info { width: 50%; flex-shrink: 0; border-collapse: collapse; border: 1px solid #1a1a1a; align-self: flex-start; }
+	.cng-ex table.pl-info td { width: 50%; padding: 3px 6px 6px; vertical-align: top; font-size: 10.5px; }
+	.cng-ex table.pl-info td + td { border-left: 1px dashed #1a1a1a; }
+	.cng-ex table.pl-info tr + tr td { border-top: 1px dashed #1a1a1a; }
+	.cng-ex table.pl-info b { display: block; font-size: 11px; min-height: 15px; margin-top: 2px; }
+	.cng-ex table.pl-brg { width: 100%; border-collapse: collapse; margin-top: 16px; }
+	.cng-ex table.pl-brg th { font-weight: 400; color: #1a1a1a; text-align: center; border: 1px solid #1a1a1a; padding: 2px 4px; }
+	.cng-ex table.pl-brg td { border: 1px solid #1a1a1a; padding: 2px 4px; }
+	.cng-ex .pl-total { display: flex; justify-content: flex-end; margin-top: 14px; }
+	.cng-ex .pl-total table { width: 32%; border-collapse: separate; border-spacing: 0; font-weight: 700; }
+	.cng-ex .pl-total td { padding: 2px 4px; border-bottom: 1px solid #1a1a1a; white-space: nowrap; }
+	.cng-ex .pl-total td.uom { font-weight: 400; border: 1px solid #1a1a1a; width: 1%; padding: 2px 5px; }
+	.cng-ex .pl-ket { width: 52%; margin-top: 6px; padding: 0 6px; font-size: 10.5px; page-break-inside: avoid; }
+	.cng-ex .pl-ket .lbl { font-size: 11.5px; border-bottom: 1px dashed #1a1a1a; padding-bottom: 2px; margin-bottom: 4px; }
+	.cng-ex .pl-ket .isi { border-bottom: 1px dashed #1a1a1a; padding-bottom: 2px; }
+	.cng-ex .pl-ttd { width: 58%; display: flex; gap: 10%; margin-top: 4px; page-break-inside: avoid; }
+	.cng-ex .pl-ttd > div { width: 45%; text-align: center; }
+	.cng-ex .pl-ttd .garis { margin-top: 70px; border-top: 1px solid #1a1a1a; text-align: left; padding-top: 2px; }
+</style>
+
+{%- macro daftar_kontainer() -%}
+	{%- for k in kontainer %}
+	<div class="knt">
+		<div>{{ k.container_no }}{% if k.seal_no %} / {{ k.seal_no }}{% endif %}</div>
+		<div>{{ k.item_name or k.item_code or "" }}{% if k.hs_code %} , HS Code {{ k.hs_code }}{% endif %}{% if k.packages %} , Packing {{ angka(k.packages, 0) }} {{ k.package_type or "Package" }}{% endif %}</div>
+		<div>NW {{ angka(k.net_weight, 3) }} Kg , GW {{ angka(k.gross_weight, 3) }} Kg{% if k.vgm %} , VGM {{ angka(k.vgm, 3) }} Kg{% endif %}</div>
+	</div>
+	{%- endfor %}
+{%- endmacro -%}
+
+<div class="cng-ex">
+	{%- if letter_head and not no_letterhead %}
+	<div class="kop">{{ letter_head }}</div>
+	{%- endif %}
+
+{%- if is_dn %}
+	{#- ================= PACKING LIST ================= -#}
+	{%- set alamat_tujuan = doc.get("shipping_address_name") or doc.get("customer_address") -%}
+	{%- set tujuan = frappe.db.get_value("Address", alamat_tujuan, "country") if alamat_tujuan else "" -%}
+	{%- set tujuan = (tujuan or doc.get("named_place") or "") | upper -%}
+	{%- set uoms = doc.items | map(attribute="uom") | unique | list -%}
+	{%- set uom_total = "KGM" if uoms == ["Kg"] else (satuan(uoms[0]) if uoms | length == 1 else "") -%}
+
+	<div class="pl-judul">{{ "PACKING LIST" if not doc.is_return else "PACKING LIST (RETUR)" }}</div>
+	<div class="pl-atas">
+		<div class="pl-kepada">
+			<div class="lbl">Kepada :</div>
+			<div class="nama">{{ doc.customer_name }}</div>
+			{%- if doc.get("tax_id") %}<div>({{ doc.tax_id }})</div>{% endif %}
+			{%- if doc.get("address_display") %}<div>{{ doc.address_display }}</div>{% endif %}
+			{%- if doc.get("contact_email") %}<div>EMAIL : {{ doc.contact_email }}</div>{% endif %}
+			{%- if doc.get("contact_display") %}<div>NAME : {{ doc.contact_display }}</div>{% endif %}
+			{%- if doc.get("contact_mobile") or doc.get("contact_phone") %}<div>CONTACT : {{ doc.get("contact_mobile") or doc.get("contact_phone") }}</div>{% endif %}
+		</div>
+		<table class="pl-info">
+			<tr>
+				<td>Tgl.<b>{{ tgl(doc.posting_date) }}</b></td>
+				<td>Nomor<b>{{ doc.name }}</b></td>
+			</tr>
+			<tr>
+				<td>Expedisi/Pelabuhan tujuan<b>{{ tujuan }}</b></td>
+				<td>PO No<b>{{ doc.get("po_no") or "" }}</b></td>
+			</tr>
+		</table>
+	</div>
+
+	<table class="pl-brg">
+		<thead>
+			<tr>
+				<th style="width:20%">kode barang</th>
+				<th>Keterangan</th>
+				<th style="width:14%">Berat bersih</th>
+				<th style="width:14%">Satuan</th>
+			</tr>
+		</thead>
+		<tbody>
+			{%- for it in doc.items %}
+			<tr>
+				<td>{{ it.item_code }}</td>
+				<td>{{ it.item_name }}</td>
+				<td class="r">{{ angka(it.qty, 3) }}</td>
+				<td class="r">{{ satuan(it.uom) }}</td>
+			</tr>
+			{%- endfor %}
+		</tbody>
+	</table>
+
+	<div class="pl-total">
+		<table>
+			<tr>
+				<td>Total{% if label_inco %} {{ label_inco }}{% endif %}</td>
+				<td class="r">{{ angka(doc.items | sum(attribute="qty"), 3) }}</td>
+				{%- if uom_total %}<td class="uom">{{ uom_total }}</td>{% endif %}
+			</tr>
+		</table>
+	</div>
+
+	{%- if kontainer %}
+	<div class="pl-ket">
+		<div class="lbl">Keterangan :</div>
+		<div class="isi">{{ daftar_kontainer() }}</div>
+	</div>
+	{%- endif %}
+
+	<div class="pl-ttd">
+		<div>Finance<div class="garis">tgl.</div></div>
+		<div>Warehouse<div class="garis">tgl.</div></div>
+	</div>
+
+{%- else %}
+	{#- ================= SALES ORDER CONFIRMATION / INVOICE ================= -#}
+	{%- if is_so -%}
+		{%- set judul = "SALES ORDER CONFIRMATION" -%}
+	{%- else -%}
+		{%- set judul = "Invoice" if not doc.is_return else "Credit Note" -%}
+	{%- endif -%}
+
+	{#- PPN = baris pajak yang akun/deskripsinya memuat "PPN"; sisanya Biaya Lain-lain -#}
+	{%- set pj = namespace(ppn=0, lain=0) -%}
+	{%- for t in doc.get("taxes") or [] -%}
+		{%- set nilai = t.tax_amount_after_discount_amount if t.tax_amount_after_discount_amount is not none else t.tax_amount -%}
+		{%- if "PPN" in (t.account_head or "") or "PPN" in (t.description or "") -%}
+			{%- set pj.ppn = pj.ppn + frappe.utils.flt(nilai) -%}
+		{%- else -%}
+			{%- set pj.lain = pj.lain + frappe.utils.flt(nilai) -%}
+		{%- endif -%}
+	{%- endfor -%}
+	{%- set grand = doc.rounded_total if (doc.get("rounded_total") and not doc.get("disable_rounded_total")) else doc.grand_total -%}
+
+	{#- Rekening perusahaan -#}
+	{%- set rekening = frappe.get_all("Bank Account",
+		filters={"is_company_account": 1, "company": doc.company, "disabled": 0},
+		fields=["name", "bank", "bank_account_no", "branch_code", "iban", "account", "is_default"],
+		order_by="is_default desc, creation asc") -%}
+	{%- set ns_bank = namespace(pilih=none) -%}
+	{%- for r in rekening -%}
+		{%- if ns_bank.pilih is none and r.account and frappe.db.get_value("Account", r.account, "account_currency") == doc.currency -%}
+			{%- set ns_bank.pilih = r -%}
+		{%- endif -%}
+	{%- endfor -%}
+	{%- set bank = ns_bank.pilih or (rekening[0] if rekening else none) -%}
+	{%- if bank -%}
+		{%- set swift = frappe.db.get_value("Bank", bank.bank, "swift_number") if bank.bank else "" -%}
+		{%- set alamat_bank = frappe.db.get_value("Dynamic Link",
+			{"link_doctype": "Bank Account", "link_name": bank.name, "parenttype": "Address"}, "parent") -%}
+		{%- set alamat_bank_teks = frappe.db.get_value("Address", alamat_bank, ["address_line1", "address_line2", "city"], as_dict=1) if alamat_bank else none -%}
+	{%- endif -%}
+
+	<div class="atas">
+		<div class="kepada">
+			<div class="lbl">Kepada :</div>
+			<div class="isi">
+				<div>{{ doc.customer_name }}</div>
+				{%- if doc.get("tax_id") %}<div>({{ doc.tax_id }})</div>{% endif %}
+				{%- if doc.get("address_display") %}<div>{{ doc.address_display }}</div>{% endif %}
+				{%- if doc.get("contact_email") %}<div>EMAIL : {{ doc.contact_email }}</div>{% endif %}
+				{%- if doc.get("contact_display") %}<div>NAME : {{ doc.contact_display }}</div>{% endif %}
+				{%- if doc.get("contact_mobile") or doc.get("contact_phone") %}<div>CONTACT : {{ doc.get("contact_mobile") or doc.get("contact_phone") }}</div>{% endif %}
+			</div>
+		</div>
+		<div class="info">
+			<div class="judul">{{ judul }}</div>
+			<table>
+				<tr><td class="k">Nomor</td><td class="v">{{ doc.name }}</td></tr>
+				<tr><td class="k">Tanggal</td><td class="v">{{ tgl(doc.transaction_date if is_so else doc.posting_date) }}</td></tr>
+				<tr><td class="k">Tgl Kirim</td><td class="v">{{ tgl(ref.tgl_kirim) }}</td></tr>
+			</table>
+		</div>
+	</div>
+
+	<table class="brg">
+		<thead>
+			<tr>
+				{%- if is_so %}
+				<th style="width:16%">Kode Barang</th><th>Nama Barang</th><th class="r" style="width:13%">Kts.</th>
+				<th class="r" style="width:11%">@Harga</th><th class="c" style="width:13%">Mata Uang</th><th class="r" style="width:16%">Total Harga</th>
+				{%- else %}
+				<th style="width:16%">Kode barang</th><th>Keterangan</th><th class="r" style="width:13%">Berat bersih</th>
+				<th class="r" style="width:11%">Harga</th><th class="c" style="width:13%">Mata uang</th><th class="r" style="width:16%">Total harga</th>
+				{%- endif %}
+			</tr>
+		</thead>
+		<tbody>
+			{%- for it in doc.items %}
+			<tr>
+				<td>{{ it.item_code }}</td>
+				<td>{{ it.item_name }}</td>
+				<td class="r">{{ angka(it.qty, 3) }}</td>
+				<td class="r">{{ angka(it.rate, 4) }}</td>
+				<td class="c">{{ doc.currency }}</td>
+				<td class="r">{{ angka(it.amount) }}</td>
+			</tr>
+			{%- endfor %}
+		</tbody>
+	</table>
+
+	<div class="tengah">
+		<div class="kiri">
+			{%- if bank %}
+			<div>Bank Detail :</div>
+			<table class="bank">
+				<tr><td>Account name</td><td>: {{ NAMA_REKENING }}</td></tr>
+				{%- if bank.bank_account_no %}<tr><td>Account No</td><td>: {{ bank.bank_account_no }}</td></tr>{% endif %}
+				{%- if bank.bank %}<tr><td>Bank name</td><td>: {{ bank.bank }}</td></tr>{% endif %}
+				{%- if swift %}<tr><td>Swift code</td><td>: {{ swift }}</td></tr>{% endif %}
+				{%- if bank.iban %}<tr><td>IBAN</td><td>: {{ bank.iban }}</td></tr>{% endif %}
+				{%- if bank.branch_code %}<tr><td>BANK Code</td><td>: {{ bank.branch_code }}</td></tr>{% endif %}
+				{%- if alamat_bank_teks %}<tr><td>Address</td><td>: {{ [alamat_bank_teks.address_line1, alamat_bank_teks.address_line2] | select | join(", ") }}</td></tr>{% endif %}
+			</table>
+			{%- endif %}
+		</div>
+		<div class="kanan">
+			<table class="total">
+				<tr class="sub"><td>Sub Total</td><td class="r">{{ angka(doc.total) }}</td></tr>
+				<tr><td>Diskon</td><td class="r">{{ angka(doc.discount_amount) }}</td></tr>
+				<tr><td>PPN (%)</td><td class="r">{{ angka(pj.ppn) }}</td></tr>
+				<tr><td>Biaya Lain-lain</td><td class="r">{{ angka(pj.lain) }}</td></tr>
+				<tr class="grand"><td>Total{% if label_inco %} {{ label_inco }}{% endif %}</td><td class="r">{{ angka(grand) }}</td></tr>
+			</table>
+		</div>
+	</div>
+
+	{%- set terms = (doc.get("terms") or "") | striptags | trim if is_so else "" -%}
+	<div class="ket">
+		<div class="lbl">Keterangan</div>
+		{%- if is_so %}
+			{%- if terms %}<div class="terms">{{ doc.terms }}</div>{% endif %}
+		{%- else %}
+			{{ daftar_kontainer() }}
+		{%- endif %}
+	</div>
+
+	<div class="ttd">
+		<div>Disiapkan Oleh<div class="garis">Tgl</div></div>
+		<div>Disetujui Oleh<div class="garis">Tgl.</div></div>
+	</div>
+{%- endif %}
+</div>
+
+<div id="footer-html" class="visible-pdf">
+	<div class="cng-hal" style="text-align: right; font-size: 9px; font-style: italic; padding-right: 10mm;">
+		Halaman <span class="page"></span> dari <span class="topage"></span>
+	</div>
+</div>

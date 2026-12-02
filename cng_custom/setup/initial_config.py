@@ -629,6 +629,25 @@ def step_asset_category(ctx):
 	)
 
 
+def step_kop(ctx):
+	"""Letter Head CNG (kop SVG dari app) sebagai default; letter head generik setup wizard dinonaktifkan."""
+	from cng_custom.setup import kop
+
+	sudah = frappe.db.get_value("Letter Head", kop.NAMA, ["is_default", "disabled"], as_dict=True)
+	company_ok = frappe.db.get_value("Company", ctx.company, "default_letter_head") == kop.NAMA
+	lama_aktif = [n for n in kop.LETTER_HEAD_LAMA if frappe.db.get_value("Letter Head", n, "disabled") == 0]
+	if not sudah:
+		status = "KURANG"
+	elif sudah.is_default and not sudah.disabled and company_ok and not lama_aktif:
+		status = "OK"
+	else:
+		status = "BERBEDA"
+	ket = "default company + nonaktifkan " + ", ".join(lama_aktif) if lama_aktif else "default company"
+	ctx.add("Kop", f"Letter Head {kop.NAMA}", status, ket)
+	if ctx.write and status != "OK":
+		kop.pasang()
+
+
 STEPS = [
 	step_preflight,
 	step_settings,
@@ -638,6 +657,7 @@ STEPS = [
 	step_tax,
 	step_warehouse_group_uom,
 	step_asset_category,
+	step_kop,
 ]
 
 

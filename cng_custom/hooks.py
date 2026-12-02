@@ -102,6 +102,10 @@ doctype_js = {
 	"Stock Entry": "public/js/stock_entry.js",
 }
 
+# Letter Head CNG (kop seragam). Site baru: setup wizard membuat letter head generik setelah install, jadi
+# initial_config (step_kop) memasangnya lagi; site lama lewat patch pasang_letter_head_cng.
+after_install = "cng_custom.setup.kop.pasang"
+
 doc_events = {
 	"Stock Entry": {
 		"before_validate": [
@@ -118,6 +122,15 @@ doc_events = {
 		"before_validate": "cng_custom.overrides.lot_otomatis.purchase_receipt_before_validate",
 		"on_cancel": "cng_custom.overrides.lot_otomatis.on_cancel",
 		"on_trash": "cng_custom.overrides.lot_otomatis.on_trash",
+	},
+	# Detail kontainer ekspor: SI dari DN menyalin kontainer DN; peringatan bila berat tidak cocok.
+	"Delivery Note": {
+		"before_validate": "cng_custom.overrides.kontainer.before_validate",
+		"validate": "cng_custom.overrides.kontainer.validate",
+	},
+	"Sales Invoice": {
+		"before_validate": "cng_custom.overrides.kontainer.before_validate",
+		"validate": "cng_custom.overrides.kontainer.validate",
 	},
 }
 
