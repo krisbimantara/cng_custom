@@ -9,8 +9,8 @@ Pemakaian (dari folder bench):
 Opsional: ``'tanggal_d': '2026-10-01'`` (default: tanggal 1 bulan sebelumnya); menentukan fiscal year yang dipastikan ada.
 
 Semua langkah idempoten: record dicari berdasarkan nama atau kunci, dibuat bila belum ada, dan bila sudah ada
-dengan nilai berbeda hanya field yang disebut di spesifikasi yang diperbarui. Pemetaan akun ke chart of accounts
-site dan perbedaan dari spesifikasi dicatat di ``docs/v16_findings.md`` bagian 10 (app cng_poc).
+dengan nilai berbeda hanya field yang disebut di spesifikasi yang diperbarui. Akun dirujuk lewat nomor COA
+Accurate (lihat ``AKUN``); chart of accounts-nya sendiri diimport terpisah lewat Chart of Accounts Importer.
 
 Tidak membuat Item, Supplier, Customer, Territory, kurs manual, atau pengaturan Quality Inspection.
 """
@@ -22,70 +22,63 @@ from cng_custom.kurs_harian import MATA_UANG as MATA_UANG_KURS_HARIAN
 
 ABBR = "CNG"
 
-# Akun yang dipakai ulang dari "Indonesia - Chart of Accounts" (chart site ini, dipilih di setup wizard).
-# Ditulis tanpa akhiran " - CNG". Berbentuk list agar kandidat cadangan bisa ditambah bila chart berbeda.
+# Chart of accounts site ini = COA Accurate Online PT CNG (nomor 110101 dst.), diimport lewat Chart of Accounts
+# Importer dari "Master Data/Import ERPNext/COA ERPNext - Import.xlsx" (2 Des 2026). Akun dirujuk lewat nomornya.
 AKUN = {
-	"grup_piutang_usd": ["1131.000 - Piutang Dagang"],
-	"grup_bank_usd": ["1122.000 - Bank Other Currency"],
-	"grup_pajak_hutang": ["2140.000 - Hutang Pajak"],
-	"grup_pajak_aset": ["1152.000 - Pajak Dibayar di Muka"],
-	"ppn_keluaran": ["2142.000 - PPN Keluaran"],
-	"ppn_masukan": ["1152.001 - PPN Masukan"],
-	"selisih_kurs": ["5510.010 - Selisih Kurs"],
-	"aset_tetap": ["1211.001 - Aktiva"],
-	"akum_penyusutan": ["1212.001 - Akumulasi Penyusutan Aktiva"],
-	"beban_penyusutan": ["5310.001 - By Peny Aktiva"],
-	"eiiv": ["2132.001 - Biaya Yang Akan di Bayar - Freight"],
-	"grup_biaya_yad": ["2130.000 - Biaya Yang Akan di Bayar"],
-	"dp_penjualan": ["2121.001 - Dp Penjualan"],
-	"uang_muka_pembelian": ["1142.001 - Uang Muka Pembelian"],
+	"ppn_keluaran": "210201",  # PPN Keluaran
+	"ppn_masukan": "110504",  # PPN Masukan
+	"pph23": "210202",  # PPh 23 Pembelian
+	"selisih_kurs": "720004",  # Laba/Rugi Terealisasi
+	"selisih_kurs_belum": "720005",  # Laba/Rugi Belum Terealisasi
+	"disposal": "720006",  # Laba/Rugi Disposisi Aset
+	"aset_tetap": "120004",  # Mesin dan Peralatan
+	"akum_penyusutan": "12000603",  # Akumulasi Penyusutan Mesin dan Peralatan
+	"beban_penyusutan": "600023",  # Beban Penyusutan Mesin dan Peralatan
+	"eiiv": "210215",  # Biaya Masuk Nilai Persediaan (akun baru di file import)
+	"grup_kewajiban_lain": "2102",  # Kewajiban Jangka Pendek Lainnya
+	"dp_penjualan": "210102",  # Uang Muka Penjualan IDR
+	"uang_muka_pembelian": "110302",  # Uang Muka Pembelian IDR
 }
 
-# Default hutang/piutang company untuk pihak IDR ("Default" di spesifikasi). Di site ini default bawaan
-# setup wizard menunjuk ke "2141.000 - Hutang Pajak" dan "1132.001 - Piutang Lain-lain 1".
-# Kosongkan dict ini bila default company tidak boleh diubah.
-DEFAULT_PIHAK = {
-	"default_payable_account": "2111.001 - Hutang Dagang Dalam Negeri",
-	"default_receivable_account": "1131.0010 - Piutang Dagang",
-}
+# Akun default company. (field Company, nomor akun)
+DEFAULT_COMPANY = [
+	("default_receivable_account", "110301"),  # Piutang Usaha IDR
+	("default_payable_account", "210101"),  # Hutang Usaha IDR
+	("default_cash_account", "110102"),  # Kas
+	("default_income_account", "400001"),  # Penjualan
+	("default_expense_account", "5101"),  # Beban Pokok Penjualan
+	("default_inventory_account", "110401"),  # Persediaan
+	("stock_received_but_not_billed", "210203"),  # Hutang Pembelian Belum Ditagih
+	("stock_adjustment_account", "600041"),  # Penyesuaian Persediaan (akun baru)
+	("round_off_account", "720008"),  # Pembulatan (akun baru)
+	("capital_work_in_progress_account", "120007"),  # Aset Dalam Penyelesaian
+	("asset_received_but_not_billed", "210214"),  # Aset Diterima Belum Ditagih (akun baru)
+]
 
 # Uang muka (DP) dicatat di akun terpisah dari piutang/hutang dagang (Company: "Book Advance Payments in Separate
-# Party Account"). DP diterima dari customer masuk ke kewajiban Dp Penjualan, DP dibayar ke supplier ke aset Uang Muka
-# Pembelian; saat dialokasikan ke invoice, ERPNext memindahkan saldonya ke piutang/hutang. ERPNext mensyaratkan tipe
-# Receivable (uang muka penjualan) / Payable (uang muka pembelian). Setup wizard membuat kedua akun bertipe "Bank",
-# sehingga sempat tampil sebagai pilihan bank/kas; tipe di bawah sekaligus menggantinya. (akun, account_type)
-AKUN_UANG_MUKA = [("2121.001 - Dp Penjualan", "Receivable"), ("1142.001 - Uang Muka Pembelian", "Payable")]
+# Party Account"). DP diterima dari customer masuk ke kewajiban Uang Muka Penjualan, DP dibayar ke supplier ke aset
+# Uang Muka Pembelian; saat dialokasikan ke invoice, ERPNext memindahkan saldonya ke piutang/hutang. ERPNext
+# mensyaratkan tipe Receivable (uang muka penjualan) / Payable (uang muka pembelian). File import sengaja membiarkan
+# tipe akun ini kosong (importer memilih default piutang/hutang dari akun Receivable/Payable IDR mana saja), jadi
+# tipenya diisi di sini untuk semua mata uang. (awalan nama akun, account_type)
+AKUN_UANG_MUKA = [("Uang Muka Penjualan", "Receivable"), ("Uang Muka Pembelian", "Payable")]
 
-AKUN_HUTANG_USD = "2112.001 - Hutang Dagang Luar Negeri (USD)"
-AKUN_PPH23 = "2143.000 - Hutang PPh 23"
-AKUN_UNREALIZED = "5510.011 - Selisih Kurs Belum Terealisasi"
-AKUN_DP_PENJUALAN_USD = "2121.002 - Dp Penjualan (USD)"
-AKUN_UANG_MUKA_PEMBELIAN_USD = "1142.002 - Uang Muka Pembelian (USD)"
-# Akun bawaan chart yang berlabel valas tetapi dibuat setup wizard dengan mata uang IDR. Mata uangnya diubah
-# (hanya bisa selama akun belum punya GL Entry). (akun, mata uang)
-AKUN_VALAS = [
-	("1112.001 - Kas USD", "USD"),
-	(AKUN_HUTANG_USD, "USD"),
-	("2112.002 - Hutang Dagang Luar Negeri (SGD)", "SGD"),
-	("2112.003 - Hutang Dagang Biaya Kirim Luar Negeri (USD)", "USD"),
-	("2112.004 - Hutang Dagang Biaya Kirim Luar Negeri (SGD)", "SGD"),
-]
-# Mata uang akun valas ditambah mata uang yang kursnya diambil harian (cng_custom/kurs_harian.py).
-MATA_UANG_AKTIF = sorted({cur for _, cur in AKUN_VALAS} | set(MATA_UANG_KURS_HARIAN))
-
-# Akun yang belum ada di chart: (nomor, nama, kunci grup induk atau "induk:<kunci akun>", account_type, mata uang)
+# Akun yang belum ada di file import: (nomor, nama, kunci grup induk, account_type, mata uang)
 AKUN_BARU = [
-	("1131.002", "Piutang Dagang Luar Negeri (USD)", "grup_piutang_usd", "Receivable", "USD"),
-	("1122.001", "Bank USD", "grup_bank_usd", "Bank", "USD"),
-	("1152.003", "PPh 22 Dibayar di Muka", "grup_pajak_aset", "Tax", None),
-	("2143.000", "Hutang PPh 23", "grup_pajak_hutang", "Tax", None),
-	("5510.011", "Selisih Kurs Belum Terealisasi", "induk:selisih_kurs", None, None),
-	# Penampung biaya produksi Crushing (Additional Costs), terpisah dari penampung landed cost 2132.001;
-	# sejajar grup 2131.000 dan 2132.000.
-	("2133.000", "Biaya Yang Akan di Bayar - Produksi", "grup_biaya_yad", "Expenses Included In Valuation", None),
-	("2121.002", "Dp Penjualan (USD)", "induk:dp_penjualan", "Receivable", "USD"),
-	("1142.002", "Uang Muka Pembelian (USD)", "induk:uang_muka_pembelian", "Payable", "USD"),
+	# Penampung biaya produksi Crushing (Additional Costs), terpisah dari penampung landed cost 210215.
+	("210216", "Biaya Masuk Nilai Persediaan - Produksi", "grup_kewajiban_lain", "Expenses Included In Valuation", None),
 ]
+
+# Rekening bank perusahaan: (nomor akun GL, nama Bank). Nama Bank Account = nama akun Accurate. Nomor rekening
+# (bank_account_no) belum diketahui dan diisi manual. 110201 Deposito Bank tidak dibuat: banknya belum diketahui.
+BANK = {
+	"Bank Mandiri": ["1101021"],
+	"OCBC NISP": ["1101031", "1101032", "1101033", "1101034", "1101035", "1101036", "1101037",
+				"1101051", "1101052", "1101053", "1101054", "1101055"],  # fmt: skip
+	"BCA": ["1101041", "1101042"],
+	"Maybank": ["1101071", "1101072", "1101073", "1101074"],
+	"BPR Danus": ["1101061"],
+}
 
 # Empat gudang pertama dan lima item group pertama adalah bawaan ERPNext (dibuat saat company / setup wizard);
 # script hanya memastikan ada. "Waste" baru, untuk residu.
@@ -273,12 +266,27 @@ def ensure_fields(ctx, bagian, doctype, name, fields, single_via_db=False):
 		doc.save()
 
 
+def akun(ctx, nomor):
+	"""Nama akun company dari nomornya; berhenti bila tidak ada."""
+	name = frappe.db.get_value("Account", {"company": ctx.company, "account_number": nomor}, "name")
+	if not name:
+		frappe.throw(f"Berhenti: akun nomor {nomor} tidak ada di company {ctx.company}")
+	return name
+
+
 def resolve(ctx, key):
-	for cand in AKUN[key]:
-		name = ctx.acc(cand)
-		if frappe.db.exists("Account", {"name": name, "company": ctx.company}):
-			return name
-	return None
+	return akun(ctx, AKUN[key])
+
+
+def mata_uang_aktif(ctx):
+	"""Mata uang akun valas company ditambah mata uang yang kursnya diambil harian (cng_custom/kurs_harian.py)."""
+	valas = frappe.get_all(
+		"Account",
+		filters={"company": ctx.company, "account_currency": ("not in", ["", "IDR"])},
+		pluck="account_currency",
+		distinct=True,
+	)
+	return sorted(set(valas) | set(MATA_UANG_KURS_HARIAN))
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -311,7 +319,8 @@ def step_settings(ctx):
 		None,
 		[
 			("valuation_method", "Moving Average", "Stock Settings: default valuation method"),
-			("enable_serial_and_batch_no_for_item", 1, "Stock Settings: aktifkan Serial/Batch No (v16)"),
+			# Nonaktif dulu selama migrasi saldo awal Accurate (keputusan 2 Des 2026); aktifkan lagi bila lot dipakai.
+			("enable_serial_and_batch_no_for_item", 0, "Stock Settings: Serial/Batch No nonaktif dulu (v16)"),
 			("use_serial_batch_fields", 1, "Stock Settings: use_serial_batch_fields"),
 			("allow_negative_stock", 0, "Stock Settings: allow negative stock"),
 			("do_not_use_batchwise_valuation", 0, "Batch: valuasi per batch untuk batch baru"),
@@ -328,10 +337,9 @@ def step_settings(ctx):
 		None,
 		[
 			("maintain_same_rate", 0, "Buying Settings: maintain same rate"),
-			# Rejected qty di Purchase Receipt tidak ditagih supplier (klaim / retur lewat Purchase Return dari gudang
-			# rejected) dan bernilai 0. Kombinasi default (ditagih tetapi bernilai 0) meninggalkan saldo debit di akun
-			# Stock Received But Not Billed sebesar nilai barang yang ditolak.
-			("bill_for_rejected_quantity_in_purchase_invoice", 0, "Buying Settings: barang ditolak tidak ditagih"),
+			# Dibiarkan default ERPNext (ditagih) atas keputusan 2 Des 2026. Catatan: kombinasi ditagih tetapi bernilai 0
+			# meninggalkan saldo debit di akun Stock Received But Not Billed sebesar nilai barang yang ditolak.
+			("bill_for_rejected_quantity_in_purchase_invoice", 1, "Buying Settings: barang ditolak tetap ditagih"),
 			("set_valuation_rate_for_rejected_materials", 0, "Buying Settings: barang ditolak bernilai 0"),
 		],
 	)
@@ -372,27 +380,11 @@ def step_fiscal_year(ctx):
 
 def step_accounts(ctx):
 	b = "Akun"
-	for key in ("ppn_keluaran", "ppn_masukan", "selisih_kurs", "aset_tetap", "akum_penyusutan",
-				"beban_penyusutan", "eiiv"):  # fmt: skip
-		name = resolve(ctx, key)
-		if name:
-			ctx.add(b, f"Pakai ulang [{key}]", "OK", name)
-		else:
-			frappe.throw(f"Berhenti: tidak ada akun untuk [{key}] (kandidat: {AKUN[key]})")
-
-	for account, currency in AKUN_VALAS:
-		name = ctx.acc(account)
-		if not frappe.db.exists("Account", {"name": name, "company": ctx.company}):
-			frappe.throw(f"Berhenti: akun {name} tidak ditemukan")
-		ensure_doc(ctx, b, f"{name} bermata uang {currency}", "Account", name, {"account_currency": currency})
+	for key in AKUN:
+		ctx.add(b, f"Pakai [{key}]", "OK", resolve(ctx, key))
 
 	for number, account_name, parent_key, account_type, currency in AKUN_BARU:
-		if parent_key.startswith("induk:"):
-			parent = frappe.db.get_value("Account", resolve(ctx, parent_key[6:]), "parent_account")
-		else:
-			parent = resolve(ctx, parent_key)
-		if not parent:
-			frappe.throw(f"Berhenti: grup induk untuk akun {number} {account_name} tidak ditemukan")
+		parent = resolve(ctx, parent_key)
 		values = {"parent_account": parent, "account_type": account_type or ""}
 		if currency:
 			values["account_currency"] = currency
@@ -407,36 +399,40 @@ def step_accounts(ctx):
 			ket_ok=f"di {parent}",
 		)
 
-	for account, account_type in AKUN_UANG_MUKA:
-		name = ctx.acc(account)
-		if not frappe.db.exists("Account", {"name": name, "company": ctx.company}):
-			frappe.throw(f"Berhenti: akun uang muka {name} tidak ditemukan")
-		ensure_doc(ctx, b, f"{name} bertipe {account_type}", "Account", name, {"account_type": account_type})
+	for prefix, account_type in AKUN_UANG_MUKA:
+		names = frappe.get_all(
+			"Account",
+			filters={"company": ctx.company, "is_group": 0, "account_name": ("like", f"{prefix}%")},
+			pluck="name",
+			order_by="account_number",
+		)
+		if not names:
+			frappe.throw(f"Berhenti: tidak ada akun '{prefix} ...'")
+		for name in names:
+			ensure_doc(ctx, b, f"{name} bertipe {account_type}", "Account", name, {"account_type": account_type})
 
 	fields = [
 		("exchange_gain_loss_account", resolve(ctx, "selisih_kurs"), "Company: exchange gain/loss account"),
 		(
 			"unrealized_exchange_gain_loss_account",
-			ctx.acc(AKUN_UNREALIZED),
+			resolve(ctx, "selisih_kurs_belum"),
 			"Company: unrealized exchange gain/loss",
 		),
+		("disposal_account", resolve(ctx, "disposal"), "Company: laba/rugi pelepasan aset"),
 		("accumulated_depreciation_account", resolve(ctx, "akum_penyusutan"), "Company: accumulated depreciation"),
 		("depreciation_expense_account", resolve(ctx, "beban_penyusutan"), "Company: depreciation expense"),
 	]
-	for f, acc in DEFAULT_PIHAK.items():
-		fields.append((f, ctx.acc(acc), f"Company: {f} (usulan)"))
-	# Setup wizard mengisi default bank dengan akun uang muka (2121.001 Dp Penjualan, satu-satunya akun bertipe Bank
-	# di chart selain 1142.001). Setelah tipenya diubah di atas, akun itu bukan bank lagi, jadi default bank
-	# dikosongkan. Default bank lain yang dipilih sendiri tidak diubah.
+	fields += [(f, akun(ctx, nomor), f"Company: {f}") for f, nomor in DEFAULT_COMPANY]
+	# Default bank tidak diisi script (rekening utama belum diputuskan); yang dicek hanya bahwa isinya akun Bank.
 	bank = frappe.db.get_value("Company", ctx.company, "default_bank_account")
-	if bank in {ctx.acc(a) for a, _ in AKUN_UANG_MUKA}:
-		fields.append(("default_bank_account", None, "Company: default bank account bukan akun uang muka"))
+	if bank and frappe.db.get_value("Account", bank, "account_type") != "Bank":
+		fields.append(("default_bank_account", None, "Company: default bank account harus akun Bank"))
 	else:
-		ctx.add("Company", "Company: default bank account bukan akun uang muka", "OK", _show(bank))
+		ctx.add("Company", "Company: default bank account harus akun Bank", "OK", _show(bank))
 	fields += [
 		("book_advance_payments_in_separate_party_account", 1, "Company: uang muka di akun terpisah"),
-		("default_advance_received_account", ctx.acc(AKUN_UANG_MUKA[0][0]), "Company: akun DP penjualan"),
-		("default_advance_paid_account", ctx.acc(AKUN_UANG_MUKA[1][0]), "Company: akun uang muka pembelian"),
+		("default_advance_received_account", resolve(ctx, "dp_penjualan"), "Company: akun DP penjualan"),
+		("default_advance_paid_account", resolve(ctx, "uang_muka_pembelian"), "Company: akun uang muka pembelian"),
 	]
 	ensure_fields(ctx, "Company", "Company", ctx.company, fields)
 	# v16 tidak punya field company "Expenses Included In Valuation"; cukup pastikan akun bertipe itu ada
@@ -447,7 +443,7 @@ def step_accounts(ctx):
 
 def step_currency(ctx):
 	b = "Kurs"
-	for cur in MATA_UANG_AKTIF:
+	for cur in mata_uang_aktif(ctx):
 		ensure_doc(ctx, b, f"Currency {cur} aktif", "Currency", cur, {"enabled": 1})
 	# Kurs diisi job harian cng_custom.kurs_harian sebagai record Currency Exchange; pengambilan bawaan ERPNext
 	# (on-demand, hanya disimpan di cache) dimatikan.
@@ -548,7 +544,7 @@ def step_tax(ctx):
 				{"from_date": ctx.fy.start, "to_date": ctx.fy.end},
 				{"tax_withholding_rate": 2, "single_threshold": 0, "cumulative_threshold": 0},
 			),
-			Keyed("accounts", {"company": ctx.company}, {"account": ctx.acc(AKUN_PPH23)}),
+			Keyed("accounts", {"company": ctx.company}, {"account": resolve(ctx, "pph23")}),
 		],
 	)
 
@@ -629,6 +625,31 @@ def step_asset_category(ctx):
 	)
 
 
+def step_bank_account(ctx):
+	b = "Bank"
+	for bank, nomor_list in BANK.items():
+		ensure_doc(ctx, b, f"Bank {bank}", "Bank", bank, insert={"bank_name": bank})
+		for nomor in nomor_list:
+			account = akun(ctx, nomor)
+			account_name = frappe.db.get_value("Account", account, "account_name")
+			ensure_doc(
+				ctx,
+				b,
+				f"Bank Account {account_name} - {bank}",
+				"Bank Account",
+				lookup={"account": account},
+				values={
+					"bank": bank,
+					"company": ctx.company,
+					"is_company_account": 1,
+					"account": account,
+					"disabled": 0,
+				},
+				insert={"account_name": account_name},
+				ket_ok=account,
+			)
+
+
 def step_kop(ctx):
 	"""Letter Head CNG (kop SVG dari app) sebagai default; letter head generik setup wizard dinonaktifkan."""
 	from cng_custom.setup import kop
@@ -657,6 +678,7 @@ STEPS = [
 	step_tax,
 	step_warehouse_group_uom,
 	step_asset_category,
+	step_bank_account,
 	step_kop,
 ]
 
