@@ -12,7 +12,7 @@ Semua langkah idempoten: record dicari berdasarkan nama atau kunci, dibuat bila 
 dengan nilai berbeda hanya field yang disebut di spesifikasi yang diperbarui. Akun dirujuk lewat nomor COA
 Accurate (lihat ``AKUN``); chart of accounts-nya sendiri diimport terpisah lewat Chart of Accounts Importer.
 
-Tidak membuat Item, Supplier, Customer, Territory, kurs manual, atau pengaturan Quality Inspection.
+Tidak membuat Item, Supplier, Customer (lihat import_pelanggan.py), Territory, kurs manual, atau pengaturan Quality Inspection.
 """
 
 import frappe
@@ -69,6 +69,20 @@ AKUN_BARU = [
 	("210216", "Biaya Masuk Nilai Persediaan - Produksi", "grup_kewajiban_lain", "Expenses Included In Valuation", None),
 ]
 
+# Bank utama company (Company.default_bank_account), nomor akun Accurate. None = dikosongkan sampai klien memilih;
+# Chart of Accounts Importer mengisinya dengan akun Bank sembarang (di cng.localhost terpilih 110201 Deposito).
+BANK_DEFAULT = None
+
+# Akun tanpa nomor yang dibuat ERPNext sendiri saat Chart of Accounts Importer menjalankan install_country_fixtures:
+# template pajak Indonesia mencari "PPN Masukan" di root Liability, tidak menemukan 110504 (root Asset), lalu membuat
+# "PPN Masukan" baru di grup baru "Duties and Taxes". Rujukannya dipindah ke akun Accurate bernama sama, lalu akun
+# ekstranya dihapus. (doctype induk, doctype tabel anak, field akun)
+RUJUKAN_AKUN = [
+	("Sales Taxes and Charges Template", "Sales Taxes and Charges", "account_head"),
+	("Purchase Taxes and Charges Template", "Purchase Taxes and Charges", "account_head"),
+	("Item Tax Template", "Item Tax Template Detail", "tax_type"),
+]
+
 # Rekening bank perusahaan: (nomor akun GL, nama Bank). Nama Bank Account = nama akun Accurate. Nomor rekening
 # (bank_account_no) belum diketahui dan diisi manual. 110201 Deposito Bank tidak dibuat: banknya belum diketahui.
 BANK = {
@@ -91,6 +105,8 @@ GUDANG = [
 	("Waste", None),
 ]
 ITEM_GROUP = ["Raw Material", "Sub Assemblies", "Products", "Consumable", "Services", "Waste"]
+# Kategori pelanggan Accurate semuanya "Umum"; grup dibagi menurut mata uang (lihat setup/import_pelanggan.py).
+CUSTOMER_GROUP = ["Lokal", "Ekspor"]
 TAX_CATEGORY = ["Ekspor", "Dalam Kawasan FTZ", "Keluar Kawasan"]
 TWC_NAME = "PPh 23 Jasa"
 ASSET_CATEGORY = "Mesin Produksi"
@@ -423,12 +439,9 @@ def step_accounts(ctx):
 		("depreciation_expense_account", resolve(ctx, "beban_penyusutan"), "Company: depreciation expense"),
 	]
 	fields += [(f, akun(ctx, nomor), f"Company: {f}") for f, nomor in DEFAULT_COMPANY]
-	# Default bank tidak diisi script (rekening utama belum diputuskan); yang dicek hanya bahwa isinya akun Bank.
-	bank = frappe.db.get_value("Company", ctx.company, "default_bank_account")
-	if bank and frappe.db.get_value("Account", bank, "account_type") != "Bank":
-		fields.append(("default_bank_account", None, "Company: default bank account harus akun Bank"))
-	else:
-		ctx.add("Company", "Company: default bank account harus akun Bank", "OK", _show(bank))
+	fields.append(
+		("default_bank_account", akun(ctx, BANK_DEFAULT) if BANK_DEFAULT else None, "Company: default bank account")
+	)
 	fields += [
 		("book_advance_payments_in_separate_party_account", 1, "Company: uang muka di akun terpisah"),
 		("default_advance_received_account", resolve(ctx, "dp_penjualan"), "Company: akun DP penjualan"),
@@ -439,6 +452,60 @@ def step_accounts(ctx):
 	eiiv = resolve(ctx, "eiiv")
 	ok = frappe.db.get_value("Account", eiiv, "account_type") == "Expenses Included In Valuation"
 	ctx.add("Company", "Expenses Included In Valuation (tipe akun)", "OK" if ok else "BERBEDA", eiiv)
+
+
+def step_akun_ekstra(ctx):
+	"""Hapus akun tanpa nomor (bukan dari COA Accurate) setelah rujukannya dipindah; lihat RUJUKAN_AKUN."""
+	b = "Akun"
+	ekstra = frappe.get_all(
+		"Account",
+		filters={"company": ctx.company, "account_number": ("is", "not set")},
+		fields=["name", "account_name", "is_group", "parent_account"],
+		order_by="is_group, lft desc",  # ledger dulu, lalu grup dari yang paling dalam
+	)
+	if not ekstra:
+		ctx.add(b, "Akun tanpa nomor (dibuat importer)", "OK", "tidak ada")
+		return
+	dihapus = set()
+	for a in ekstra:
+		label = f"Akun tanpa nomor {a.name}"
+		if a.is_group:
+			sisa = [c for c in frappe.get_all("Account", {"parent_account": a.name}, pluck="name") if c not in dihapus]
+			if sisa:
+				ctx.add(b, label, "BERBEDA", f"grup masih berisi {', '.join(sisa)}; periksa manual")
+				continue
+			ctx.add(b, label, "BERBEDA", "hapus (grup kosong)")
+		else:
+			if frappe.db.exists("GL Entry", {"account": a.name}):
+				ctx.add(b, label, "BERBEDA", "sudah ada GL Entry; tidak dihapus, periksa manual")
+				continue
+			pengganti = frappe.db.get_value(
+				"Account",
+				{"company": ctx.company, "account_name": a.account_name, "is_group": 0, "account_number": ("is", "set")},
+				"name",
+			)
+			if not pengganti:
+				ctx.add(b, label, "BERBEDA", "tidak ada akun Accurate bernama sama; periksa manual")
+				continue
+			rujukan = [
+				(parent_dt, parent, f)
+				for parent_dt, child_dt, f in RUJUKAN_AKUN
+				for parent in frappe.get_all(child_dt, {f: a.name, "parenttype": parent_dt}, pluck="parent", distinct=True)
+			]
+			ket = f"hapus; rujukan → {pengganti}: " + (", ".join(p for _, p, _ in rujukan) or "-")
+			ctx.add(b, label, "BERBEDA", ket)
+			if ctx.write:
+				for parent_dt, parent, f in rujukan:
+					doc = frappe.get_doc(parent_dt, parent)
+					for t in doc.taxes:
+						if t.get(f) == a.name:
+							t.set(f, pengganti)
+							if t.get("description") == a.name:
+								t.description = pengganti
+					doc.save()
+		dihapus.add(a.name)
+		if ctx.write:
+			frappe.delete_doc("Account", a.name)
 
 
 def step_currency(ctx):
@@ -588,6 +655,16 @@ def step_warehouse_group_uom(ctx):
 		)
 	ensure_doc(ctx, "UOM", "UOM Kg (boleh desimal)", "UOM", "Kg", {"must_be_whole_number": 0})
 	ensure_doc(ctx, "UOM", "UOM Nos", "UOM", "Nos", {}, insert={"uom_name": "Nos"})
+	for g in CUSTOMER_GROUP:
+		ensure_doc(
+			ctx,
+			"Customer Group",
+			g,
+			"Customer Group",
+			g,
+			{"parent_customer_group": "All Customer Groups", "is_group": 0},
+			insert={"customer_group_name": g},
+		)
 
 
 def step_asset_category(ctx):
@@ -675,6 +752,7 @@ STEPS = [
 	step_fiscal_year,
 	step_currency,
 	step_accounts,
+	step_akun_ekstra,
 	step_tax,
 	step_warehouse_group_uom,
 	step_asset_category,

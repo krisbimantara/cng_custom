@@ -159,5 +159,21 @@
   "allow_on_submit": 1,
   "no_copy": 0,
   "description": "Satu baris per kontainer; tercetak di bagian Keterangan Invoice dan Packing List. Saat Sales Invoice dibuat dari Delivery Note, baris kontainer disalin otomatis ketika pertama kali disimpan."
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Customer-cng_kode_accurate",
+  "dt": "Customer",
+  "module": "CNG Custom",
+  "fieldname": "cng_kode_accurate",
+  "fieldtype": "Data",
+  "label": "Kode Accurate",
+  "insert_after": "customer_name",
+  "is_system_generated": 0,
+  "unique": 1,
+  "no_copy": 1,
+  "in_standard_filter": 1,
+  "search_index": 1,
+  "description": "ID pelanggan di Accurate Online (C.xxxxx); kunci import master dan saldo awal."
  }
 ]
