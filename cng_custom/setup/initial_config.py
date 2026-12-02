@@ -12,7 +12,7 @@ Semua langkah idempoten: record dicari berdasarkan nama atau kunci, dibuat bila 
 dengan nilai berbeda hanya field yang disebut di spesifikasi yang diperbarui. Akun dirujuk lewat nomor COA
 Accurate (lihat ``AKUN``); chart of accounts-nya sendiri diimport terpisah lewat Chart of Accounts Importer.
 
-Tidak membuat Item, Supplier, Customer (lihat import_pelanggan.py), Territory, kurs manual, atau pengaturan Quality Inspection.
+Tidak membuat Item, Supplier/Customer (lihat import_pemasok.py / import_pelanggan.py), Territory, kurs manual, atau pengaturan Quality Inspection.
 """
 
 import frappe
@@ -107,6 +107,8 @@ GUDANG = [
 ITEM_GROUP = ["Raw Material", "Sub Assemblies", "Products", "Consumable", "Services", "Waste"]
 # Kategori pelanggan Accurate semuanya "Umum"; grup dibagi menurut mata uang (lihat setup/import_pelanggan.py).
 CUSTOMER_GROUP = ["Lokal", "Ekspor"]
+# Kategori pemasok Accurate (lihat setup/import_pemasok.py).
+SUPPLIER_GROUP = ["Umum", "Jasa", "Bahan Baku", "Reimburse", "Bank", "Gaji"]
 TAX_CATEGORY = ["Ekspor", "Dalam Kawasan FTZ", "Keluar Kawasan"]
 TWC_NAME = "PPh 23 Jasa"
 ASSET_CATEGORY = "Mesin Produksi"
@@ -664,6 +666,16 @@ def step_warehouse_group_uom(ctx):
 			g,
 			{"parent_customer_group": "All Customer Groups", "is_group": 0},
 			insert={"customer_group_name": g},
+		)
+	for g in SUPPLIER_GROUP:
+		ensure_doc(
+			ctx,
+			"Supplier Group",
+			g,
+			"Supplier Group",
+			g,
+			{"parent_supplier_group": "All Supplier Groups", "is_group": 0},
+			insert={"supplier_group_name": g},
 		)
 
 

@@ -175,5 +175,21 @@
   "in_standard_filter": 1,
   "search_index": 1,
   "description": "ID pelanggan di Accurate Online (C.xxxxx); kunci import master dan saldo awal."
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Supplier-cng_kode_accurate",
+  "dt": "Supplier",
+  "module": "CNG Custom",
+  "fieldname": "cng_kode_accurate",
+  "fieldtype": "Data",
+  "label": "Kode Accurate",
+  "insert_after": "supplier_name",
+  "is_system_generated": 0,
+  "unique": 1,
+  "no_copy": 1,
+  "in_standard_filter": 1,
+  "search_index": 1,
+  "description": "ID pemasok di Accurate Online (V.xxxxx); kunci import master dan saldo awal."
  }
 ]
