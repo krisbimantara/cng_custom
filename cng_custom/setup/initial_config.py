@@ -137,7 +137,8 @@ MOP_NONAKTIF = ["Wire Transfer", "Bank Draft", "Credit Card"]
 
 # Template pajak bawaan setup wizard ("{title} - {abbr}") yang dinonaktifkan. Wizard membuat kedua nama di
 # Sales dan Purchase Taxes and Charges Template, dengan akun yang tertukar (template penjualan "Purchase Tax"
-# memakai PPN Masukan, template pembelian "Sales Tax" memakai PPN Keluaran). Tidak dihapus.
+# memakai PPN Masukan, template pembelian "Sales Tax" memakai PPN Keluaran). Item Tax Template dengan nama yang
+# sama (PPN 11%, tidak dipakai item mana pun) ikut dinonaktifkan. Tidak dihapus.
 TEMPLATE_WIZARD_NONAKTIF = ["Sales Tax", "Purchase Tax"]
 
 
@@ -642,6 +643,7 @@ def step_tax(ctx):
 	for tax_type, doctype in (
 		("Sales", "Sales Taxes and Charges Template"),
 		("Purchase", "Purchase Taxes and Charges Template"),
+		("Item", "Item Tax Template"),
 	):
 		for title in TEMPLATE_WIZARD_NONAKTIF:
 			name = ctx.acc(title)
