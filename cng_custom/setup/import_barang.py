@@ -8,6 +8,9 @@ sama dengan ``import_pelanggan`` (migrate → initial_config → review → dry-
     bench --site SITE execute cng_custom.setup.import_barang.run --kwargs "{'path': '...xlsx'}"                 # dry-run
     bench --site SITE execute cng_custom.setup.import_barang.run --kwargs "{'path': '...xlsx', 'dry_run': False}"
 
+Gudang default per barang: tambahkan ``'path_gudang': '.../12 Umur Persediaan per Gudang.xlsx'`` (laporan Accurate
+Umur Persediaan per Gudang per tanggal cutoff) ke review dan run. Tanpa path_gudang gudang default tidak diubah.
+
 Pemetaan:
 - item_code = Kode Barang Accurate (kunci import, juga untuk saldo awal stok), item_name = Nama Barang.
 - Item Group = Kategori Barang Accurate (lihat ``GRUP``; dibuat initial_config).
@@ -16,6 +19,9 @@ Pemetaan:
   memakai PCS. Satuan #2 (MT = 1000 Kg, dsb.) menjadi baris konversi UOM.
 - Item Default company: barang NON/SVC memakai akun "Persediaan" Accurate sebagai expense account (di Accurate kolom
   itu berisi akun beban untuk barang non-persediaan). Barang INV memakai akun default company (110401, 5101).
+- Gudang default (barang stok, butuh path_gudang): gudang berstok terbesar per cutoff (stok plus lebih dulu), lalu
+  gudang yang pernah dipakai barang itu (``PRIORITAS_GUDANG`` bila lebih dari satu), lalu "Gudang Saldo Awal" di
+  master. Barang tanpa riwayat gudang, atau yang namanya persis sama dengan barang lain, dibiarkan kosong.
 - Barang stok tidak memakai batch dulu (Serial/Batch No dinonaktifkan selama migrasi). Item.cng_jenis_output
   (Produk/Residu) belum diisi.
 - Tidak diambil: harga beli/jual (Item Price otomatis dimatikan), saldo awal per gudang di sheet ini (saldo awal stok
@@ -89,6 +95,20 @@ SATUAN_BARU = sorted(
 )
 SATUAN_KOSONG = "PCS"
 
+# Gudang Accurate → Warehouse ERPNext (tanpa akhiran " - CNG"), dibuat initial_config. Nama Accurate dicocokkan tanpa
+# membedakan huruf besar/kecil. "Transit (AOL System)" adalah gudang sistem Accurate untuk barang dalam perjalanan;
+# padanannya "Goods In Transit" bawaan ERPNext, dan tidak dipakai sebagai gudang default.
+GUDANG = {
+	"A. Utama": "A. Utama",
+	"B. Sungai Panas": "B. Sungai Panas",
+	"C. CNG kabil Lot 206 A": "C. CNG Kabil Lot 206 A",
+	"D. CNG Kabil Lot 206 B": "D. CNG Kabil Lot 206 B",
+}
+GUDANG_TRANSIT = "Transit (AOL System)"
+# Barang yang stoknya 0 tetapi punya riwayat di beberapa gudang: gudang default dipilih menurut urutan ini (gudang
+# yang paling banyak muncul di laporan per gudang 30 Nov 2026 lebih dulu).
+PRIORITAS_GUDANG = ["D. CNG Kabil Lot 206 B", "A. Utama", "C. CNG Kabil Lot 206 A", "B. Sungai Panas"]
+
 # Baris Accurate yang bukan barang dan tidak diimport: {kode: alasan}
 LEWATI = {
 	"100043": "GAJI BULAN OCTOBER 2020: transaksi gaji yang tercatat sebagai barang di Accurate",
@@ -119,12 +139,66 @@ def baca(path):
 	return data
 
 
-def petakan(data):
+def _gudang(nama_accurate):
+	"""Nama Warehouse ERPNext (tanpa abbr) untuk nama gudang Accurate; None untuk transit / kosong."""
+	n = re.sub(r"\s+", " ", cstr(nama_accurate)).strip().lower()
+	return next((v for k, v in GUDANG.items() if k.lower() == n), None)
+
+
+def baca_gudang(path):
+	"""Laporan Accurate "Umur Persediaan per Gudang" (xlsx): {nama barang: [(gudang Accurate, stok)]}.
+
+	Barang tercantum di setiap gudang yang pernah dipakainya, termasuk yang stoknya sudah 0. Baris pertama barang
+	berisi nama barang dan gudang, baris berikutnya hanya gudang. Kolom angka: Stok, lalu lima kolom umur.
+	"""
+	import openpyxl
+
+	path = pihak._path(path)
+	ws = openpyxl.load_workbook(path, data_only=True).worksheets[0]
+	hasil, barang, dikenal = {}, None, {k.lower() for k in GUDANG} | {GUDANG_TRANSIT.lower()}
+	for r in ws.iter_rows(values_only=True):
+		v = [x for x in r if x not in (None, "")]
+		angka = [x for x in v if isinstance(x, int | float)]
+		teks = [re.sub(r"\s+", " ", cstr(x).replace("\xa0", " ")).strip() for x in v if isinstance(x, str)]
+		if len(angka) != 6 or len(teks) not in (1, 2) or teks[0] == "Total Nama Barang":
+			continue
+		if len(teks) == 2:
+			barang = teks[0]
+		gudang = teks[-1]
+		if gudang.lower() not in dikenal:
+			frappe.throw(f"Gudang Accurate '{gudang}' tidak ada di GUDANG (import_barang.py)")
+		if barang:
+			hasil.setdefault(barang, []).append((gudang, flt(angka[0])))
+	if not hasil:
+		frappe.throw(f"Tidak ada baris stok per gudang di {path}")
+	return hasil
+
+
+def _gudang_default(riwayat, gudang_saldo_awal):
+	"""(gudang ERPNext, sumber): gudang berstok terbesar per 30 Nov (plus lebih dulu), lalu gudang yang pernah
+	dipakai (PRIORITAS_GUDANG bila lebih dari satu), lalu gudang saldo awal di master barang Accurate."""
+	fisik = [(_gudang(g), q) for g, q in riwayat or [] if _gudang(g)]
+	berstok = [(w, q) for w, q in fisik if abs(q) > 1e-9]
+	if berstok:
+		plus = [x for x in berstok if x[1] > 0]
+		return max(plus or berstok, key=lambda x: abs(x[1]))[0], "stok 30 Nov"
+	pernah = sorted({w for w, _ in fisik}, key=PRIORITAS_GUDANG.index)
+	if len(pernah) == 1:
+		return pernah[0], "riwayat"
+	if pernah:
+		return pernah[0], "riwayat di " + ", ".join(pernah)
+	if _gudang(gudang_saldo_awal):
+		return _gudang(gudang_saldo_awal), "gudang saldo awal master"
+	return None, "tidak ada data gudang"
+
+
+def petakan(data, stok_gudang=None):
 	data = sorted(data, key=lambda d: d["Kode Barang"])
 	nama_sama = {}
 	for d in data:
 		d["Nama Barang"] = re.sub(r"\s+", " ", d["Nama Barang"]).strip()
 		nama_sama.setdefault(d["Nama Barang"].lower(), []).append(d["Kode Barang"])
+	nama_persis = {d["Kode Barang"]: d["Nama Barang"] for d in data}
 
 	hasil = []
 	for d in data:
@@ -179,6 +253,21 @@ def petakan(data):
 			if akun_beban and not akun_beban.startswith("6") and akun_beban != "110509":
 				cek.append(f"akun beban Accurate {akun_beban}")
 
+		gudang, sumber_gudang = None, ""
+		if stok and stok_gudang is not None:
+			# Laporan per gudang hanya memuat nama barang. Nama dicocokkan persis dulu (Accurate membedakan huruf
+			# besar/kecil), lalu tanpa membedakannya bila namanya unik. Nama yang persis sama tidak bisa dibedakan.
+			if any(k for k in lain if nama_persis[k] == nama):
+				sumber_gudang = "nama ganda, tidak diisi"
+				cek.append("gudang default tidak diisi: nama barang ganda di laporan per gudang")
+			else:
+				riwayat = stok_gudang.get(nama)
+				if riwayat is None and not lain:
+					riwayat = next((v for k, v in stok_gudang.items() if k.lower() == nama.lower()), None)
+				gudang, sumber_gudang = _gudang_default(riwayat, d["Gudang Saldo Awal"])
+				if not gudang:
+					cek.append("gudang default tidak diisi: tidak ada di laporan per gudang")
+
 		deskripsi = nama + (f"\n{d['Catatan']}" if d["Catatan"] else "")
 		if d["PPN"]:
 			cek.append("ditandai PPN di Accurate (template pajak tidak dipasang per barang)")
@@ -199,6 +288,8 @@ def petakan(data):
 				"values": values,
 				"konversi": konversi,
 				"akun_beban": akun_beban,
+				"gudang": gudang,
+				"sumber_gudang": sumber_gudang,
 				"cek": cek,
 				"sumber": d,
 			}
@@ -220,6 +311,10 @@ def _preflight(ctx, rencana):
 	for nomor in sorted({p["akun_beban"] for p in rencana if p["akun_beban"]}):
 		if not frappe.db.get_value("Account", {"company": ctx.company, "account_number": nomor}):
 			masalah.append(f"akun nomor {nomor} tidak ada")
+	for w in sorted({p["gudang"] for p in rencana if p["gudang"]}):
+		filters = {"name": f"{w} - {pihak.ABBR}", "company": ctx.company, "disabled": 0}
+		if not frappe.db.get_value("Warehouse", filters):
+			masalah.append(f"gudang '{w} - {pihak.ABBR}' belum ada (jalankan initial_config)")
 	if masalah:
 		frappe.throw("Berhenti: " + "; ".join(masalah))
 
@@ -229,6 +324,8 @@ def _item(ctx, p):
 	default = {"company": ctx.company}
 	if p["akun_beban"]:
 		default["expense_account"] = pihak._akun(ctx, p["akun_beban"])
+	if p["gudang"]:
+		default["default_warehouse"] = f"{p['gudang']} - {pihak.ABBR}"
 	label = f"{p['kode']} {values['item_name'][:45]}"
 
 	if not frappe.db.exists("Item", p["kode"]):
@@ -237,6 +334,8 @@ def _item(ctx, p):
 			ket += ", " + ", ".join(f"1 {k['uom']} = {k['conversion_factor']:g}" for k in p["konversi"])
 		if default.get("expense_account"):
 			ket += f", beban {default['expense_account']}"
+		if default.get("default_warehouse"):
+			ket += f", gudang {default['default_warehouse']}"
 		ctx.add("Item", label, "KURANG", ket)
 		doc = frappe.get_doc({"doctype": "Item", "item_code": p["kode"], **values})
 		for k in p["konversi"]:
@@ -256,8 +355,8 @@ def _item(ctx, p):
 	if uoms_beda:
 		beda.append("uoms: " + ", ".join(f"{u}={f:g}" for u, f in sorted(ingin)))
 	baris = next((r for r in doc.item_defaults if r.company == ctx.company), None)
-	if default.get("expense_account") and not (baris and baris.expense_account == default["expense_account"]):
-		beda.append(f"expense_account → {default['expense_account']}")
+	isi_default = {f: v for f, v in default.items() if f != "company" and not (baris and baris.get(f) == v)}
+	beda += [f"{f} → {v}" for f, v in isi_default.items()]
 	if not beda:
 		ctx.add("Item", label, "OK")
 		return
@@ -270,9 +369,9 @@ def _item(ctx, p):
 	doc.update(values)
 	if uoms_beda:
 		doc.set("uoms", [{"uom": stock_uom, "conversion_factor": 1}, *p["konversi"]])
-	if default.get("expense_account"):
+	if isi_default:
 		if baris:
-			baris.expense_account = default["expense_account"]
+			baris.update(isi_default)
 		else:
 			doc.append("item_defaults", default)
 	doc.save()
@@ -287,11 +386,15 @@ def _lewati(ctx):
 		frappe.delete_doc("Item", kode)
 
 
-def run(path, dry_run=True):
+def _rencana(path, path_gudang):
+	return petakan(baca(path), baca_gudang(path_gudang) if path_gudang else None)
+
+
+def run(path, dry_run=True, path_gudang=None):
 	if isinstance(dry_run, str):
 		dry_run = dry_run.strip().lower() not in ("0", "false", "no")
 	ctx = pihak.Ctx(dry_run)
-	rencana = petakan(baca(path))
+	rencana = _rencana(path, path_gudang)
 	_preflight(ctx, rencana)
 	try:
 		_lewati(ctx)
@@ -310,12 +413,12 @@ def run(path, dry_run=True):
 	pihak._print(ctx, JENIS, rencana)
 
 
-def review(path, out):
+def review(path, out, path_gudang=None):
 	"""Tulis hasil pemetaan ke Excel untuk diperiksa sebelum import. Tidak menulis ke database."""
 	import openpyxl
 	from openpyxl.styles import Alignment, Font, PatternFill
 
-	rencana = petakan(baca(path))
+	rencana = _rencana(path, path_gudang)
 	kolom = [
 		("Kode Barang (item_code)", lambda p: p["kode"]),
 		("Nama Barang", lambda p: p["values"]["item_name"]),
@@ -327,6 +430,8 @@ def review(path, out):
 		("UOM ERPNext", lambda p: p["values"]["stock_uom"]),
 		("Konversi", lambda p: ", ".join(f"1 {k['uom']} = {k['conversion_factor']:g} {p['values']['stock_uom']}" for k in p["konversi"])),
 		("Akun Beban (non-stok)", lambda p: p["akun_beban"]),
+		("Gudang Default", lambda p: p["gudang"]),
+		("Sumber Gudang", lambda p: p["sumber_gudang"]),
 		("Catatan Accurate", lambda p: p["sumber"]["Catatan"]),
 		("Harga Beli Accurate (tidak diimport)", lambda p: flt(p["sumber"]["Harga Beli"]) or None),
 		("Perlu Dicek", lambda p: "; ".join(p["cek"])),
@@ -344,7 +449,15 @@ def review(path, out):
 	for cell in ws[1]:
 		cell.font = Font(bold=True)
 		cell.alignment = Alignment(wrap_text=True, vertical="top")
-	lebar = {"Nama Barang": 45, "Konversi": 22, "Catatan Accurate": 35, "Perlu Dicek": 50, "Akun Beban (non-stok)": 14}
+	lebar = {
+		"Nama Barang": 45,
+		"Konversi": 22,
+		"Catatan Accurate": 35,
+		"Perlu Dicek": 50,
+		"Akun Beban (non-stok)": 14,
+		"Gudang Default": 22,
+		"Sumber Gudang": 30,
+	}
 	for i, (k, _) in enumerate(kolom, 1):
 		ws.column_dimensions[openpyxl.utils.get_column_letter(i)].width = lebar.get(k, 13)
 	ws.freeze_panes = "C2"
@@ -359,6 +472,11 @@ def review(path, out):
 			f"Item stok: {'Ya' if p['values']['is_stock_item'] else 'Tidak'}",
 			f"UOM: {p['values']['stock_uom']}",
 			"Perlu dicek" if p["cek"] else "Tidak perlu dicek",
+			*(
+				[f"Gudang default: {p['gudang'] or '(kosong)'}"]
+				if p["values"]["is_stock_item"] and path_gudang
+				else []
+			),
 		):
 			hitung[k] = hitung.get(k, 0) + 1
 	ring.append(["Total barang & jasa", len(rencana)])

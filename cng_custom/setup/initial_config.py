@@ -20,6 +20,7 @@ from frappe.utils import add_months, cstr, flt, get_first_day, getdate, nowdate
 
 from cng_custom.kurs_harian import MATA_UANG as MATA_UANG_KURS_HARIAN
 from cng_custom.setup.import_barang import GRUP as GRUP_BARANG
+from cng_custom.setup.import_barang import GUDANG as GUDANG_ACCURATE
 from cng_custom.setup.import_barang import SATUAN_BARU
 
 ABBR = "CNG"
@@ -96,16 +97,21 @@ BANK = {
 	"BPR Danus": ["1101061"],
 }
 
-# Empat gudang pertama dan lima item group pertama adalah bawaan ERPNext (dibuat saat company / setup wizard);
-# script hanya memastikan ada. "Waste" baru, untuk residu.
+# Gudang fisik = gudang Accurate (lihat import_barang.GUDANG), ditambah gudang bawaan ERPNext yang tetap dipakai:
+# Goods In Transit (padanan "Transit (AOL System)" Accurate), Work In Progress, dan Waste (baru, untuk residu).
 # (nama gudang, warehouse_type)
-GUDANG = [
-	("Stores", None),
-	("Finished Goods", None),
-	("Work In Progress", None),
+GUDANG = [(g, None) for g in GUDANG_ACCURATE.values()] + [
 	("Goods In Transit", "Transit"),
+	("Work In Progress", None),
 	("Waste", None),
 ]
+# Alamat gudang dari master gudang Accurate. Gudang lain tidak beralamat di Accurate.
+ALAMAT_GUDANG = {
+	"C. CNG Kabil Lot 206 A": "Jl. Pattimura, Kawasan Industri Kabil Lot 206A, Kel. Kabil, Kec. Nongsa",
+	"D. CNG Kabil Lot 206 B": "Jl. Pattimura, Kawasan Industri Kabil Lot 206B, Kel. Kabil, Kec. Nongsa",
+}
+# Gudang bawaan ERPNext yang digantikan gudang Accurate: dinonaktifkan selama kosong, tidak dihapus.
+GUDANG_NONAKTIF = ["Stores", "Finished Goods"]
 ITEM_GROUP = ["Raw Material", "Sub Assemblies", "Products", "Consumable", "Services", "Waste"]
 # Kategori pelanggan Accurate semuanya "Umum"; grup dibagi menurut mata uang (lihat setup/import_pelanggan.py).
 CUSTOMER_GROUP = ["Lokal", "Ekspor"]
@@ -113,7 +119,21 @@ CUSTOMER_GROUP = ["Lokal", "Ekspor"]
 SUPPLIER_GROUP = ["Umum", "Jasa", "Bahan Baku", "Reimburse", "Bank", "Gaji"]
 TAX_CATEGORY = ["Ekspor", "Dalam Kawasan FTZ", "Keluar Kawasan"]
 TWC_NAME = "PPh 23 Jasa"
-ASSET_CATEGORY = "Mesin Produksi"
+# Kategori aset = empat akun aset tetap Accurate: (nama, akun aset, akumulasi penyusutan, beban penyusutan, umur bulan).
+# Umur sementara memakai kelompok harta pajak (bangunan permanen 20 thn, Kelompok 2 8 thn, Kelompok 1 4 thn) sampai
+# klien/konsultan pajak memutuskan; disusutkan garis lurus per bulan.
+ASSET_CATEGORY = [
+	("Gedung", "120002", "12000601", "600021", 240),
+	("Kendaraan", "120003", "12000602", "600022", 96),
+	("Mesin dan Peralatan", "120004", "12000603", "600023", 96),
+	("Peralatan Kantor", "120005", "12000604", "600024", 48),
+]
+# Kategori lama yang digantikan ASSET_CATEGORY: dihapus bila belum dipakai aset/item.
+ASSET_CATEGORY_LAMA = ["Mesin Produksi"]
+# Mode of Payment: satu per rekening di BANK ("Transfer {nama akun}") plus kas berikut: (nama, nomor akun).
+MOP_KAS = [("Cash", "110102"), ("Kas Kecil", "110101")]
+# Mode of Payment bawaan ERPNext tanpa akun yang digantikan Transfer per rekening: dinonaktifkan.
+MOP_NONAKTIF = ["Wire Transfer", "Bank Draft", "Credit Card"]
 
 # Template pajak bawaan setup wizard ("{title} - {abbr}") yang dinonaktifkan. Wizard membuat kedua nama di
 # Sales dan Purchase Taxes and Charges Template, dengan akun yang tertukar (template penjualan "Purchase Tax"
@@ -635,9 +655,11 @@ def step_tax(ctx):
 def step_warehouse_group_uom(ctx):
 	parent = ctx.acc("All Warehouses")
 	for wh, wh_type in GUDANG:
-		values = {"company": ctx.company, "parent_warehouse": parent, "is_group": 0}
+		values = {"company": ctx.company, "parent_warehouse": parent, "is_group": 0, "disabled": 0}
 		if wh_type:
 			values["warehouse_type"] = wh_type
+		if wh in ALAMAT_GUDANG:
+			values.update(address_line_1=ALAMAT_GUDANG[wh], city="Batam", state="Kepulauan Riau")
 		ensure_doc(
 			ctx,
 			"Gudang",
@@ -647,6 +669,15 @@ def step_warehouse_group_uom(ctx):
 			values,
 			insert={"warehouse_name": wh},
 		)
+	for wh in GUDANG_NONAKTIF:
+		name = ctx.acc(wh)
+		label = f"{name} nonaktif"
+		if not frappe.db.exists("Warehouse", name):
+			ctx.add("Gudang", label, "OK", "tidak ada")
+		elif frappe.db.exists("Stock Ledger Entry", {"warehouse": name, "is_cancelled": 0}):
+			ctx.add("Gudang", label, "BERBEDA", "sudah ada transaksi stok: periksa manual")
+		else:
+			ensure_fields(ctx, "Gudang", "Warehouse", name, [("disabled", 1, label)])
 	for g in ITEM_GROUP:
 		ensure_doc(
 			ctx,
@@ -695,38 +726,50 @@ def step_warehouse_group_uom(ctx):
 
 
 def step_asset_category(ctx):
-	ensure_doc(
-		ctx,
-		"Aset",
-		f"Asset Category {ASSET_CATEGORY}",
-		"Asset Category",
-		ASSET_CATEGORY,
-		{"enable_cwip_accounting": 0},
-		insert={"asset_category_name": ASSET_CATEGORY},
-		tables=[
-			Keyed(
-				"accounts",
-				{"company_name": ctx.company},
-				{
-					"fixed_asset_account": resolve(ctx, "aset_tetap"),
-					"accumulated_depreciation_account": resolve(ctx, "akum_penyusutan"),
-					"depreciation_expense_account": resolve(ctx, "beban_penyusutan"),
-				},
-			),
-			Exact(
-				"finance_books",
-				["finance_book", "depreciation_method", "total_number_of_depreciations", "frequency_of_depreciation"],
-				[
+	for nama, aset, akum, beban, bulan in ASSET_CATEGORY:
+		ensure_doc(
+			ctx,
+			"Aset",
+			f"Asset Category {nama}",
+			"Asset Category",
+			nama,
+			{"enable_cwip_accounting": 0},
+			insert={"asset_category_name": nama},
+			tables=[
+				Keyed(
+					"accounts",
+					{"company_name": ctx.company},
 					{
-						"finance_book": "",
-						"depreciation_method": "Straight Line",
-						"total_number_of_depreciations": 96,
-						"frequency_of_depreciation": 1,
-					}
-				],
-			),
-		],
-	)
+						"fixed_asset_account": akun(ctx, aset),
+						"accumulated_depreciation_account": akun(ctx, akum),
+						"depreciation_expense_account": akun(ctx, beban),
+					},
+				),
+				Exact(
+					"finance_books",
+					["finance_book", "depreciation_method", "total_number_of_depreciations", "frequency_of_depreciation"],
+					[
+						{
+							"finance_book": "",
+							"depreciation_method": "Straight Line",
+							"total_number_of_depreciations": bulan,
+							"frequency_of_depreciation": 1,
+						}
+					],
+				),
+			],
+			ket_ok=f"{akun(ctx, aset)}, {bulan // 12} thn",
+		)
+	for nama in ASSET_CATEGORY_LAMA:
+		label = f"Asset Category {nama} (lama)"
+		if not frappe.db.exists("Asset Category", nama):
+			ctx.add("Aset", label, "OK", "tidak ada")
+		elif frappe.db.exists("Asset", {"asset_category": nama}) or frappe.db.exists("Item", {"asset_category": nama}):
+			ctx.add("Aset", label, "BERBEDA", "masih dipakai aset/item: periksa manual")
+		else:
+			ctx.add("Aset", label, "BERBEDA", "hapus: digantikan kategori per akun aset")
+			if ctx.write:
+				frappe.delete_doc("Asset Category", nama)
 
 
 def step_bank_account(ctx):
@@ -752,6 +795,33 @@ def step_bank_account(ctx):
 				insert={"account_name": account_name},
 				ket_ok=account,
 			)
+
+
+def step_mode_of_payment(ctx):
+	"""Satu Mode of Payment per rekening bank (akun terisi otomatis di Payment Entry), plus kas."""
+	b = "Mode of Payment"
+	daftar = [(nama, nomor, "Cash") for nama, nomor in MOP_KAS]
+	for nomor_list in BANK.values():
+		for nomor in nomor_list:
+			account_name = frappe.db.get_value("Account", akun(ctx, nomor), "account_name")
+			daftar.append((f"Transfer {account_name}", nomor, "Bank"))
+	for nama, nomor, tipe in daftar:
+		ensure_doc(
+			ctx,
+			b,
+			nama,
+			"Mode of Payment",
+			nama,
+			{"type": tipe, "enabled": 1},
+			insert={"mode_of_payment": nama},
+			tables=[Keyed("accounts", {"company": ctx.company}, {"default_account": akun(ctx, nomor)})],
+			ket_ok=akun(ctx, nomor),
+		)
+	for nama in MOP_NONAKTIF:
+		if frappe.db.exists("Mode of Payment", nama):
+			ensure_fields(ctx, b, "Mode of Payment", nama, [("enabled", 0, f"{nama} nonaktif")])
+		else:
+			ctx.add(b, f"{nama} nonaktif", "OK", "tidak ada")
 
 
 def step_kop(ctx):
@@ -784,6 +854,7 @@ STEPS = [
 	step_warehouse_group_uom,
 	step_asset_category,
 	step_bank_account,
+	step_mode_of_payment,
 	step_kop,
 ]
 
