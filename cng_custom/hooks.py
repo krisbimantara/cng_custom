@@ -95,6 +95,9 @@ fixtures = [
 					"Item-item_code-description",
 					"Item-item_name-reqd",
 					*[f"{dt}-naming_series-options" for dt in _SERI],
+					# Accounts: Cheque/Reference No dan Date di Payment Entry tidak wajib (lihat overrides/payment_entry.py).
+					"Payment Entry-reference_no-mandatory_depends_on",
+					"Payment Entry-reference_date-mandatory_depends_on",
 				],
 			]
 		],
@@ -110,6 +113,11 @@ fixtures = [
 doctype_js = {
 	"Journal Entry": "public/js/journal_entry.js",
 	"Stock Entry": "public/js/stock_entry.js",
+	"Payment Entry": "public/js/payment_entry.js",
+}
+
+override_doctype_class = {
+	"Payment Entry": "cng_custom.overrides.payment_entry.CNGPaymentEntry",
 }
 
 # Letter Head CNG (kop seragam). Site baru: setup wizard membuat letter head generik setelah install, jadi
