@@ -116,6 +116,9 @@ ALAMAT_GUDANG = {
 GUDANG_NAMA_LAMA = {f"{h}. {g}": g for h, g in zip("ABCD", GUDANG_ACCURATE.values(), strict=True)}
 # Gudang bawaan ERPNext yang digantikan gudang Accurate: dinonaktifkan selama kosong, tidak dihapus.
 GUDANG_NONAKTIF = ["Stores", "Finished Goods"]
+# Default Warehouse di Company. Bawaan setup wizard (Stores) ikut dinonaktifkan; tanpa diganti, barang tanpa gudang
+# default (jasa, barang umum) mendapat gudang nonaktif itu dan PO/PI/SO/DN gagal disimpan ("Disabled Warehouse").
+GUDANG_DEFAULT_COMPANY = "Utama"
 ITEM_GROUP = ["Raw Material", "Sub Assemblies", "Products", "Consumable", "Services", "Waste"]
 # Kategori pelanggan Accurate semuanya "Umum"; grup dibagi menurut mata uang (lihat setup/import_pelanggan.py).
 CUSTOMER_GROUP = ["Lokal", "Ekspor"]
@@ -123,6 +126,8 @@ CUSTOMER_GROUP = ["Lokal", "Ekspor"]
 SUPPLIER_GROUP = ["Umum", "Jasa", "Bahan Baku", "Reimburse", "Bank", "Gaji"]
 TAX_CATEGORY = ["Ekspor", "Dalam Kawasan FTZ", "Keluar Kawasan"]
 TWC_NAME = "PPh 23 Jasa"
+# Tarif PPh 23 berlaku terbuka sampai tanggal ini, supaya tidak berhenti terpotong di pergantian tahun buku.
+TWC_SAMPAI = "2099-12-31"
 # Kategori aset = empat akun aset tetap Accurate: (nama, akun aset, akumulasi penyusutan, beban penyusutan, umur bulan).
 # Umur sementara memakai kelompok harta pajak (bangunan permanen 20 thn, Kelompok 2 8 thn, Kelompok 1 4 thn) sampai
 # klien/konsultan pajak memutuskan; disusutkan garis lurus per bulan.
@@ -637,8 +642,8 @@ def step_tax(ctx):
 		tables=[
 			Keyed(
 				"rates",
-				{"from_date": ctx.fy.start, "to_date": ctx.fy.end},
-				{"tax_withholding_rate": 2, "single_threshold": 0, "cumulative_threshold": 0},
+				{"from_date": _awal_tarif_pph23(ctx)},
+				{"to_date": TWC_SAMPAI, "tax_withholding_rate": 2, "single_threshold": 0, "cumulative_threshold": 0},
 			),
 			Keyed("accounts", {"company": ctx.company}, {"account": resolve(ctx, "pph23")}),
 		],
@@ -656,6 +661,19 @@ def step_tax(ctx):
 				ensure_fields(ctx, b, doctype, name, [("disabled", 1, label)])
 			else:
 				ctx.add(b, label, "OK", "tidak ada")
+
+
+def _awal_tarif_pph23(ctx):
+	"""Awal baris tarif PPh 23: baris yang sudah mencakup awal tahun buku dipakai (lalu diperpanjang sampai
+	TWC_SAMPAI) agar tidak muncul baris kedua yang tumpang tindih; bila tidak ada, mulai dari awal tahun buku."""
+	for r in frappe.get_all(
+		"Tax Withholding Rate",
+		filters={"parent": TWC_NAME, "parenttype": "Tax Withholding Category"},
+		fields=["from_date", "to_date"],
+	):
+		if getdate(r.from_date) <= getdate(ctx.fy.start) <= getdate(r.to_date):
+			return getdate(r.from_date)
+	return ctx.fy.start
 
 
 def step_warehouse_group_uom(ctx):
@@ -701,6 +719,13 @@ def step_warehouse_group_uom(ctx):
 			ctx.add("Gudang", label, "BERBEDA", "sudah ada transaksi stok: periksa manual")
 		else:
 			ensure_fields(ctx, "Gudang", "Warehouse", name, [("disabled", 1, label)])
+	ensure_fields(
+		ctx,
+		"Gudang",
+		"Company",
+		ctx.company,
+		[("default_warehouse", ctx.acc(GUDANG_DEFAULT_COMPANY), "Default Warehouse Company")],
+	)
 	for g in ITEM_GROUP:
 		ensure_doc(
 			ctx,
