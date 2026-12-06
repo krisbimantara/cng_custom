@@ -95,19 +95,19 @@ SATUAN_BARU = sorted(
 )
 SATUAN_KOSONG = "PCS"
 
-# Gudang Accurate → Warehouse ERPNext (tanpa akhiran " - CNG"), dibuat initial_config. Nama Accurate dicocokkan tanpa
+# Gudang Accurate → Warehouse ERPNext (tanpa akhiran " - CNG", tanpa awalan huruf "A. " dst.), dibuat initial_config. Nama Accurate dicocokkan tanpa
 # membedakan huruf besar/kecil. "Transit (AOL System)" adalah gudang sistem Accurate untuk barang dalam perjalanan;
 # padanannya "Goods In Transit" bawaan ERPNext, dan tidak dipakai sebagai gudang default.
 GUDANG = {
-	"A. Utama": "A. Utama",
-	"B. Sungai Panas": "B. Sungai Panas",
-	"C. CNG kabil Lot 206 A": "C. CNG Kabil Lot 206 A",
-	"D. CNG Kabil Lot 206 B": "D. CNG Kabil Lot 206 B",
+	"A. Utama": "Utama",
+	"B. Sungai Panas": "Sungai Panas",
+	"C. CNG kabil Lot 206 A": "CNG Kabil Lot 206 A",
+	"D. CNG Kabil Lot 206 B": "CNG Kabil Lot 206 B",
 }
 GUDANG_TRANSIT = "Transit (AOL System)"
 # Barang yang stoknya 0 tetapi punya riwayat di beberapa gudang: gudang default dipilih menurut urutan ini (gudang
 # yang paling banyak muncul di laporan per gudang 30 Nov 2026 lebih dulu).
-PRIORITAS_GUDANG = ["D. CNG Kabil Lot 206 B", "A. Utama", "C. CNG Kabil Lot 206 A", "B. Sungai Panas"]
+PRIORITAS_GUDANG = ["CNG Kabil Lot 206 B", "Utama", "CNG Kabil Lot 206 A", "Sungai Panas"]
 
 # Baris Accurate yang bukan barang dan tidak diimport: {kode: alasan}
 LEWATI = {

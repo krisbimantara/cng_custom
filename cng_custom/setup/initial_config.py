@@ -109,9 +109,11 @@ GUDANG = [(g, None) for g in GUDANG_ACCURATE.values()] + [
 ]
 # Alamat gudang dari master gudang Accurate. Gudang lain tidak beralamat di Accurate.
 ALAMAT_GUDANG = {
-	"C. CNG Kabil Lot 206 A": "Jl. Pattimura, Kawasan Industri Kabil Lot 206A, Kel. Kabil, Kec. Nongsa",
-	"D. CNG Kabil Lot 206 B": "Jl. Pattimura, Kawasan Industri Kabil Lot 206B, Kel. Kabil, Kec. Nongsa",
+	"CNG Kabil Lot 206 A": "Jl. Pattimura, Kawasan Industri Kabil Lot 206A, Kel. Kabil, Kec. Nongsa",
+	"CNG Kabil Lot 206 B": "Jl. Pattimura, Kawasan Industri Kabil Lot 206B, Kel. Kabil, Kec. Nongsa",
 }
+# Nama lama gudang Accurate (dengan awalan huruf seperti di Accurate) → nama baru; site lama diganti nama.
+GUDANG_NAMA_LAMA = {f"{h}. {g}": g for h, g in zip("ABCD", GUDANG_ACCURATE.values(), strict=True)}
 # Gudang bawaan ERPNext yang digantikan gudang Accurate: dinonaktifkan selama kosong, tidak dihapus.
 GUDANG_NONAKTIF = ["Stores", "Finished Goods"]
 ITEM_GROUP = ["Raw Material", "Sub Assemblies", "Products", "Consumable", "Services", "Waste"]
@@ -658,7 +660,24 @@ def step_tax(ctx):
 
 def step_warehouse_group_uom(ctx):
 	parent = ctx.acc("All Warehouses")
+	tertunda = set()  # gudang baru yang (di dry-run/check) akan muncul lewat ganti nama
+	for lama, baru in GUDANG_NAMA_LAMA.items():
+		old, new = ctx.acc(lama), ctx.acc(baru)
+		if not frappe.db.exists("Warehouse", old):
+			continue
+		label = f"{old} → {new}"
+		if frappe.db.exists("Warehouse", new):
+			ctx.add("Gudang", label, "BERBEDA", "keduanya ada: periksa manual")
+			continue
+		ctx.add("Gudang", label, "BERBEDA", "ganti nama")
+		if ctx.write:
+			frappe.rename_doc("Warehouse", old, new, force=True, show_alert=False)
+			frappe.db.set_value("Warehouse", new, "warehouse_name", baru)
+		else:
+			tertunda.add(baru)
 	for wh, wh_type in GUDANG:
+		if wh in tertunda:
+			continue
 		values = {"company": ctx.company, "parent_warehouse": parent, "is_group": 0, "disabled": 0}
 		if wh_type:
 			values["warehouse_type"] = wh_type
