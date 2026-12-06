@@ -5,6 +5,8 @@ app_description = "Custom app ERPNext v16 untuk PT Cakra Niaga Gunatama (daur ul
 app_email = "dev@cng.local"
 app_license = "mit"
 
+from cng_custom.overrides.penomoran import SERI as _SERI  # underscore: bukan hook
+
 required_apps = ["erpnext"]
 
 # Fixtures: custom fields, property setters, stock entry types and site sidebars owned by this app.
@@ -87,6 +89,12 @@ fixtures = [
 					"Delivery Note-main-default_print_format",
 					"Payment Entry-main-default_print_format",
 					"Journal Entry-main-default_print_format",
+					# Penomoran: Item Code boleh dikosongkan (nomor otomatis), Item Name wajib; seri dokumen
+					# <AWALAN>-<BULAN>-<TAHUN>-#### (lihat overrides/penomoran.py).
+					"Item-item_code-reqd",
+					"Item-item_code-description",
+					"Item-item_name-reqd",
+					*[f"{dt}-naming_series-options" for dt in _SERI],
 				],
 			]
 		],
@@ -134,6 +142,16 @@ doc_events = {
 		"before_validate": "cng_custom.overrides.kontainer.before_validate",
 		"validate": "cng_custom.overrides.kontainer.validate",
 	},
+}
+
+# Penomoran: Item Code otomatis bila dikosongkan; seri dokumen per bulan dari tanggal dokumen (token BLN dan THN).
+doc_events["Item"] = {"before_insert": "cng_custom.overrides.penomoran.item_before_insert"}
+for _dt in _SERI:
+	doc_events.setdefault(_dt, {})["before_insert"] = "cng_custom.overrides.penomoran.pilih_seri"
+
+naming_series_variables = {
+	"BLN": "cng_custom.overrides.penomoran.bulan",
+	"THN": "cng_custom.overrides.penomoran.tahun",
 }
 
 # Kurs harian valas→IDR dari Frankfurter (kurs ECB) ke Currency Exchange. 23:30 WIB setelah ECB terbit (±16:00 CET),
