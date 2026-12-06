@@ -1,7 +1,9 @@
 """Konfigurasi awal ERPNext v16 untuk PT Cakra Niaga Gunatama (CNG).
 
-Pemakaian (dari folder bench):
+Pemakaian (dari folder bench), setelah setup wizard:
 
+    bench --site cng.localhost execute cng_custom.setup.initial_config.siapkan_import_coa --kwargs "{'dry_run': False}"
+    (upload COA Accurate di Chart of Accounts Importer)
     bench --site cng.localhost execute cng_custom.setup.initial_config.apply --kwargs "{'dry_run': True}"
     bench --site cng.localhost execute cng_custom.setup.initial_config.apply --kwargs "{'dry_run': False}"
     bench --site cng.localhost execute cng_custom.setup.initial_config.check
@@ -918,3 +920,54 @@ def _print_partial(ctx):
 	if ctx.rows:
 		print("\n(Gagal di tengah jalan; semua perubahan di-rollback. Langkah yang sudah diproses:)")
 		_print(ctx)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Sebelum Chart of Accounts Importer
+
+
+def siapkan_import_coa(dry_run=True, company=None):
+	"""Bersihkan sisa setup wizard yang membuat Chart of Accounts Importer gagal. Jalankan SEBELUM upload COA.
+
+	Importer (``unset_existing_data``) menghapus semua akun company, tetapi Item Tax Template bawaan wizard
+	Indonesia ("Sales Tax"/"Purchase Tax", PPN 11%) tidak ikut dihapus dan masih menunjuk ke akun PPN Masukan /
+	PPN Keluaran → "Cannot delete or cancel because Account PPN Masukan - CNG is linked with Item Tax Template".
+	Template itu tidak dipakai CNG (lihat ``TEMPLATE_WIZARD_NONAKTIF``), jadi dihapus. Item Tax Template yang sudah
+	dipasang di Item/Item Group tidak disentuh dan membuat perintah ini berhenti.
+
+	    bench --site SITE execute cng_custom.setup.initial_config.siapkan_import_coa                          # dry-run
+	    bench --site SITE execute cng_custom.setup.initial_config.siapkan_import_coa --kwargs "{'dry_run': False}"
+	"""
+	if isinstance(dry_run, str):
+		dry_run = dry_run.strip().lower() not in ("0", "false", "no")
+	company = company or frappe.db.get_value("Company", {"abbr": ABBR}, "name")
+	if not company:
+		frappe.throw(f"Company dengan abbr {ABBR} tidak ada")
+	if frappe.db.exists("GL Entry", {"company": company}):
+		frappe.throw(f"Company {company} sudah punya GL Entry; Chart of Accounts Importer tidak bisa dipakai")
+
+	templates = frappe.get_all("Item Tax Template", filters={"company": company}, pluck="name", order_by="name")
+	dipakai = {
+		r.item_tax_template: f"{r.parenttype} {r.parent}"
+		for r in frappe.get_all(
+			"Item Tax",
+			filters={"item_tax_template": ["in", templates or [""]]},
+			fields=["item_tax_template", "parenttype", "parent"],
+		)
+	}
+	if dipakai:
+		frappe.throw("Item Tax Template masih dipakai: " + "; ".join(f"{t} ({p})" for t, p in dipakai.items()))
+
+	print(f"\n=== Persiapan Chart of Accounts Importer — {'DRY RUN' if dry_run else 'APPLY'} ===")
+	print(f"Company: {company}")
+	for name in templates:
+		print(f"  Item Tax Template {name}: {'akan dihapus' if dry_run else 'dihapus'}")
+		if not dry_run:
+			frappe.delete_doc("Item Tax Template", name, ignore_permissions=True)
+	if not templates:
+		print("  Tidak ada Item Tax Template; siap import COA.")
+	if dry_run:
+		frappe.db.rollback()
+	else:
+		frappe.db.commit()
+		print("Selesai; lanjut upload COA di Chart of Accounts Importer.")

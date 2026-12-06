@@ -41,11 +41,27 @@ disembunyikan hanya lolos validasi saat migrate).
 
 Prasyarat: setup wizard selesai dengan abbr company **CNG**, mata uang IDR, chart "Indonesia - Chart of Accounts".
 
-```bash
-bench --site cng.localhost execute cng_custom.setup.initial_config.apply --kwargs "{'dry_run': True}"
-bench --site cng.localhost execute cng_custom.setup.initial_config.apply --kwargs "{'dry_run': False}"
-bench --site cng.localhost execute cng_custom.setup.initial_config.check
-```
+1. Bersihkan sisa wizard sebelum import COA. Chart of Accounts Importer menghapus semua akun company, tetapi
+   Item Tax Template bawaan wizard (Sales Tax/Purchase Tax) tidak ikut dihapus dan memblokirnya ("Cannot delete
+   or cancel because Account PPN Masukan - CNG is linked with Item Tax Template Purchase Tax - CNG"):
+
+   ```bash
+   bench --site SITE execute cng_custom.setup.initial_config.siapkan_import_coa                           # dry-run
+   bench --site SITE execute cng_custom.setup.initial_config.siapkan_import_coa --kwargs "{'dry_run': False}"
+   ```
+
+2. Desk → **Chart of Accounts Importer** → pilih company → upload `COA ERPNext - Import.xlsx` (COA Accurate,
+   dibuat dari export Accurate) → Import.
+3. Konfigurasi awal:
+
+   ```bash
+   bench --site SITE execute cng_custom.setup.initial_config.apply --kwargs "{'dry_run': True}"
+   bench --site SITE execute cng_custom.setup.initial_config.apply --kwargs "{'dry_run': False}"
+   bench --site SITE execute cng_custom.setup.initial_config.check
+   ```
+
+4. Master data Accurate: `setup/import_pelanggan.py`, `import_pemasok.py`, `import_barang.py` (perintah di docstring
+   masing-masing; workbook diupload sebagai File private lalu dipakai lewat URL `/private/files/...`).
 
 ## Kurs harian
 
