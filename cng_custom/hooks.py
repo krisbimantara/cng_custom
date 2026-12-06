@@ -60,6 +60,8 @@ fixtures = [
 					"Delivery Note-ignore_pricing_rule-hidden",
 					"Sales Invoice-selling_price_list-hidden",
 					"Sales Invoice-scan_barcode-hidden",
+					# Penjualan CNG tidak lewat kasir: Include Payment (POS) disembunyikan.
+					"Sales Invoice-is_pos-hidden",
 					"Sales Invoice-ignore_pricing_rule-hidden",
 					# Label section "Currency and Price List" -> "Currency" (Price List sudah disembunyikan).
 					"Supplier Quotation-currency_and_price_list-label",

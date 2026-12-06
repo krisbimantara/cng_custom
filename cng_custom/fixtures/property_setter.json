@@ -445,6 +445,18 @@
  },
  {
   "doctype": "Property Setter",
+  "name": "Sales Invoice-is_pos-hidden",
+  "doc_type": "Sales Invoice",
+  "doctype_or_field": "DocField",
+  "field_name": "is_pos",
+  "property": "hidden",
+  "property_type": "Check",
+  "value": "1",
+  "module": "CNG Custom",
+  "is_system_generated": 0
+ },
+ {
+  "doctype": "Property Setter",
   "name": "Sales Invoice-selling_price_list-hidden",
   "doc_type": "Sales Invoice",
   "doctype_or_field": "DocField",
