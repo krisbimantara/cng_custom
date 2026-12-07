@@ -934,5 +934,29 @@
   "value": "",
   "module": "CNG Custom",
   "is_system_generated": 0
+ },
+ {
+  "doctype": "Property Setter",
+  "name": "Journal Entry-cheque_no-mandatory_depends_on",
+  "doc_type": "Journal Entry",
+  "doctype_or_field": "DocField",
+  "field_name": "cheque_no",
+  "property": "mandatory_depends_on",
+  "property_type": "Code",
+  "value": "",
+  "module": "CNG Custom",
+  "is_system_generated": 0
+ },
+ {
+  "doctype": "Property Setter",
+  "name": "Journal Entry-cheque_date-mandatory_depends_on",
+  "doc_type": "Journal Entry",
+  "doctype_or_field": "DocField",
+  "field_name": "cheque_date",
+  "property": "mandatory_depends_on",
+  "property_type": "Code",
+  "value": "",
+  "module": "CNG Custom",
+  "is_system_generated": 0
  }
 ]
