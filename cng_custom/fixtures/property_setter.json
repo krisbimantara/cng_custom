@@ -601,13 +601,25 @@
  },
  {
   "doctype": "Property Setter",
+  "name": "Sales Order-main-default_print_format",
+  "doc_type": "Sales Order",
+  "doctype_or_field": "DocType",
+  "field_name": null,
+  "property": "default_print_format",
+  "property_type": "Data",
+  "value": "Sales Order Confirmation",
+  "module": "CNG Custom",
+  "is_system_generated": 0
+ },
+ {
+  "doctype": "Property Setter",
   "name": "Sales Invoice-main-default_print_format",
   "doc_type": "Sales Invoice",
   "doctype_or_field": "DocType",
   "field_name": null,
   "property": "default_print_format",
   "property_type": "Data",
-  "value": "Sales Invoice dengan Jurnal",
+  "value": "Invoice",
   "module": "CNG Custom",
   "is_system_generated": 0
  },
@@ -631,7 +643,7 @@
   "field_name": null,
   "property": "default_print_format",
   "property_type": "Data",
-  "value": "Delivery Note dengan Lot",
+  "value": "Packing List",
   "module": "CNG Custom",
   "is_system_generated": 0
  },

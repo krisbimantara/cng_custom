@@ -369,7 +369,7 @@ def step_settings(ctx):
 		None,
 		[
 			("valuation_method", "Moving Average", "Stock Settings: default valuation method"),
-			# Nonaktif dulu selama migrasi saldo awal Accurate (keputusan 2 Des 2026); aktifkan lagi bila lot dipakai.
+			# Nomor lot (Batch) tidak dipakai (keputusan 7 Des 2026).
 			("enable_serial_and_batch_no_for_item", 0, "Stock Settings: Serial/Batch No nonaktif dulu (v16)"),
 			("use_serial_batch_fields", 1, "Stock Settings: use_serial_batch_fields"),
 			("allow_negative_stock", 0, "Stock Settings: allow negative stock"),

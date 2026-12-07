@@ -1,6 +1,4 @@
-"""Stock Entry doc_events for cng_custom (Crushing: one lot in, flakes + residue out)."""
-
-from collections import defaultdict
+"""Stock Entry doc_events for cng_custom (Crushing: scrap in, flakes + residue out)."""
 
 import frappe
 from frappe.utils import flt
@@ -14,10 +12,6 @@ def before_validate(doc, method=None):
 
 def validate(doc, method=None):
 	set_susut(doc)
-
-
-def on_submit(doc, method=None):
-	set_lot_induk_from_crushing(doc)
 
 
 def is_crushing(doc):
@@ -69,43 +63,3 @@ def set_susut(doc):
 	doc.cng_persen_susut = (
 		flt(doc.cng_qty_susut / qty_input * 100, doc.precision("cng_persen_susut")) if qty_input else 0
 	)
-
-
-def set_lot_induk_from_crushing(doc):
-	"""Link every output batch without a parent lot to the largest consumed batch."""
-	if not is_crushing(doc):
-		return
-
-	consumed = defaultdict(float)
-	for d in source_rows(doc):
-		for batch_no, qty in get_row_batches(d):
-			consumed[batch_no] += abs(flt(qty))
-	if not consumed:
-		return
-
-	parent = max(consumed, key=consumed.get)
-
-	for d in target_rows(doc):
-		for batch_no, _qty in get_row_batches(d):
-			if batch_no == parent or frappe.db.get_value("Batch", batch_no, "cng_lot_induk"):
-				continue
-			# Derived genealogy link set automatically on submit; the submitting user may not
-			# hold write permission on Batch, and Batch.validate has nothing to re-check here.
-			frappe.db.set_value("Batch", batch_no, "cng_lot_induk", parent)
-
-
-def get_row_batches(row):
-	"""[(batch_no, qty)] of a stock row, from the batch field or its Serial and Batch Bundle."""
-	if row.get("batch_no"):
-		return [(row.batch_no, flt(row.transfer_qty))]
-	if row.get("serial_and_batch_bundle"):
-		return [
-			(e.batch_no, flt(e.qty))
-			for e in frappe.get_all(
-				"Serial and Batch Entry",
-				filters={"parent": row.serial_and_batch_bundle},
-				fields=["batch_no", "qty"],
-			)
-			if e.batch_no
-		]
-	return []

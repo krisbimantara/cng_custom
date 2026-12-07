@@ -81,9 +81,11 @@ fixtures = [
 					# Stock: Putaway Rule tidak dipakai (satu gudang per tahap), checkbox-nya disembunyikan.
 					"Purchase Receipt-apply_putaway_rule-hidden",
 					"Stock Entry-apply_putaway_rule-hidden",
-					# Print: invoice, pembayaran dan jurnal dicetak bersama bukti jurnalnya; surat jalan tanpa harga
-					# dengan nomor lot (print format di cng_custom/print_format). Nama mengikuti property setter bawaan
-					# ERPNext ("-main-"), jadi fixture menimpa nilai Classic.
+					# Print: Sales Order, Delivery Note dan Sales Invoice memakai format dokumen ekspor CNG (Sales Order
+					# Confirmation, Packing List, Invoice); pembelian, pembayaran dan jurnal dicetak bersama bukti jurnalnya
+					# (print format di cng_custom/print_format). Nama mengikuti property setter bawaan ERPNext ("-main-"),
+					# jadi fixture menimpa nilai Classic.
+					"Sales Order-main-default_print_format",
 					"Sales Invoice-main-default_print_format",
 					"Purchase Invoice-main-default_print_format",
 					"Delivery Note-main-default_print_format",
@@ -126,20 +128,8 @@ after_install = "cng_custom.setup.kop.pasang"
 
 doc_events = {
 	"Stock Entry": {
-		"before_validate": [
-			"cng_custom.overrides.stock_entry.before_validate",
-			"cng_custom.overrides.lot_otomatis.stock_entry_before_validate",
-		],
+		"before_validate": "cng_custom.overrides.stock_entry.before_validate",
 		"validate": "cng_custom.overrides.stock_entry.validate",
-		"on_submit": "cng_custom.overrides.stock_entry.on_submit",
-		"on_cancel": "cng_custom.overrides.lot_otomatis.on_cancel",
-		"on_trash": "cng_custom.overrides.lot_otomatis.on_trash",
-	},
-	# Nomor lot otomatis S<YY>-##### saat PR disimpan; lot otomatis dirapikan saat baris/dokumen dihapus atau cancel.
-	"Purchase Receipt": {
-		"before_validate": "cng_custom.overrides.lot_otomatis.purchase_receipt_before_validate",
-		"on_cancel": "cng_custom.overrides.lot_otomatis.on_cancel",
-		"on_trash": "cng_custom.overrides.lot_otomatis.on_trash",
 	},
 	# Detail kontainer ekspor: SI dari DN menyalin kontainer DN; peringatan bila berat tidak cocok.
 	"Delivery Note": {

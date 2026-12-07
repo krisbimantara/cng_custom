@@ -6,3 +6,4 @@
 # Patches added in this section will be executed after doctypes are migrated
 cng_custom.patches.remove_tiket_timbang_and_proses_lot
 cng_custom.patches.pasang_letter_head_cng
+cng_custom.patches.hapus_fitur_lot
