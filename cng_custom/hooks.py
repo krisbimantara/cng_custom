@@ -9,6 +9,22 @@ from cng_custom.overrides.penomoran import SERI as _SERI  # underscore: bukan ho
 
 required_apps = ["erpnext"]
 
+# Tabel item pembelian: field yang disembunyikan (Price List Rate, WIP Composite Asset, section Manufacture dan
+# Item Weight Details). Material Request Item tidak punya price list rate (sudah hidden bawaan) dan berat.
+_HIDDEN_ITEM_PEMBELIAN = {
+	"Supplier Quotation Item": ["price_list_rate", "base_price_list_rate", "manufacture_details", "item_weight_details"],
+	"Purchase Order Item": [
+		"price_list_rate", "base_price_list_rate", "wip_composite_asset", "manufacture_details", "item_weight_details",
+	],
+	"Purchase Receipt Item": [
+		"price_list_rate", "base_price_list_rate", "wip_composite_asset", "manufacture_details", "item_weight_details",
+	],
+	"Purchase Invoice Item": [
+		"price_list_rate", "base_price_list_rate", "wip_composite_asset", "manufacture_details", "item_weight_details",
+	],
+	"Material Request Item": ["wip_composite_asset", "manufacture_details"],
+}  # fmt: skip
+
 # Fixtures: custom fields, property setters, stock entry types and site sidebars owned by this app.
 fixtures = [
 	{"dt": "Custom Field", "filters": [["fieldname", "like", "cng_%"]]},
@@ -42,6 +58,7 @@ fixtures = [
 					"Purchase Order-ignore_pricing_rule-hidden",
 					"Purchase Receipt-ignore_pricing_rule-hidden",
 					"Purchase Invoice-ignore_pricing_rule-hidden",
+					*[f"{dt}-{f}-hidden" for dt, fields in _HIDDEN_ITEM_PEMBELIAN.items() for f in fields],
 					# Selling: sembunyikan Price List (wajib, tetap terisi default Selling Settings), Scan Barcode,
 					# Ignore Pricing Rule; Is Subcontracted hanya ada di Sales Order.
 					# Price List wajib, jadi butuh default agar boleh hidden. Tanpa ini setiap validasi ulang doctype di
