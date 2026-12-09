@@ -145,6 +145,8 @@ ASSET_CATEGORY = [
 ]
 # Kategori lama yang digantikan ASSET_CATEGORY: dihapus bila belum dipakai aset/item.
 ASSET_CATEGORY_LAMA = ["Mesin Produksi"]
+# Location aset tetap (wajib di dokumen Asset dan di baris barang aset pada PR/PI). Keputusan 9 Des 2026.
+LOCATION = ["Kantor", "Pabrik"]
 # Mode of Payment: satu per rekening di BANK ("Transfer {nama akun}") plus kas berikut: (nama, nomor akun).
 MOP_KAS = [("Cash", "110102"), ("Kas Kecil", "110101")]
 # Mode of Payment bawaan ERPNext tanpa akun yang digantikan Transfer per rekening: dinonaktifkan.
@@ -826,6 +828,11 @@ def step_asset_category(ctx):
 				frappe.delete_doc("Asset Category", nama)
 
 
+def step_location(ctx):
+	for nama in LOCATION:
+		ensure_doc(ctx, "Aset", f"Location {nama}", "Location", nama, {"is_group": 0}, insert={"location_name": nama})
+
+
 def step_bank_account(ctx):
 	b = "Bank"
 	for bank, nomor_list in BANK.items():
@@ -907,6 +914,7 @@ STEPS = [
 	step_tax,
 	step_warehouse_group_uom,
 	step_asset_category,
+	step_location,
 	step_bank_account,
 	step_mode_of_payment,
 	step_kop,
