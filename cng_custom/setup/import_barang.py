@@ -31,8 +31,9 @@ Pemetaan:
 - Gudang default (barang stok, butuh path_gudang): gudang berstok terbesar per cutoff (stok plus lebih dulu), lalu
   gudang yang pernah dipakai barang itu (``PRIORITAS_GUDANG`` bila lebih dari satu), lalu "Gudang Saldo Awal" di
   master. Barang tanpa riwayat gudang, atau yang namanya persis sama dengan barang lain, dibiarkan kosong.
-- Barang stok tidak memakai batch dulu (Serial/Batch No dinonaktifkan selama migrasi). Item.cng_jenis_output
-  (Produk/Residu) hanya diisi untuk item ``TAMBAHAN`` (Residu).
+- Barang stok tidak memakai batch dulu (Serial/Batch No dinonaktifkan selama migrasi).
+- Residu hasil Crushing dikenali dari Item Group "Limbah", produk (flakes) dari "Barang Jadi"
+  (lihat ``overrides/stock_entry.py``).
 - Tidak diambil: harga beli/jual (Item Price otomatis dimatikan), saldo awal per gudang di sheet ini (saldo awal stok
   diambil dari laporan Nilai Persediaan per 30 Nov), PPN per barang, akun retur/diskon/barang terkirim.
 - Baris Accurate tanpa "No." adalah baris lanjutan saldo awal gudang lain untuk barang di atasnya, dan dilewati.
@@ -61,7 +62,7 @@ GRUP_STOK = {"Bahan Baku", "Barang Jadi", "Limbah"}
 # Item di daftar klien yang tidak ada di Accurate: {kode: field Item + "gudang" (gudang default tanpa abbr)}.
 TAMBAHAN = {
 	"100000": {"stock_uom": "Nos", "is_stock_item": 0},
-	"999999": {"stock_uom": "Kg", "is_stock_item": 1, "cng_jenis_output": "Residu", "gudang": "Waste"},
+	"999999": {"stock_uom": "Kg", "is_stock_item": 1, "gudang": "Waste"},
 }
 
 # Satuan Accurate → UOM ERPNext. Nilai yang bukan UOM standar ERPNext dibuat initial_config (``SATUAN_BARU``).

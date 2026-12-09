@@ -359,8 +359,8 @@ def step_preflight(ctx):
 		problems.append(f"mata uang company {ctx.company} bukan IDR")
 	if "cng_custom" not in frappe.get_installed_apps():
 		problems.append("app cng_custom belum terpasang")
-	if not frappe.db.exists("Custom Field", {"dt": "Item", "fieldname": "cng_jenis_output"}):
-		problems.append("custom field Item.cng_jenis_output tidak ada")
+	if not frappe.db.exists("Custom Field", {"dt": "Stock Entry", "fieldname": "cng_qty_susut"}):
+		problems.append("custom field Stock Entry.cng_qty_susut tidak ada (jalankan bench migrate)")
 	if problems:
 		frappe.throw("Berhenti: " + "; ".join(problems))
 	ctx.cost_center = frappe.db.get_value("Company", ctx.company, "cost_center")

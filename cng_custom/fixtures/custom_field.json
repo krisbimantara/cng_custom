@@ -1,19 +1,6 @@
 [
  {
   "doctype": "Custom Field",
-  "name": "Item-cng_jenis_output",
-  "dt": "Item",
-  "module": "CNG Custom",
-  "fieldname": "cng_jenis_output",
-  "fieldtype": "Select",
-  "label": "Jenis Output",
-  "insert_after": "valuation_rate",
-  "is_system_generated": 0,
-  "options": "\nProduk\nResidu",
-  "description": "Residu: barang residu hasil Crushing, otomatis menjadi baris Scrap bernilai nol di Stock Entry Repack. Produk: penanda flakes (opsional)."
- },
- {
-  "doctype": "Custom Field",
   "name": "Purchase Invoice-cng_no_faktur_pajak",
   "dt": "Purchase Invoice",
   "module": "CNG Custom",

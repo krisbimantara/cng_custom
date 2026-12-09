@@ -9,7 +9,7 @@ bernilai nol). Nomor lot (Batch) tidak dipakai (keputusan 7 Des 2026).
 | Komponen | Isi |
 | --- | --- |
 | Fixtures (`cng_custom/fixtures/`) | Custom Field `cng_*` (Item, Customer, Supplier, Stock Entry, Sales/Purchase Invoice, tab **Kontainer** di Delivery Note/Sales Invoice), Property Setter (precision rate, field Buying/Selling/Item/Putaway disembunyikan, default print format Sales Order, Delivery Note, Sales/Purchase Invoice, Payment Entry, Journal Entry), Stock Entry Type **Crushing** (Repack), Custom Sidebar layer site (`cng-custom-<module>`) |
-| Hook Stock Entry (`overrides/stock_entry.py`) | Residu otomatis menjadi baris Scrap bernilai nol, Qty/% Susut |
+| Hook Stock Entry (`overrides/stock_entry.py`) | Residu (item ber-Item Group **Limbah**) otomatis menjadi baris Scrap bernilai nol; produk = Item Group **Barang Jadi**; Qty/% Susut |
 | Form script (`public/js/`) | Dropdown Entry Type (Journal Entry) dan Stock Entry Type disaring, kecuali untuk Administrator |
 | Override Payment Entry / Journal Entry (`overrides/payment_entry.py`, `overrides/journal_entry.py`) | Cheque/Reference No dan Date (Payment Entry) serta Reference Number/Date (Journal Entry, termasuk Bank Entry) tidak wajib; nomor tanpa tanggal memakai Posting Date |
 | Print Format **Sales Invoice dengan Jurnal** / **Purchase Invoice dengan Jurnal** | Layout Classic + halaman 2 "Journal Voucher" (GL Entry voucher, total dari GL, kolom tanda tangan), default print format kedua doctype. Template jurnal bersama: `templates/print_formats/jurnal_voucher.html` |

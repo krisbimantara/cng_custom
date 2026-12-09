@@ -4,6 +4,9 @@ import frappe
 from frappe.utils import flt
 
 CRUSHING = "Crushing"
+# Item Group residu hasil Crushing (lihat import_barang.GRUP_ITEM). Produk (flakes) = Item Group "Barang Jadi",
+# tidak perlu penanda khusus: baris target yang bukan residu otomatis menjadi produk.
+GRUP_RESIDU = "Limbah"
 
 
 def before_validate(doc, method=None):
@@ -34,8 +37,9 @@ def mark_residue_as_scrap(doc):
 	`validate_repack_entry()` demands a manual basic rate on every finished row. A row the
 	user already typed is left alone.
 
-	A bom-less Scrap row is valued at the item's last valuation rate in the warehouse; a new
-	residue item has none, and ERPNext rejects the entry unless the row allows a zero rate.
+	Residue = item in Item Group GRUP_RESIDU. A bom-less Scrap row is valued at the item's last
+	valuation rate in the warehouse; a new residue item has none, and ERPNext rejects the entry
+	unless the row allows a zero rate.
 	"""
 	if doc.purpose != "Repack":
 		return
@@ -43,7 +47,7 @@ def mark_residue_as_scrap(doc):
 	for d in target_rows(doc):
 		if d.secondary_item_type or not d.item_code:
 			continue
-		if frappe.get_cached_value("Item", d.item_code, "cng_jenis_output") != "Residu":
+		if frappe.get_cached_value("Item", d.item_code, "item_group") != GRUP_RESIDU:
 			continue
 		d.secondary_item_type = "Scrap"
 		d.is_finished_item = 0
