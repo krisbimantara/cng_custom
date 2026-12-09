@@ -374,7 +374,7 @@ def step_settings(ctx):
 		"Stock Settings",
 		None,
 		[
-			("valuation_method", "Moving Average", "Stock Settings: default valuation method"),
+			("valuation_method", "FIFO", "Stock Settings: default valuation method"),
 			# Nomor lot (Batch) tidak dipakai (keputusan 7 Des 2026).
 			("enable_serial_and_batch_no_for_item", 0, "Stock Settings: Serial/Batch No nonaktif dulu (v16)"),
 			("use_serial_batch_fields", 1, "Stock Settings: use_serial_batch_fields"),
@@ -406,7 +406,7 @@ def step_settings(ctx):
 		ctx.company,
 		[
 			("enable_perpetual_inventory", 1, "Company: perpetual inventory"),
-			("valuation_method", "Moving Average", "Company: default valuation method (v16)"),
+			("valuation_method", "FIFO", "Company: default valuation method (v16)"),
 		],
 	)
 
