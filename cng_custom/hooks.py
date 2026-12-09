@@ -5,6 +5,7 @@ app_description = "Custom app ERPNext v16 untuk PT Cakra Niaga Gunatama (daur ul
 app_email = "dev@cng.local"
 app_license = "mit"
 
+from cng_custom.overrides.pembelian import DOCTYPES as _PEMBELIAN
 from cng_custom.overrides.penomoran import SERI as _SERI  # underscore: bukan hook
 
 required_apps = ["erpnext"]
@@ -24,6 +25,14 @@ _HIDDEN_ITEM_PEMBELIAN = {
 	],
 	"Material Request Item": ["wip_composite_asset", "manufacture_details"],
 }  # fmt: skip
+# Tabel item penjualan: Price List Rate dan section Item Weight Details disembunyikan (tidak ada WIP Composite
+# Asset / section Manufacture). Di Sales Invoice Item section berat bernama section_break_18.
+_HIDDEN_ITEM_PENJUALAN = {
+	"Quotation Item": ["price_list_rate", "base_price_list_rate", "item_weight_details"],
+	"Sales Order Item": ["price_list_rate", "base_price_list_rate", "item_weight_details"],
+	"Delivery Note Item": ["price_list_rate", "base_price_list_rate", "item_weight_details"],
+	"Sales Invoice Item": ["price_list_rate", "base_price_list_rate", "section_break_18"],
+}
 
 # Fixtures: custom fields, property setters, stock entry types and site sidebars owned by this app.
 fixtures = [
@@ -58,7 +67,12 @@ fixtures = [
 					"Purchase Order-ignore_pricing_rule-hidden",
 					"Purchase Receipt-ignore_pricing_rule-hidden",
 					"Purchase Invoice-ignore_pricing_rule-hidden",
-					*[f"{dt}-{f}-hidden" for dt, fields in _HIDDEN_ITEM_PEMBELIAN.items() for f in fields],
+					*[
+						f"{dt}-{f}-hidden"
+						for hidden in (_HIDDEN_ITEM_PEMBELIAN, _HIDDEN_ITEM_PENJUALAN)
+						for dt, fields in hidden.items()
+						for f in fields
+					],
 					# Selling: sembunyikan Price List (wajib, tetap terisi default Selling Settings), Scan Barcode,
 					# Ignore Pricing Rule; Is Subcontracted hanya ada di Sales Order.
 					# Price List wajib, jadi butuh default agar boleh hidden. Tanpa ini setiap validasi ulang doctype di
@@ -165,6 +179,9 @@ doc_events = {
 
 # Penomoran: Item Code otomatis bila dikosongkan; seri dokumen per bulan dari tanggal dokumen (token BLN dan THN).
 doc_events["Item"] = {"before_insert": "cng_custom.overrides.penomoran.item_before_insert"}
+# Pembelian: item 100000 (*) wajib diberi Keterangan Barang (custom field cng_keterangan_item).
+for _dt in _PEMBELIAN:
+	doc_events.setdefault(_dt, {})["validate"] = "cng_custom.overrides.pembelian.validate_keterangan_item"
 for _dt in _SERI:
 	doc_events.setdefault(_dt, {})["before_insert"] = "cng_custom.overrides.penomoran.pilih_seri"
 
