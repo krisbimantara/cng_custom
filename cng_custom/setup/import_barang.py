@@ -1,19 +1,28 @@
-"""Import master barang & jasa dari export Accurate Online ke Item.
+"""Import master barang dari daftar item klien + export Accurate Online ke Item.
 
-Sumber: workbook export master Accurate ("0 Master Data CNG.xlsx"), sheet "Barang & Jasa". Urutan dan perintahnya
-sama dengan ``import_pelanggan`` (migrate → initial_config → review → dry-run → import), dengan modul
-``cng_custom.setup.import_barang``:
+Dua sumber:
+- ``path_daftar``: daftar item final dari klien (``doc/Item.xlsx``, sheet "Item": ID, Item Name, Item Group). Daftar
+  ini menentukan item mana yang ada di ERPNext, nama, dan Item Group-nya. Item di site yang tidak ada di daftar
+  dihapus (bila sudah dipakai transaksi: dilaporkan, tidak dihapus).
+- ``path``: workbook export master Accurate ("0 Master Data CNG.xlsx"), sheet "Barang & Jasa". Dipakai sebagai
+  informasi tambahan item di daftar: satuan, konversi, item stok/non-stok, akun beban, gudang default. Item daftar
+  yang tidak ada di Accurate diambil dari ``TAMBAHAN``.
 
-    bench --site SITE execute cng_custom.setup.import_barang.review --kwargs "{'path': '...xlsx', 'out': '...xlsx'}"
-    bench --site SITE execute cng_custom.setup.import_barang.run --kwargs "{'path': '...xlsx'}"                 # dry-run
-    bench --site SITE execute cng_custom.setup.import_barang.run --kwargs "{'path': '...xlsx', 'dry_run': False}"
+Urutan dan perintahnya sama dengan ``import_pelanggan`` (migrate → initial_config → review → dry-run → import),
+dengan modul ``cng_custom.setup.import_barang``::
+
+    bench --site SITE execute cng_custom.setup.import_barang.review --kwargs "{'path': '...xlsx', 'path_daftar': '.../Item.xlsx', 'out': '...xlsx'}"
+    bench --site SITE execute cng_custom.setup.import_barang.run --kwargs "{'path': '...xlsx', 'path_daftar': '.../Item.xlsx'}"  # dry-run
+    bench --site SITE execute cng_custom.setup.import_barang.run --kwargs "{'path': '...xlsx', 'path_daftar': '.../Item.xlsx', 'dry_run': False}"
 
 Gudang default per barang: tambahkan ``'path_gudang': '.../12 Umur Persediaan per Gudang.xlsx'`` (laporan Accurate
 Umur Persediaan per Gudang per tanggal cutoff) ke review dan run. Tanpa path_gudang gudang default tidak diubah.
 
 Pemetaan:
-- item_code = Kode Barang Accurate (kunci import, juga untuk saldo awal stok), item_name = Nama Barang.
-- Item Group = Kategori Barang Accurate (lihat ``GRUP``; dibuat initial_config).
+- item_code = ID di daftar = Kode Barang Accurate (kunci import, juga untuk saldo awal stok), item_name = Item Name
+  di daftar.
+- Item Group = Item Group di daftar (``GRUP_ITEM``, dibuat initial_config). Kategori Barang Accurate hanya dipakai
+  untuk pemeriksaan.
 - Jenis Barang: INV → item stok; NON (barang non-persediaan) dan SVC (jasa) → bukan item stok.
 - Satuan Accurate → UOM ERPNext lewat ``SATUAN`` (UOM yang belum ada dibuat initial_config). Barang tanpa satuan
   memakai PCS. Satuan #2 (MT = 1000 Kg, dsb.) menjadi baris konversi UOM.
@@ -23,11 +32,10 @@ Pemetaan:
   gudang yang pernah dipakai barang itu (``PRIORITAS_GUDANG`` bila lebih dari satu), lalu "Gudang Saldo Awal" di
   master. Barang tanpa riwayat gudang, atau yang namanya persis sama dengan barang lain, dibiarkan kosong.
 - Barang stok tidak memakai batch dulu (Serial/Batch No dinonaktifkan selama migrasi). Item.cng_jenis_output
-  (Produk/Residu) belum diisi.
+  (Produk/Residu) hanya diisi untuk item ``TAMBAHAN`` (Residu).
 - Tidak diambil: harga beli/jual (Item Price otomatis dimatikan), saldo awal per gudang di sheet ini (saldo awal stok
   diambil dari laporan Nilai Persediaan per 30 Nov), PPN per barang, akun retur/diskon/barang terkirim.
-- Baris tanpa "No." adalah baris lanjutan saldo awal gudang lain untuk barang di atasnya, dan dilewati. Kode di
-  ``LEWATI`` (bukan barang) juga dilewati.
+- Baris Accurate tanpa "No." adalah baris lanjutan saldo awal gudang lain untuk barang di atasnya, dan dilewati.
 
 Idempoten: item dicari lewat item_code; field hasil pemetaan diperbarui bila berbeda, tetapi nilai kosong tidak
 menghapus isian yang sudah ada. Dry-run menyimpan lalu di-rollback.
@@ -41,16 +49,19 @@ from frappe.utils import cstr, flt
 from cng_custom.setup import import_pihak as pihak
 
 SHEET = "Barang & Jasa"
+SHEET_DAFTAR = "Item"
+SHEET_GRUP = "Item group"
 
-# Kategori Barang Accurate → Item Group
-GRUP = {
-	"PLASTIC SCRAP": "Plastic Scrap",
-	"Granulate": "Granulate",
-	"Metal Scrap": "Metal Scrap",
-	"Umum": "Umum",
-	"Jasa": "Jasa",
-	"Jasa teknik": "Jasa Teknik",
-	"BANK": "Bank",
+# Item Group klien (doc/Item.xlsx sheet "Item group", 9 Des 2026), dibuat initial_config. baca_daftar menolak file
+# yang sheet "Item group"-nya berbeda dari daftar ini, supaya skrip dan file klien tetap sama.
+GRUP_ITEM = ["Umum", "Bahan Baku", "Barang Jadi", "Limbah", "Aset"]
+# Item Group yang isinya barang persediaan: item non-stok di group ini ditandai perlu dicek.
+GRUP_STOK = {"Bahan Baku", "Barang Jadi", "Limbah"}
+
+# Item di daftar klien yang tidak ada di Accurate: {kode: field Item + "gudang" (gudang default tanpa abbr)}.
+TAMBAHAN = {
+	"100000": {"stock_uom": "Nos", "is_stock_item": 0},
+	"999999": {"stock_uom": "Kg", "is_stock_item": 1, "cng_jenis_output": "Residu", "gudang": "Waste"},
 }
 
 # Satuan Accurate → UOM ERPNext. Nilai yang bukan UOM standar ERPNext dibuat initial_config (``SATUAN_BARU``).
@@ -109,11 +120,6 @@ GUDANG_TRANSIT = "Transit (AOL System)"
 # yang paling banyak muncul di laporan per gudang 30 Nov 2026 lebih dulu).
 PRIORITAS_GUDANG = ["CNG Kabil Lot 206 B", "Utama", "CNG Kabil Lot 206 A", "Sungai Panas"]
 
-# Baris Accurate yang bukan barang dan tidak diimport: {kode: alasan}
-LEWATI = {
-	"100043": "GAJI BULAN OCTOBER 2020: transaksi gaji yang tercatat sebagai barang di Accurate",
-}
-
 
 class Barang:
 	judul = "barang"
@@ -134,9 +140,49 @@ def baca(path):
 	data = []
 	for r in rows[1:]:
 		d = {h: (cstr(v).replace("\xa0", " ").strip() if v is not None else "") for h, v in zip(head, r, strict=False)}
-		if d.get("No.") and d.get("Kode Barang") and d.get("Nama Barang") and d["Kode Barang"] not in LEWATI:
+		if d.get("No.") and d.get("Kode Barang") and d.get("Nama Barang"):
 			data.append(d)
 	return data
+
+
+def baca_daftar(path):
+	"""Daftar item klien: {kode: (nama, item group)}, urut seperti di file."""
+	import openpyxl
+
+	path = pihak._path(path)
+	wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+	if SHEET_DAFTAR not in wb.sheetnames:
+		frappe.throw(f"Sheet '{SHEET_DAFTAR}' tidak ada di {path}")
+	if SHEET_GRUP in wb.sheetnames:
+		grup_file = {cstr(r[0]).strip() for r in wb[SHEET_GRUP].iter_rows(min_row=2, values_only=True) if r and r[0]}
+		if grup_file != set(GRUP_ITEM):
+			frappe.throw(
+				f"Sheet '{SHEET_GRUP}' ({', '.join(sorted(grup_file))}) berbeda dari GRUP_ITEM di import_barang.py "
+				f"({', '.join(sorted(GRUP_ITEM))}); samakan dulu"
+			)
+	rows = list(wb[SHEET_DAFTAR].iter_rows(values_only=True))
+	head = [cstr(h).strip() for h in rows[0]]
+	for k in ("ID", "Item Name", "Item Group"):
+		if k not in head:
+			frappe.throw(f"Kolom '{k}' tidak ada di sheet '{SHEET_DAFTAR}' ({path})")
+	daftar, masalah = {}, []
+	for r in rows[1:]:
+		d = {h: cstr(v).replace("\xa0", " ").strip() if v is not None else "" for h, v in zip(head, r, strict=False)}
+		kode, nama, grup = d["ID"], re.sub(r"\s+", " ", d["Item Name"]).strip(), d["Item Group"]
+		if not (kode or nama or grup):
+			continue
+		kode = kode.removesuffix(".0")
+		if not (kode and nama and grup):
+			masalah.append(f"baris tidak lengkap: {kode or '-'} / {nama or '-'} / {grup or '-'}")
+		elif kode in daftar:
+			masalah.append(f"ID ganda: {kode}")
+		elif grup not in GRUP_ITEM:
+			masalah.append(f"{kode}: Item Group '{grup}' tidak ada di GRUP_ITEM")
+		else:
+			daftar[kode] = (nama, grup)
+	if masalah:
+		frappe.throw(f"Daftar item {path}: " + "; ".join(masalah))
+	return daftar
 
 
 def _gudang(nama_accurate):
@@ -192,35 +238,62 @@ def _gudang_default(riwayat, gudang_saldo_awal):
 	return None, "tidak ada data gudang"
 
 
-def petakan(data, stok_gudang=None):
-	data = sorted(data, key=lambda d: d["Kode Barang"])
+def _tambahan(kode, nama, grup):
+	"""Rencana item daftar klien yang tidak ada di Accurate, dari TAMBAHAN."""
+	t = dict(TAMBAHAN[kode])
+	gudang = t.pop("gudang", None)
+	values = {
+		"item_name": nama,
+		"item_group": grup,
+		"include_item_in_manufacturing": t.get("is_stock_item", 0),
+		"description": nama,
+		"has_batch_no": 0,
+		**t,
+	}
+	return {
+		"kode": kode,
+		"docname": kode,
+		"values": values,
+		"konversi": [],
+		"akun_beban": None,
+		"gudang": gudang,
+		"sumber_gudang": "TAMBAHAN" if gudang else "",
+		"cek": [],
+		"sumber": {},
+	}
+
+
+def petakan(data, daftar, stok_gudang=None):
+	"""Rencana per item daftar klien. ``data``: baris Accurate; ``daftar``: {kode: (nama, item group)}."""
+	accurate = {d["Kode Barang"]: d for d in data}
+	asing = [k for k in daftar if k not in accurate and k not in TAMBAHAN]
+	if asing:
+		frappe.throw("Item daftar klien tidak ada di Accurate maupun TAMBAHAN (import_barang.py): " + ", ".join(asing))
+	data = sorted((accurate[k] for k in daftar if k in accurate), key=lambda d: d["Kode Barang"])
 	nama_sama = {}
 	for d in data:
 		d["Nama Barang"] = re.sub(r"\s+", " ", d["Nama Barang"]).strip()
 		nama_sama.setdefault(d["Nama Barang"].lower(), []).append(d["Kode Barang"])
 	nama_persis = {d["Kode Barang"]: d["Nama Barang"] for d in data}
 
-	hasil = []
+	hasil = [_tambahan(k, *daftar[k]) for k in sorted(daftar) if k not in accurate]
 	for d in data:
-		kode, nama, jenis_barang = d["Kode Barang"], d["Nama Barang"], d["Jenis Barang"]
+		kode, jenis_barang = d["Kode Barang"], d["Jenis Barang"]
+		# Nama barang di laporan Accurate (untuk gudang default) tetap memakai nama Accurate.
+		nama_accurate = d["Nama Barang"]
+		nama, grup = daftar[kode]
 		cek = []
-		lain = [k for k in nama_sama[nama.lower()] if k != kode]
+		if nama != nama_accurate:
+			cek.append(f"nama Accurate '{nama_accurate}'")
+		lain = [k for k in nama_sama[nama_accurate.lower()] if k != kode]
 		if lain:
 			cek.append("nama sama dengan " + ", ".join(lain))
-
-		kategori = d["Kategori Barang"]
-		grup = GRUP.get(kategori)
-		if not grup:
-			cek.append(f"kategori Accurate '{kategori}' tidak dikenal: masuk Umum")
-			grup = "Umum"
 
 		stok = jenis_barang == "INV"
 		if jenis_barang not in ("INV", "NON", "SVC"):
 			cek.append(f"jenis barang Accurate '{jenis_barang}' tidak dikenal: dianggap non-stok")
-		if stok and kategori in ("Jasa", "Jasa teknik"):
-			cek.append("kategori jasa tetapi barang persediaan")
-		if not stok and kategori in ("PLASTIC SCRAP", "Granulate", "Metal Scrap"):
-			cek.append(f"kategori {kategori} tetapi bukan persediaan")
+		if not stok and grup in GRUP_STOK:
+			cek.append(f"Item Group {grup} tetapi bukan persediaan di Accurate ({jenis_barang})")
 
 		satuan = d["Satuan"]
 		if not satuan:
@@ -257,13 +330,13 @@ def petakan(data, stok_gudang=None):
 		if stok and stok_gudang is not None:
 			# Laporan per gudang hanya memuat nama barang. Nama dicocokkan persis dulu (Accurate membedakan huruf
 			# besar/kecil), lalu tanpa membedakannya bila namanya unik. Nama yang persis sama tidak bisa dibedakan.
-			if any(k for k in lain if nama_persis[k] == nama):
+			if any(k for k in lain if nama_persis[k] == nama_accurate):
 				sumber_gudang = "nama ganda, tidak diisi"
 				cek.append("gudang default tidak diisi: nama barang ganda di laporan per gudang")
 			else:
-				riwayat = stok_gudang.get(nama)
+				riwayat = stok_gudang.get(nama_accurate)
 				if riwayat is None and not lain:
-					riwayat = next((v for k, v in stok_gudang.items() if k.lower() == nama.lower()), None)
+					riwayat = next((v for k, v in stok_gudang.items() if k.lower() == nama_accurate.lower()), None)
 				gudang, sumber_gudang = _gudang_default(riwayat, d["Gudang Saldo Awal"])
 				if not gudang:
 					cek.append("gudang default tidak diisi: tidak ada di laporan per gudang")
@@ -377,27 +450,42 @@ def _item(ctx, p):
 	doc.save()
 
 
-def _lewati(ctx):
-	"""Item yang tercantum di LEWATI dan sudah terlanjur ada: hapus bila belum dipakai transaksi."""
-	for kode, alasan in LEWATI.items():
-		if not frappe.db.exists("Item", kode):
+def di_luar_daftar(daftar):
+	"""Item di site yang tidak ada di daftar klien: [(kode, nama, item group)]."""
+	return [
+		(i.name, i.item_name, i.item_group)
+		for i in frappe.get_all("Item", fields=["name", "item_name", "item_group"], order_by="name")
+		if i.name not in daftar
+	]
+
+
+def _hapus_di_luar_daftar(ctx, daftar):
+	"""Hapus item yang tidak ada di daftar klien; yang sudah dipakai transaksi dilaporkan dan dibiarkan."""
+	for kode, nama, grup in di_luar_daftar(daftar):
+		label = f"{kode} {cstr(nama)[:45]}"
+		frappe.db.savepoint("hapus_item")
+		try:
+			frappe.delete_doc("Item", kode)
+		except frappe.LinkExistsError:
+			frappe.db.rollback(save_point="hapus_item")
+			ket = "tidak ada di daftar, tetapi sudah dipakai dokumen lain: tidak dihapus, periksa manual"
+			ctx.add("Item", label, "BERBEDA", ket)
 			continue
-		ctx.add("Item", f"{kode} (dilewati)", "BERBEDA", f"hapus: {alasan}")
-		frappe.delete_doc("Item", kode)
+		ctx.add("Item", label, "BERBEDA", f"hapus: tidak ada di daftar item ({grup})")
 
 
-def _rencana(path, path_gudang):
-	return petakan(baca(path), baca_gudang(path_gudang) if path_gudang else None)
+def _rencana(path, path_daftar, path_gudang):
+	return petakan(baca(path), baca_daftar(path_daftar), baca_gudang(path_gudang) if path_gudang else None)
 
 
-def run(path, dry_run=True, path_gudang=None):
+def run(path, path_daftar, dry_run=True, path_gudang=None):
 	if isinstance(dry_run, str):
 		dry_run = dry_run.strip().lower() not in ("0", "false", "no")
 	ctx = pihak.Ctx(dry_run)
-	rencana = _rencana(path, path_gudang)
+	rencana = _rencana(path, path_daftar, path_gudang)
 	_preflight(ctx, rencana)
 	try:
-		_lewati(ctx)
+		_hapus_di_luar_daftar(ctx, {p["kode"] for p in rencana})
 		for p in rencana:
 			_item(ctx, p)
 	except Exception:
@@ -413,27 +501,27 @@ def run(path, dry_run=True, path_gudang=None):
 	pihak._print(ctx, JENIS, rencana)
 
 
-def review(path, out, path_gudang=None):
+def review(path, path_daftar, out, path_gudang=None):
 	"""Tulis hasil pemetaan ke Excel untuk diperiksa sebelum import. Tidak menulis ke database."""
 	import openpyxl
 	from openpyxl.styles import Alignment, Font, PatternFill
 
-	rencana = _rencana(path, path_gudang)
+	rencana = _rencana(path, path_daftar, path_gudang)
 	kolom = [
 		("Kode Barang (item_code)", lambda p: p["kode"]),
 		("Nama Barang", lambda p: p["values"]["item_name"]),
-		("Kategori Accurate", lambda p: p["sumber"]["Kategori Barang"]),
+		("Kategori Accurate", lambda p: p["sumber"].get("Kategori Barang") or "(tidak ada di Accurate)"),
 		("Item Group", lambda p: p["values"]["item_group"]),
-		("Jenis Accurate", lambda p: p["sumber"]["Jenis Barang"]),
+		("Jenis Accurate", lambda p: p["sumber"].get("Jenis Barang")),
 		("Item Stok", lambda p: "Ya" if p["values"]["is_stock_item"] else "Tidak"),
-		("Satuan Accurate", lambda p: p["sumber"]["Satuan"]),
+		("Satuan Accurate", lambda p: p["sumber"].get("Satuan")),
 		("UOM ERPNext", lambda p: p["values"]["stock_uom"]),
 		("Konversi", lambda p: ", ".join(f"1 {k['uom']} = {k['conversion_factor']:g} {p['values']['stock_uom']}" for k in p["konversi"])),
 		("Akun Beban (non-stok)", lambda p: p["akun_beban"]),
 		("Gudang Default", lambda p: p["gudang"]),
 		("Sumber Gudang", lambda p: p["sumber_gudang"]),
-		("Catatan Accurate", lambda p: p["sumber"]["Catatan"]),
-		("Harga Beli Accurate (tidak diimport)", lambda p: flt(p["sumber"]["Harga Beli"]) or None),
+		("Catatan Accurate", lambda p: p["sumber"].get("Catatan")),
+		("Harga Beli Accurate (tidak diimport)", lambda p: flt(p["sumber"].get("Harga Beli")) or None),
 		("Perlu Dicek", lambda p: "; ".join(p["cek"])),
 	]
 	wb = openpyxl.Workbook()
@@ -479,9 +567,23 @@ def review(path, out, path_gudang=None):
 			),
 		):
 			hitung[k] = hitung.get(k, 0) + 1
-	ring.append(["Total barang & jasa", len(rencana)])
+	hapus = di_luar_daftar({p["kode"] for p in rencana})
+	ring.append(["Total barang (daftar klien)", len(rencana)])
+	ring.append(["Item di site yang akan dihapus", len(hapus)])
 	for k in sorted(hitung):
 		ring.append([k, hitung[k]])
 	ring.column_dimensions["A"].width = 32
+
+	ws_hapus = wb.create_sheet("Dihapus")
+	ws_hapus.append(["Kode", "Nama", "Item Group sekarang"])
+	for row in hapus:
+		ws_hapus.append(list(row))
+	for cell in ws_hapus[1]:
+		cell.font = Font(bold=True)
+	ws_hapus.column_dimensions["B"].width = 45
+	ws_hapus.column_dimensions["C"].width = 20
 	wb.save(out)
-	print(f"Review: {out} ({len(rencana)} barang, {sum(1 for p in rencana if p['cek'])} perlu dicek)")
+	print(
+		f"Review: {out} ({len(rencana)} barang, {sum(1 for p in rencana if p['cek'])} perlu dicek, "
+		f"{len(hapus)} item di site akan dihapus)"
+	)

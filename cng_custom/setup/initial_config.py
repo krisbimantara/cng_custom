@@ -21,9 +21,8 @@ import frappe
 from frappe.utils import add_months, cstr, flt, get_first_day, getdate, nowdate
 
 from cng_custom.kurs_harian import MATA_UANG as MATA_UANG_KURS_HARIAN
-from cng_custom.setup.import_barang import GRUP as GRUP_BARANG
+from cng_custom.setup.import_barang import GRUP_ITEM, SATUAN_BARU
 from cng_custom.setup.import_barang import GUDANG as GUDANG_ACCURATE
-from cng_custom.setup.import_barang import SATUAN_BARU
 
 ABBR = "CNG"
 
@@ -119,7 +118,14 @@ GUDANG_NONAKTIF = ["Stores", "Finished Goods"]
 # Default Warehouse di Company. Bawaan setup wizard (Stores) ikut dinonaktifkan; tanpa diganti, barang tanpa gudang
 # default (jasa, barang umum) mendapat gudang nonaktif itu dan PO/PI/SO/DN gagal disimpan ("Disabled Warehouse").
 GUDANG_DEFAULT_COMPANY = "Utama"
-ITEM_GROUP = ["Raw Material", "Sub Assemblies", "Products", "Consumable", "Services", "Waste"]
+# Item Group = daftar group klien (doc/Item.xlsx, lihat import_barang.GRUP_ITEM).
+ITEM_GROUP = GRUP_ITEM
+# Item Group bawaan setup wizard / initial_config lama dan kategori Accurate yang digantikan ITEM_GROUP: dihapus
+# bila sudah tidak dipakai item.
+ITEM_GROUP_LAMA = [
+	"Raw Material", "Sub Assemblies", "Products", "Consumable", "Services", "Waste",
+	"Plastic Scrap", "Granulate", "Metal Scrap", "Jasa", "Jasa Teknik", "Bank",
+]  # fmt: skip
 # Kategori pelanggan Accurate semuanya "Umum"; grup dibagi menurut mata uang (lihat setup/import_pelanggan.py).
 CUSTOMER_GROUP = ["Lokal", "Ekspor"]
 # Kategori pemasok Accurate (lihat setup/import_pemasok.py).
@@ -736,19 +742,19 @@ def step_warehouse_group_uom(ctx):
 			{"parent_item_group": "All Item Groups", "is_group": 0},
 			insert={"item_group_name": g},
 		)
+	for g in ITEM_GROUP_LAMA:
+		label = f"Item Group {g} (lama)"
+		if not frappe.db.exists("Item Group", g):
+			ctx.add("Item Group", label, "OK", "tidak ada")
+		elif frappe.db.exists("Item", {"item_group": g}) or frappe.db.exists("Item Group", {"parent_item_group": g}):
+			ctx.add("Item Group", label, "BERBEDA", "masih dipakai item: periksa manual")
+		else:
+			ctx.add("Item Group", label, "BERBEDA", "hapus: digantikan Item Group klien")
+			if ctx.write:
+				frappe.delete_doc("Item Group", g)
 	ensure_doc(ctx, "UOM", "UOM Kg (boleh desimal)", "UOM", "Kg", {"must_be_whole_number": 0})
 	ensure_doc(ctx, "UOM", "UOM Nos", "UOM", "Nos", {}, insert={"uom_name": "Nos"})
-	# Kategori barang dan satuan Accurate yang belum ada padanannya di ERPNext (lihat setup/import_barang.py)
-	for g in GRUP_BARANG.values():
-		ensure_doc(
-			ctx,
-			"Item Group",
-			g,
-			"Item Group",
-			g,
-			{"parent_item_group": "All Item Groups", "is_group": 0},
-			insert={"item_group_name": g},
-		)
+	# Satuan Accurate yang belum ada padanannya di ERPNext (lihat setup/import_barang.py)
 	for u in SATUAN_BARU:
 		ensure_doc(ctx, "UOM", f"UOM {u}", "UOM", u, {"enabled": 1, "must_be_whole_number": 0}, insert={"uom_name": u})
 	for g in CUSTOMER_GROUP:
