@@ -145,9 +145,9 @@ ASSET_CATEGORY = [
 ]
 # Kategori lama yang digantikan ASSET_CATEGORY: dihapus bila belum dipakai aset/item.
 ASSET_CATEGORY_LAMA = ["Mesin Produksi"]
-# Satuan tambahan: (UOM, simbol, ke UOM, 1 UOM = nilai ke UOM, UOM Category). Metric Ton (MT) = satuan yang dipakai
+# Satuan tambahan: (UOM, simbol, ke UOM, 1 UOM = nilai ke UOM, UOM Category). MT (metric ton) = satuan yang dipakai
 # CNG untuk ton (keputusan 10 Des 2026).
-SATUAN_KONVERSI = [("Metric Ton", "MT", "Kg", 1000, "Mass")]
+SATUAN_KONVERSI = [("MT", "MT", "Kg", 1000, "Mass")]
 # Location aset tetap (wajib di dokumen Asset dan di baris barang aset pada PR/PI). Keputusan 9 Des 2026.
 LOCATION = ["Kantor", "Pabrik"]
 # Mode of Payment: satu per rekening di BANK ("Transfer {nama akun}") plus kas berikut: (nama, nomor akun).
