@@ -52,6 +52,7 @@ fixtures = [
 				"name",
 				"in",
 				[
+					# Rate item pembelian 3 desimal (sebelumnya 6, warisan cng_poc).
 					"Purchase Order Item-rate-precision",
 					"Purchase Receipt Item-rate-precision",
 					"Purchase Invoice Item-rate-precision",

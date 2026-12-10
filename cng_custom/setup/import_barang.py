@@ -23,8 +23,8 @@ Pemetaan:
   di daftar.
 - Item Group = Item Group di daftar (``GRUP_ITEM``, dibuat initial_config). Kategori Barang Accurate hanya dipakai
   untuk pemeriksaan.
-- Jenis Barang: INV → item stok bila Item Group-nya di ``GRUP_STOK`` (Bahan Baku, Barang Jadi, Limbah); INV di group
-  lain, NON (barang non-persediaan), dan SVC (jasa) → bukan item stok. Nama ganda: ``GANDA``; satuan tetap: ``SATUAN_KHUSUS``.
+- Item stok = Item Group di ``GRUP_STOK`` (Bahan Baku, Barang Jadi, Limbah); group lain bukan item stok. Jenis
+  Barang Accurate (INV/NON/SVC) hanya dipakai untuk pemeriksaan dan akun beban. Nama ganda: ``GANDA``; satuan tetap: ``SATUAN_KHUSUS``.
 - Satuan Accurate → UOM ERPNext lewat ``SATUAN`` (UOM yang belum ada dibuat initial_config). Barang tanpa satuan
   memakai PCS. Satuan #2 (MT = 1000 Kg, dsb.) menjadi baris konversi UOM.
 - Item Default company: barang NON/SVC memakai akun "Persediaan" Accurate sebagai expense account (di Accurate kolom
@@ -57,9 +57,8 @@ SHEET_GRUP = "Item group"
 # Item Group klien (doc/Item.xlsx sheet "Item group", 10 Des 2026), dibuat initial_config. baca_daftar menolak file
 # yang sheet "Item group"-nya berbeda dari daftar ini, supaya skrip dan file klien tetap sama.
 GRUP_ITEM = ["Umum", "Bahan Baku", "Barang Jadi", "Limbah", "Aset", "Jasa", "Jasa Teknik"]
-# Item Group barang persediaan (keputusan 10 Des 2026). Hanya barang di group ini yang menjadi item stok (bila
-# Accurate juga persediaan/INV); barang persediaan Accurate di group lain dijadikan non-stok. Item non-stok di
-# group ini ditandai perlu dicek.
+# Item Group barang persediaan (keputusan 10 Des 2026): barang di group ini selalu item stok, barang di group lain
+# selalu non-stok, apa pun Jenis Barang-nya di Accurate. Bedanya dengan Accurate ditandai perlu dicek.
 GRUP_STOK = {"Bahan Baku", "Barang Jadi", "Limbah"}
 # Akun beban untuk barang persediaan Accurate yang dijadikan non-stok (kolom "Persediaan" Accurate untuk barang
 # INV berisi akun persediaan, bukan akun beban).
@@ -303,13 +302,11 @@ def petakan(data, daftar, stok_gudang=None):
 		if lain:
 			cek.append("nama sama dengan " + ", ".join(lain))
 
-		stok = jenis_barang == "INV" and grup in GRUP_STOK
+		stok = grup in GRUP_STOK
 		if jenis_barang == "INV" and not stok:
 			cek.append(f"persediaan di Accurate, dijadikan non-stok (Item Group {grup})")
-		if jenis_barang not in ("INV", "NON", "SVC"):
-			cek.append(f"jenis barang Accurate '{jenis_barang}' tidak dikenal: dianggap non-stok")
-		if not stok and grup in GRUP_STOK:
-			cek.append(f"Item Group {grup} tetapi bukan persediaan di Accurate ({jenis_barang})")
+		elif jenis_barang != "INV" and stok:
+			cek.append(f"bukan persediaan di Accurate ({jenis_barang}), dijadikan stok (Item Group {grup})")
 
 		satuan = d["Satuan"]
 		if kode in SATUAN_KHUSUS:
@@ -450,9 +447,13 @@ def _item(ctx, p):
 		beda.append("uoms: " + ", ".join(f"{u}={f:g}" for u, f in sorted(ingin)))
 	baris = next((r for r in doc.item_defaults if r.company == ctx.company), None)
 	isi_default = {f: v for f, v in default.items() if f != "company" and not (baris and baris.get(f) == v)}
-	if not values.get("is_stock_item", doc.is_stock_item) and baris and baris.default_warehouse:
+	stok = values.get("is_stock_item", doc.is_stock_item)
+	if not stok and baris and baris.default_warehouse:
 		# Barang non-stok tidak memakai gudang default.
 		isi_default["default_warehouse"] = None
+	if stok and baris and baris.expense_account:
+		# Barang stok memakai akun HPP default company; akun beban item akan dipakai sebagai HPP saat dijual.
+		isi_default["expense_account"] = None
 	beda += [f"{f} → {v or '(kosong)'}" for f, v in isi_default.items()]
 	if not beda:
 		ctx.add("Item", label, "OK")
