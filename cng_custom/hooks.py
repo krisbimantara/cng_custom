@@ -150,6 +150,9 @@ doctype_js = {
 	"Journal Entry": "public/js/journal_entry.js",
 	"Stock Entry": "public/js/stock_entry.js",
 	"Payment Entry": "public/js/payment_entry.js",
+	# Default Required By / Delivery Date = tanggal transaksi + 7 hari (cadangan server: overrides/tanggal_default.py).
+	"Purchase Order": "public/js/tanggal_default.js",
+	"Sales Order": "public/js/tanggal_default.js",
 }
 
 override_doctype_class = {
@@ -186,6 +189,8 @@ for _dt in _PEMBELIAN:
 	doc_events[_dt]["before_print"] = "cng_custom.overrides.pembelian.before_print"
 for _dt in _SERI:
 	doc_events.setdefault(_dt, {})["before_insert"] = "cng_custom.overrides.penomoran.pilih_seri"
+for _dt in ("Purchase Order", "Sales Order"):
+	doc_events.setdefault(_dt, {})["before_validate"] = "cng_custom.overrides.tanggal_default.before_validate"
 
 naming_series_variables = {
 	"BLN": "cng_custom.overrides.penomoran.bulan",
