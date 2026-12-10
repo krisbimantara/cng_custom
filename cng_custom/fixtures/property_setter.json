@@ -1354,5 +1354,113 @@
   "value": "1",
   "module": "CNG Custom",
   "is_system_generated": 0
+ },
+ {
+  "doctype": "Property Setter",
+  "name": "Material Request Item-schedule_date-in_list_view",
+  "doc_type": "Material Request Item",
+  "doctype_or_field": "DocField",
+  "field_name": "schedule_date",
+  "property": "in_list_view",
+  "property_type": "Check",
+  "value": "0",
+  "module": "CNG Custom",
+  "is_system_generated": 0
+ },
+ {
+  "doctype": "Property Setter",
+  "name": "Material Request Item-item_name-in_list_view",
+  "doc_type": "Material Request Item",
+  "doctype_or_field": "DocField",
+  "field_name": "item_name",
+  "property": "in_list_view",
+  "property_type": "Check",
+  "value": "1",
+  "module": "CNG Custom",
+  "is_system_generated": 0
+ },
+ {
+  "doctype": "Property Setter",
+  "name": "Material Request Item-item_name-columns",
+  "doc_type": "Material Request Item",
+  "doctype_or_field": "DocField",
+  "field_name": "item_name",
+  "property": "columns",
+  "property_type": "Int",
+  "value": "2",
+  "module": "CNG Custom",
+  "is_system_generated": 0
+ },
+ {
+  "doctype": "Property Setter",
+  "name": "Purchase Order Item-schedule_date-in_list_view",
+  "doc_type": "Purchase Order Item",
+  "doctype_or_field": "DocField",
+  "field_name": "schedule_date",
+  "property": "in_list_view",
+  "property_type": "Check",
+  "value": "0",
+  "module": "CNG Custom",
+  "is_system_generated": 0
+ },
+ {
+  "doctype": "Property Setter",
+  "name": "Purchase Order Item-item_name-in_list_view",
+  "doc_type": "Purchase Order Item",
+  "doctype_or_field": "DocField",
+  "field_name": "item_name",
+  "property": "in_list_view",
+  "property_type": "Check",
+  "value": "1",
+  "module": "CNG Custom",
+  "is_system_generated": 0
+ },
+ {
+  "doctype": "Property Setter",
+  "name": "Purchase Order Item-item_name-columns",
+  "doc_type": "Purchase Order Item",
+  "doctype_or_field": "DocField",
+  "field_name": "item_name",
+  "property": "columns",
+  "property_type": "Int",
+  "value": "2",
+  "module": "CNG Custom",
+  "is_system_generated": 0
+ },
+ {
+  "doctype": "Property Setter",
+  "name": "Sales Order Item-delivery_date-in_list_view",
+  "doc_type": "Sales Order Item",
+  "doctype_or_field": "DocField",
+  "field_name": "delivery_date",
+  "property": "in_list_view",
+  "property_type": "Check",
+  "value": "0",
+  "module": "CNG Custom",
+  "is_system_generated": 0
+ },
+ {
+  "doctype": "Property Setter",
+  "name": "Sales Order Item-item_name-in_list_view",
+  "doc_type": "Sales Order Item",
+  "doctype_or_field": "DocField",
+  "field_name": "item_name",
+  "property": "in_list_view",
+  "property_type": "Check",
+  "value": "1",
+  "module": "CNG Custom",
+  "is_system_generated": 0
+ },
+ {
+  "doctype": "Property Setter",
+  "name": "Sales Order Item-item_name-columns",
+  "doc_type": "Sales Order Item",
+  "doctype_or_field": "DocField",
+  "field_name": "item_name",
+  "property": "columns",
+  "property_type": "Int",
+  "value": "2",
+  "module": "CNG Custom",
+  "is_system_generated": 0
  }
 ]

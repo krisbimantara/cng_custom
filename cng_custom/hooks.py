@@ -34,6 +34,14 @@ _HIDDEN_ITEM_PENJUALAN = {
 	"Sales Invoice Item": ["price_list_rate", "base_price_list_rate", "section_break_18"],
 }
 
+# Tabel item (grid): kolom tanggal (Required By / Delivery Date) tidak tampil, diganti Item Name selebar 2 kolom.
+# Tanggalnya tetap ada di form baris dan terisi default (overrides/tanggal_default.py).
+_KOLOM_TANGGAL_ITEM = {
+	"Material Request Item": "schedule_date",
+	"Purchase Order Item": "schedule_date",
+	"Sales Order Item": "delivery_date",
+}
+
 # Fixtures: custom fields, property setters, stock entry types and site sidebars owned by this app.
 fixtures = [
 	{"dt": "Custom Field", "filters": [["fieldname", "like", "cng_%"]]},
@@ -67,6 +75,15 @@ fixtures = [
 					"Purchase Order-ignore_pricing_rule-hidden",
 					"Purchase Receipt-ignore_pricing_rule-hidden",
 					"Purchase Invoice-ignore_pricing_rule-hidden",
+					*[
+						name
+						for dt, tanggal in _KOLOM_TANGGAL_ITEM.items()
+						for name in (
+							f"{dt}-{tanggal}-in_list_view",
+							f"{dt}-item_name-in_list_view",
+							f"{dt}-item_name-columns",
+						)
+					],
 					*[
 						f"{dt}-{f}-hidden"
 						for hidden in (_HIDDEN_ITEM_PEMBELIAN, _HIDDEN_ITEM_PENJUALAN)
