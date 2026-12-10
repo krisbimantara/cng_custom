@@ -124,7 +124,7 @@ ITEM_GROUP = GRUP_ITEM
 # bila sudah tidak dipakai item.
 ITEM_GROUP_LAMA = [
 	"Raw Material", "Sub Assemblies", "Products", "Consumable", "Services", "Waste",
-	"Plastic Scrap", "Granulate", "Metal Scrap", "Jasa", "Jasa Teknik", "Bank",
+	"Plastic Scrap", "Granulate", "Metal Scrap", "Bank",
 ]  # fmt: skip
 # Kategori pelanggan Accurate semuanya "Umum"; grup dibagi menurut mata uang (lihat setup/import_pelanggan.py).
 CUSTOMER_GROUP = ["Lokal", "Ekspor"]
