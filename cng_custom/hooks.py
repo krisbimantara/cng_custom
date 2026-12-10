@@ -182,11 +182,9 @@ doc_events = {
 
 # Penomoran: Item Code otomatis bila dikosongkan; seri dokumen per bulan dari tanggal dokumen (token BLN dan THN).
 doc_events["Item"] = {"before_insert": "cng_custom.overrides.penomoran.item_before_insert"}
-# Pembelian: item 100000 (*) wajib diberi Keterangan Barang (custom field cng_keterangan_item), di cetakan Item
-# Name-nya diganti keterangan itu, dan gudang baris barang non-stok (bukan aset) dikosongkan.
+# Pembelian: gudang baris barang non-stok (bukan aset) dikosongkan.
 for _dt in _PEMBELIAN:
 	doc_events.setdefault(_dt, {})["validate"] = "cng_custom.overrides.pembelian.validate"
-	doc_events[_dt]["before_print"] = "cng_custom.overrides.pembelian.before_print"
 for _dt in _SERI:
 	doc_events.setdefault(_dt, {})["before_insert"] = "cng_custom.overrides.penomoran.pilih_seri"
 for _dt in ("Purchase Order", "Sales Order"):

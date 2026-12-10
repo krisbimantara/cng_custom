@@ -8,3 +8,4 @@ cng_custom.patches.remove_tiket_timbang_and_proses_lot
 cng_custom.patches.pasang_letter_head_cng
 cng_custom.patches.hapus_fitur_lot
 cng_custom.patches.hapus_jenis_output
+cng_custom.patches.hapus_keterangan_item
