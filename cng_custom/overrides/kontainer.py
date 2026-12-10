@@ -10,6 +10,7 @@ UOM_KG = ("Kg", "Kilogram", "KGM")
 
 
 def before_validate(doc, method=None):
+	kosongkan_untuk_retur(doc)
 	if doc.doctype == "Sales Invoice":
 		salin_dari_delivery_note(doc)
 	isi_barang_tunggal(doc)
@@ -19,9 +20,17 @@ def validate(doc, method=None):
 	cek_berat(doc)
 
 
+def kosongkan_untuk_retur(doc):
+	"""DN retur dan Credit Note baru ikut membawa kontainer dokumen asal (make_return_doc menyalin semua tabel).
+	Barang retur tidak dikirim dengan kontainer itu, dan NW-nya memicu peringatan Cek Detail Kontainer
+	terhadap qty minus, jadi tabelnya dikosongkan saat dokumen retur pertama kali disimpan."""
+	if doc.is_new() and doc.get("is_return"):
+		doc.set("cng_kontainer", [])
+
+
 def salin_dari_delivery_note(doc):
 	"""Field Table tidak ikut dipetakan get_mapped_doc, jadi SI baru dari DN mengambil kontainer DN saat disimpan."""
-	if not doc.is_new() or doc.get("cng_kontainer"):
+	if not doc.is_new() or doc.get("is_return") or doc.get("cng_kontainer"):
 		return
 	delivery_notes = list(dict.fromkeys(d.delivery_note for d in doc.items if d.get("delivery_note")))
 	for dn in delivery_notes:
