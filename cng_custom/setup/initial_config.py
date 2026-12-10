@@ -145,6 +145,9 @@ ASSET_CATEGORY = [
 ]
 # Kategori lama yang digantikan ASSET_CATEGORY: dihapus bila belum dipakai aset/item.
 ASSET_CATEGORY_LAMA = ["Mesin Produksi"]
+# Satuan tambahan: (UOM, simbol, ke UOM, 1 UOM = nilai ke UOM, UOM Category). Metric Ton (MT) = satuan yang dipakai
+# CNG untuk ton (keputusan 10 Des 2026).
+SATUAN_KONVERSI = [("Metric Ton", "MT", "Kg", 1000, "Mass")]
 # Location aset tetap (wajib di dokumen Asset dan di baris barang aset pada PR/PI). Keputusan 9 Des 2026.
 LOCATION = ["Kantor", "Pabrik"]
 # Mode of Payment: satu per rekening di BANK ("Transfer {nama akun}") plus kas berikut: (nama, nomor akun).
@@ -759,6 +762,27 @@ def step_warehouse_group_uom(ctx):
 	# Satuan Accurate yang belum ada padanannya di ERPNext (lihat setup/import_barang.py)
 	for u in SATUAN_BARU:
 		ensure_doc(ctx, "UOM", f"UOM {u}", "UOM", u, {"enabled": 1, "must_be_whole_number": 0}, insert={"uom_name": u})
+	# Satuan tambahan dan konversi umumnya (UOM Conversion Factor), berlaku untuk semua barang bersatuan stok to_uom
+	# walau tabel konversi item tidak memuatnya.
+	for u, simbol, ke, nilai, kategori in SATUAN_KONVERSI:
+		ensure_doc(
+			ctx,
+			"UOM",
+			f"UOM {u}",
+			"UOM",
+			u,
+			{"enabled": 1, "must_be_whole_number": 0, "symbol": simbol, "category": kategori},
+			insert={"uom_name": u},
+		)
+		ensure_doc(
+			ctx,
+			"UOM",
+			f"Konversi 1 {u} = {nilai:g} {ke}",
+			"UOM Conversion Factor",
+			lookup={"from_uom": u, "to_uom": ke},
+			values={"value": nilai, "category": kategori},
+			insert={"from_uom": u, "to_uom": ke},
+		)
 	for g in CUSTOMER_GROUP:
 		ensure_doc(
 			ctx,
