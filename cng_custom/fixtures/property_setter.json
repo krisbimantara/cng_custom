@@ -1462,5 +1462,41 @@
   "value": "2",
   "module": "CNG Custom",
   "is_system_generated": 0
+ },
+ {
+  "doctype": "Property Setter",
+  "name": "Payment Request-recipient_and_message-hidden",
+  "doc_type": "Payment Request",
+  "doctype_or_field": "DocField",
+  "field_name": "recipient_and_message",
+  "property": "hidden",
+  "property_type": "Check",
+  "value": "1",
+  "module": "CNG Custom",
+  "is_system_generated": 0
+ },
+ {
+  "doctype": "Property Setter",
+  "name": "Payment Request-section_break_10-hidden",
+  "doc_type": "Payment Request",
+  "doctype_or_field": "DocField",
+  "field_name": "section_break_10",
+  "property": "hidden",
+  "property_type": "Check",
+  "value": "1",
+  "module": "CNG Custom",
+  "is_system_generated": 0
+ },
+ {
+  "doctype": "Property Setter",
+  "name": "Payment Request-section_break_7-hidden",
+  "doc_type": "Payment Request",
+  "doctype_or_field": "DocField",
+  "field_name": "section_break_7",
+  "property": "hidden",
+  "property_type": "Check",
+  "value": "1",
+  "module": "CNG Custom",
+  "is_system_generated": 0
  }
 ]

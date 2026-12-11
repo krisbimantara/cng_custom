@@ -152,6 +152,11 @@ fixtures = [
 					"Payment Entry-reference_date-mandatory_depends_on",
 					"Journal Entry-cheque_no-mandatory_depends_on",
 					"Journal Entry-cheque_date-mandatory_depends_on",
+					# Payment Request: email ke customer tidak dipakai (lihat overrides/payment_request.py), jadi
+					# section penerima/pesan email dan payment gateway (hanya tampil untuk Inward) disembunyikan.
+					"Payment Request-recipient_and_message-hidden",
+					"Payment Request-section_break_10-hidden",
+					"Payment Request-section_break_7-hidden",
 				],
 			]
 		],
@@ -168,6 +173,7 @@ doctype_js = {
 	"Journal Entry": "public/js/journal_entry.js",
 	"Stock Entry": "public/js/stock_entry.js",
 	"Payment Entry": "public/js/payment_entry.js",
+	"Payment Request": "public/js/payment_request.js",
 	# Default Required By / Delivery Date = tanggal transaksi + 7 hari (cadangan server: overrides/tanggal_default.py).
 	"Purchase Order": "public/js/tanggal_default.js",
 	"Sales Order": "public/js/tanggal_default.js",
@@ -176,6 +182,7 @@ doctype_js = {
 override_doctype_class = {
 	"Payment Entry": "cng_custom.overrides.payment_entry.CNGPaymentEntry",
 	"Journal Entry": "cng_custom.overrides.journal_entry.CNGJournalEntry",
+	"Payment Request": "cng_custom.overrides.payment_request.CNGPaymentRequest",
 }
 
 # Letter Head CNG (kop seragam). Site baru: setup wizard membuat letter head generik setelah install, jadi

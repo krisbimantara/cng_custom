@@ -928,6 +928,27 @@ def step_kop(ctx):
 		kop.pasang()
 
 
+def step_payment_request(ctx):
+	"""DP ke supplier: Purchase mengajukan lewat Payment Request, Accounts membayar (lihat setup/payment_request.py)."""
+	from cng_custom.setup import payment_request as prq
+
+	b = "Payment Request"
+	doctype, field, nilai = prq.SETTING
+	ensure_fields(
+		ctx, b, doctype, None,
+		[(field, nilai, "Accounts Settings: Amount Payment Request bisa diisi nominal DP")],
+		single_via_db=True,
+	)
+	kurang = dict(prq.kurang())
+	for role, hak in prq.HAK.items():
+		if role in kurang:
+			ctx.add(b, f"Hak {role}", "KURANG", "belum: " + ", ".join(kurang[role]))
+		else:
+			ctx.add(b, f"Hak {role}", "OK", ", ".join(hak))
+	if ctx.write and kurang:
+		prq.pasang_hak()
+
+
 STEPS = [
 	step_preflight,
 	step_settings,
@@ -941,6 +962,7 @@ STEPS = [
 	step_location,
 	step_bank_account,
 	step_mode_of_payment,
+	step_payment_request,
 	step_kop,
 ]
 
