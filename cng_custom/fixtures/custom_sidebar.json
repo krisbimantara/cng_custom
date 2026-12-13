@@ -28,6 +28,24 @@
    {
     "doctype": "Sidebar Item",
     "type": "Link",
+    "label": "Payment Request",
+    "link_type": "DocType",
+    "link_to": "Payment Request",
+    "url": null,
+    "icon": "file-check",
+    "child": 0,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 0,
+    "added": 1,
+    "key": null,
+    "overrides": null,
+    "anchors": "[{\"after\": \"Link|DocType|Payment Entry||\"}, {\"before\": \"Link|DocType|Journal Entry||\"}]"
+   },
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
     "label": null,
     "link_type": "URL",
     "link_to": null,
@@ -41,7 +59,7 @@
     "added": 0,
     "key": null,
     "overrides": "[\"hidden\"]",
-    "anchors": "[{\"after\": \"Link|Workspace|Accounting||\"}, {\"before\": \"Link|Dashboard|Accounts||\"}]"
+    "anchors": "[]"
    },
    {
     "doctype": "Sidebar Item",
@@ -59,7 +77,7 @@
     "added": 0,
     "key": null,
     "overrides": "[\"hidden\"]",
-    "anchors": "[{\"after\": \"Link|URL||/banking|\"}, {\"before\": \"Link|Dashboard|Accounts||\"}]"
+    "anchors": "[]"
    },
    {
     "doctype": "Sidebar Item",
@@ -77,7 +95,7 @@
     "added": 0,
     "key": null,
     "overrides": "[\"hidden\"]",
-    "anchors": "[{\"after\": \"Link|DocType|Bank Clearance||\"}, {\"before\": \"Link|Dashboard|Accounts||\"}]"
+    "anchors": "[]"
    },
    {
     "doctype": "Sidebar Item",
@@ -95,7 +113,7 @@
     "added": 0,
     "key": "27f0aa17a7",
     "overrides": "[\"hidden\"]",
-    "anchors": "[{\"after\": \"Link|DocType|Item Tax Template||\"}, {\"before\": \"Link|Dashboard|Accounts||\"}]"
+    "anchors": "[]"
    },
    {
     "doctype": "Sidebar Item",
@@ -185,7 +203,7 @@
     "added": 0,
     "key": null,
     "overrides": "[\"hidden\"]",
-    "anchors": "[{\"after\": \"Link|Report|Budget Variance Report||\"}, {\"parent_key\": \"27f0aa17a7\"}]"
+    "anchors": "[]"
    },
    {
     "doctype": "Sidebar Item",
@@ -203,43 +221,7 @@
     "added": 0,
     "key": null,
     "overrides": "[\"hidden\"]",
-    "anchors": "[{\"after\": \"Link|DocType|Accounting Dimension||\"}, {\"parent_key\": \"27f0aa17a7\"}]"
-   },
-   {
-    "doctype": "Sidebar Item",
-    "type": "Link",
-    "label": null,
-    "link_type": "DocType",
-    "link_to": "Financial Report Template",
-    "url": null,
-    "icon": null,
-    "child": 0,
-    "indent": 0,
-    "collapsible": 1,
-    "keep_closed": 0,
-    "hidden": 1,
-    "added": 0,
-    "key": null,
-    "overrides": "[\"hidden\"]",
-    "anchors": "[{\"after\": \"Link|DocType|Account Category||\"}, {\"parent_key\": \"27f0aa17a7\"}]"
-   },
-   {
-    "doctype": "Sidebar Item",
-    "type": "Link",
-    "label": "Payment Request",
-    "link_type": "DocType",
-    "link_to": "Payment Request",
-    "url": null,
-    "icon": "file-check",
-    "child": 0,
-    "indent": 0,
-    "collapsible": 1,
-    "keep_closed": 0,
-    "hidden": 0,
-    "added": 1,
-    "key": null,
-    "overrides": null,
-    "anchors": "[{\"after\": \"Link|DocType|Payment Entry||\"}, {\"before\": \"Link|DocType|Journal Entry||\"}]"
+    "anchors": "[]"
    }
   ]
  },
