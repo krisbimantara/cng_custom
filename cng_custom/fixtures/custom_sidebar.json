@@ -415,6 +415,34 @@
     "keep_closed": 0,
     "hidden": 1,
     "added": 0
+   },
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Pick List",
+    "link_type": "DocType",
+    "link_to": "Pick List",
+    "url": null,
+    "child": 0,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
+   },
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Packing Slip",
+    "link_type": "DocType",
+    "link_to": "Packing Slip",
+    "url": null,
+    "child": 1,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0
    }
   ]
  },

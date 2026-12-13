@@ -180,7 +180,10 @@ doctype_js = {
 	"Payment Request": "public/js/payment_request.js",
 	# Default Required By / Delivery Date = tanggal transaksi + 7 hari (cadangan server: overrides/tanggal_default.py).
 	"Purchase Order": "public/js/tanggal_default.js",
-	"Sales Order": "public/js/tanggal_default.js",
+	# Tombol Create / Get Items From → Pick List / Packing Slip disembunyikan (keduanya tidak dipakai CNG).
+	"Sales Order": ["public/js/tanggal_default.js", "public/js/sembunyi_pick_packing.js"],
+	"Delivery Note": "public/js/sembunyi_pick_packing.js",
+	"Material Request": "public/js/sembunyi_pick_packing.js",
 }
 
 override_doctype_class = {
