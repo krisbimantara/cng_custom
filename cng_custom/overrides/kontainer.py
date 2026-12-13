@@ -1,10 +1,13 @@
-"""Detail kontainer ekspor (child table CNG Container Detail) di Delivery Note dan Sales Invoice."""
+"""Detail kontainer ekspor (child table CNG Container Detail) di Delivery Note dan Sales Invoice.
+
+Field barangnya bernama `barang`, bukan `item_code`: controller transaksi ERPNext (cscript.item_code) dipanggil
+untuk field bernama item_code di tabel anak mana pun, lalu menjalankan process_item_selection pada baris kontainer."""
 
 import frappe
 from frappe import _
 from frappe.utils import flt
 
-KOLOM = ("container_no", "seal_no", "item_code", "item_name", "hs_code", "packages", "package_type",
+KOLOM = ("container_no", "seal_no", "barang", "item_name", "hs_code", "packages", "package_type",
 	"net_weight", "gross_weight", "vgm")
 UOM_KG = ("Kg", "Kilogram", "KGM")
 
@@ -50,11 +53,11 @@ def isi_barang_tunggal(doc):
 		return
 	item_code = barang.pop()
 	for row in doc.get("cng_kontainer") or []:
-		if not row.item_code:
-			row.item_code = item_code
+		if not row.barang:
+			row.barang = item_code
 			row.item_name = frappe.db.get_value("Item", item_code, "item_name")
-		if not row.hs_code and row.item_code:
-			row.hs_code = frappe.db.get_value("Item", row.item_code, "customs_tariff_number")
+		if not row.hs_code and row.barang:
+			row.hs_code = frappe.db.get_value("Item", row.barang, "customs_tariff_number")
 
 
 def cek_berat(doc):

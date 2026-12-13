@@ -128,7 +128,7 @@
 	{%- for k in kontainer %}
 	<div class="knt">
 		<div>{{ k.container_no }}{% if k.seal_no %} / {{ k.seal_no }}{% endif %}</div>
-		<div>{{ k.item_name or k.item_code or "" }}{% if k.hs_code %} , HS Code {{ k.hs_code }}{% endif %}{% if k.packages %} , Packing {{ angka(k.packages, 0) }} {{ k.package_type or "Package" }}{% endif %}</div>
+		<div>{{ k.item_name or k.barang or "" }}{% if k.hs_code %} , HS Code {{ k.hs_code }}{% endif %}{% if k.packages %} , Packing {{ angka(k.packages, 0) }} {{ k.package_type or "Package" }}{% endif %}</div>
 		<div>NW {{ angka(k.net_weight, 3) }} Kg , GW {{ angka(k.gross_weight, 3) }} Kg{% if k.vgm %} , VGM {{ angka(k.vgm, 3) }} Kg{% endif %}</div>
 	</div>
 	{%- endfor %}
