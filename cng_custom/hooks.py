@@ -114,6 +114,10 @@ fixtures = [
 					# Penjualan CNG tidak lewat kasir: Include Payment (POS) disembunyikan.
 					"Sales Invoice-is_pos-hidden",
 					"Sales Invoice-ignore_pricing_rule-hidden",
+					# Order Type selalu Sales (default bawaan). Maintenance menghilangkan tombol Create → Delivery Note,
+					# Shopping Cart untuk webshop; keduanya tidak dipakai CNG.
+					"Quotation-order_type-hidden",
+					"Sales Order-order_type-hidden",
 					# Label section "Currency and Price List" -> "Currency" (Price List sudah disembunyikan).
 					"Supplier Quotation-currency_and_price_list-label",
 					"Purchase Order-currency_and_price_list-label",
