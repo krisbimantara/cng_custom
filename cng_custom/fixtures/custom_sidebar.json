@@ -222,6 +222,24 @@
     "key": null,
     "overrides": "[\"hidden\"]",
     "anchors": "[]"
+   },
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": null,
+    "link_type": "DocType",
+    "link_to": "Financial Report Template",
+    "url": null,
+    "icon": null,
+    "child": 0,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 1,
+    "added": 0,
+    "key": null,
+    "overrides": "[\"hidden\"]",
+    "anchors": "[]"
    }
   ]
  },
