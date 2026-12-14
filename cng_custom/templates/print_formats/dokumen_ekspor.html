@@ -12,7 +12,7 @@
 	Dipakai print format masing-masing lewat:
 		{% include "cng_custom/templates/print_formats/dokumen_ekspor.html" %}
 	Kolom dan baris info mengikuti PDF lama; data tambahan ERPNext (Incoterm, PO, B/L) tidak dicetak.
-	Packing List: Expedisi/Pelabuhan tujuan = negara alamat kirim (atau alamat customer, lalu Named Place), huruf besar;
+	Packing List: Expedisi/Pelabuhan tujuan = Named Place apa adanya (kosong → negara alamat kirim/customer, huruf besar);
 	satuan total dicetak kode UN/ECE "KGM" bila semua barang ber-UOM Kg, selain itu UOM-nya (huruf besar).
 	Dokumen valas memakai format angka 1,234.5 (pembeli luar negeri); dokumen IDR memakai format angka sistem.
 	Label total mengikuti Incoterm dokumen: CFR dicetak "Total CNF", lainnya "Total <kode>", tanpa Incoterm "Total".
@@ -56,8 +56,9 @@
 
 {%- set label_inco = {"CFR": "CNF"}.get(doc.get("incoterm"), doc.get("incoterm")) if doc.get("incoterm") else "" -%}
 {%- set kontainer = doc.get("cng_kontainer") or [] -%}
-{#- 3 kontainer atau lebih: Keterangan Invoice/Packing List selebar halaman, 2 kolom, supaya tetap satu halaman -#}
-{%- set knt_dua_kolom = (kontainer | map(attribute="container_no") | unique | list | length) >= 3 -%}
+{#- Sampai 4 kontainer disusun ke bawah (satu kolom); 5 kontainer atau lebih: Keterangan Invoice/Packing List
+	selebar halaman, 2 kolom, supaya tetap satu halaman -#}
+{%- set knt_dua_kolom = (kontainer | map(attribute="container_no") | unique | list | length) >= 5 -%}
 
 <style>
 	@font-face { font-family: "CNG Inter"; font-weight: 400; font-style: normal; src: url("/assets/frappe/css/fonts/inter/Inter-Regular.woff2") format("woff2"); }
@@ -140,6 +141,13 @@
 	.cng-ex .pl-ttd .garis { margin-top: 70px; border-top: 1px solid #1a1a1a; text-align: left; padding-top: 2px; }
 </style>
 
+{%- macro alamat_kontak() -%}
+	{#- Alamat customer tanpa baris kosong di akhir (address template diakhiri <br>), langsung disusul nomor kontak.
+		Nama dan email kontak tidak dicetak. -#}
+	{%- set baris = (doc.get("address_display") or "").split("<br>") | map("trim") | select | list -%}
+	{%- if baris %}<div>{{ baris | join("<br>") }}</div>{% endif -%}
+	{%- if doc.get("contact_mobile") or doc.get("contact_phone") %}<div>CONTACT : {{ doc.get("contact_mobile") or doc.get("contact_phone") }}</div>{% endif -%}
+{%- endmacro -%}
 {%- macro daftar_kontainer() -%}
 	{#- Format Keterangan invoice lama CNG, dikelompokkan per No. Kontainer (urutan kemunculan):
 			NO KONTAINER ( SEGEL )
@@ -197,9 +205,12 @@
 
 {%- if is_dn %}
 	{#- ================= PACKING LIST ================= -#}
-	{%- set alamat_tujuan = doc.get("shipping_address_name") or doc.get("customer_address") -%}
-	{%- set tujuan = frappe.db.get_value("Address", alamat_tujuan, "country") if alamat_tujuan else "" -%}
-	{%- set tujuan = (tujuan or doc.get("named_place") or "") | upper -%}
+	{#- Expedisi/Pelabuhan tujuan = Named Place, dicetak apa adanya (mis. "She Kou"); kosong → negara alamat kirim/customer -#}
+	{%- set tujuan = doc.get("named_place") or "" -%}
+	{%- if not tujuan -%}
+		{%- set alamat_tujuan = doc.get("shipping_address_name") or doc.get("customer_address") -%}
+		{%- set tujuan = ((frappe.db.get_value("Address", alamat_tujuan, "country") if alamat_tujuan else "") or "") | upper -%}
+	{%- endif -%}
 	{%- set uoms = doc.items | map(attribute="uom") | unique | list -%}
 	{%- set uom_total = "KGM" if uoms == ["Kg"] else (satuan(uoms[0]) if uoms | length == 1 else "") -%}
 
@@ -209,10 +220,7 @@
 			<div class="lbl">Kepada :</div>
 			<div class="nama">{{ doc.customer_name }}</div>
 			{%- if doc.get("tax_id") %}<div>({{ doc.tax_id }})</div>{% endif %}
-			{%- if doc.get("address_display") %}<div>{{ doc.address_display }}</div>{% endif %}
-			{%- if doc.get("contact_email") %}<div>EMAIL : {{ doc.contact_email }}</div>{% endif %}
-			{%- if doc.get("contact_display") %}<div>NAME : {{ doc.contact_display }}</div>{% endif %}
-			{%- if doc.get("contact_mobile") or doc.get("contact_phone") %}<div>CONTACT : {{ doc.get("contact_mobile") or doc.get("contact_phone") }}</div>{% endif %}
+			{{ alamat_kontak() }}
 		</div>
 		<table class="pl-info">
 			<tr>
@@ -314,10 +322,7 @@
 			<div class="isi">
 				<div>{{ doc.customer_name }}</div>
 				{%- if doc.get("tax_id") %}<div>({{ doc.tax_id }})</div>{% endif %}
-				{%- if doc.get("address_display") %}<div>{{ doc.address_display }}</div>{% endif %}
-				{%- if doc.get("contact_email") %}<div>EMAIL : {{ doc.contact_email }}</div>{% endif %}
-				{%- if doc.get("contact_display") %}<div>NAME : {{ doc.contact_display }}</div>{% endif %}
-				{%- if doc.get("contact_mobile") or doc.get("contact_phone") %}<div>CONTACT : {{ doc.get("contact_mobile") or doc.get("contact_phone") }}</div>{% endif %}
+				{{ alamat_kontak() }}
 			</div>
 		</div>
 		<div class="info">
