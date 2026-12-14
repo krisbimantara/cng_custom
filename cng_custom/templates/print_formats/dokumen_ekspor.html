@@ -115,8 +115,9 @@
 	.cng-ex .pl-judul { font-size: 24px; text-align: right; margin: 10px 0 6px; width: 50%; margin-left: 50%; text-align: center; }
 	.cng-ex .pl-atas { display: flex; justify-content: space-between; gap: 4%; }
 	.cng-ex .pl-kepada { width: 44%; }
-	.cng-ex .pl-kepada .lbl { font-weight: 700; border-bottom: 1px solid #1a1a1a; padding-bottom: 2px; }
-	.cng-ex .pl-kepada .nama { font-weight: 700; border-bottom: 1px solid #1a1a1a; padding: 3px 0; margin-bottom: 4px; }
+	/* Garis atas-bawah mengapit label "Kepada :" (seperti Packing List lama), nama customer tanpa garis */
+	.cng-ex .pl-kepada .lbl { font-weight: 700; border-top: 1px solid #1a1a1a; border-bottom: 1px solid #1a1a1a; padding: 2px 0; }
+	.cng-ex .pl-kepada .nama { font-weight: 700; padding: 3px 0 0; }
 	.cng-ex table.pl-info { width: 50%; flex-shrink: 0; border-collapse: collapse; border: 1px solid #1a1a1a; align-self: flex-start; }
 	.cng-ex table.pl-info td { width: 50%; padding: 3px 6px 6px; vertical-align: top; font-size: 10.5px; }
 	.cng-ex table.pl-info td + td { border-left: 1px dashed #1a1a1a; }
@@ -127,7 +128,8 @@
 	.cng-ex table.pl-brg td { border: 1px solid #1a1a1a; padding: 2px 4px; }
 	.cng-ex .pl-total { display: flex; justify-content: flex-end; margin-top: 14px; }
 	.cng-ex .pl-total table { width: 32%; border-collapse: separate; border-spacing: 0; font-weight: 700; }
-	.cng-ex .pl-total td { padding: 2px 4px; border-bottom: 1px solid #1a1a1a; white-space: nowrap; }
+	/* Baris total diapit garis tipis di atas dan garis tebal di bawah (seperti Packing List lama) */
+	.cng-ex .pl-total td { padding: 2px 4px; border-top: 1px solid #1a1a1a; border-bottom: 2px solid #1a1a1a; white-space: nowrap; }
 	.cng-ex .pl-total td.uom { font-weight: 400; border: 1px solid #1a1a1a; width: 1%; padding: 2px 5px; }
 	.cng-ex .pl-ket { width: 52%; margin-top: 6px; padding: 0 6px; font-size: 10.5px; page-break-inside: avoid; }
 	.cng-ex .pl-ket.lebar { width: 100%; }
