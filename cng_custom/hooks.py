@@ -42,6 +42,23 @@ _KOLOM_TANGGAL_ITEM = {
 	"Sales Order Item": "delivery_date",
 }
 
+# Tabel item penjualan (grid): kolom UOM sempit setelah Quantity, Item Name setelah Item Code, Item Code SO/DN dan
+# Rate DN dikecilkan, Warehouse tidak tampil di Sales Invoice. (doctype, field, property) -> value.
+# `width` (px) menang atas `columns`.
+_KOLOM_ITEM_PENJUALAN = {
+	("Sales Order Item", "item_code", "width"): "100px",
+	("Sales Order Item", "uom", "in_list_view"): "1",
+	("Sales Order Item", "uom", "width"): "70px",
+	("Delivery Note Item", "item_code", "width"): "100px",
+	("Delivery Note Item", "item_name", "in_list_view"): "1",
+	("Delivery Note Item", "rate", "width"): "100px",
+	("Delivery Note Item", "uom", "width"): "70px",
+	("Sales Invoice Item", "item_name", "in_list_view"): "1",
+	("Sales Invoice Item", "uom", "in_list_view"): "1",
+	("Sales Invoice Item", "uom", "width"): "70px",
+	("Sales Invoice Item", "warehouse", "in_list_view"): "0",
+}
+
 # Fixtures: custom fields, property setters, stock entry types and site sidebars owned by this app.
 fixtures = [
 	{"dt": "Custom Field", "filters": [["fieldname", "like", "cng_%"]]},
@@ -85,6 +102,7 @@ fixtures = [
 							f"{dt}-item_name-columns",
 						)
 					],
+					*[f"{dt}-{f}-{prop}" for dt, f, prop in _KOLOM_ITEM_PENJUALAN],
 					*[
 						f"{dt}-{f}-hidden"
 						for hidden in (_HIDDEN_ITEM_PEMBELIAN, _HIDDEN_ITEM_PENJUALAN)
