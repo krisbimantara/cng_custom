@@ -54,6 +54,8 @@
 
 {%- set label_inco = {"CFR": "CNF"}.get(doc.get("incoterm"), doc.get("incoterm")) if doc.get("incoterm") else "" -%}
 {%- set kontainer = doc.get("cng_kontainer") or [] -%}
+{#- 3 kontainer atau lebih: Keterangan Invoice/Packing List selebar halaman, 2 kolom, supaya tetap satu halaman -#}
+{%- set knt_dua_kolom = (kontainer | map(attribute="container_no") | unique | list | length) >= 3 -%}
 
 <style>
 	@font-face { font-family: "CNG Inter"; font-weight: 400; font-style: normal; src: url("/assets/frappe/css/fonts/inter/Inter-Regular.woff2") format("woff2"); }
@@ -69,7 +71,10 @@
 	.print-format #footer-html { display: none !important; }
 	.cng-ex .r { text-align: right; white-space: nowrap; }
 	.cng-ex .c { text-align: center; }
-	.cng-ex .knt { margin-bottom: 8px; }
+	/* Daftar kontainer (Keterangan): huruf dan jarak rapat; blok kontainer tidak terpotong antar kolom/halaman */
+	.cng-ex .knt-daftar { font-size: 10.5px; line-height: 1.25; }
+	.cng-ex .knt-daftar.dua { column-count: 2; column-gap: 28px; }
+	.cng-ex .knt { margin-bottom: 5px; break-inside: avoid; page-break-inside: avoid; }
 
 	/* Sales Order Confirmation dan Invoice */
 	.cng-ex .atas { display: flex; justify-content: space-between; gap: 6%; margin-top: 14px; }
@@ -96,6 +101,7 @@
 	.cng-ex table.total tr.sub td { font-weight: 700; border-top: 1px solid #1a1a1a; }
 	.cng-ex table.total tr.grand td { background: #183a5e; color: #fff; font-weight: 700; }
 	.cng-ex .ket { margin-top: 8px; width: 50%; page-break-inside: avoid; }
+	.cng-ex .ket.lebar { width: 100%; }
 	.cng-ex .ket .lbl { font-size: 12.5px; border-top: 1px solid #1a1a1a; border-bottom: 1px solid #1a1a1a; padding: 3px 0; margin-bottom: 6px; }
 	.cng-ex .ket .terms p { margin: 0 0 4px; }
 	.cng-ex .ttd { width: 50%; margin-top: 4px; border-top: 1px dashed #1a1a1a; display: flex; page-break-inside: avoid; }
@@ -122,6 +128,7 @@
 	.cng-ex .pl-total td { padding: 2px 4px; border-bottom: 1px solid #1a1a1a; white-space: nowrap; }
 	.cng-ex .pl-total td.uom { font-weight: 400; border: 1px solid #1a1a1a; width: 1%; padding: 2px 5px; }
 	.cng-ex .pl-ket { width: 52%; margin-top: 6px; padding: 0 6px; font-size: 10.5px; page-break-inside: avoid; }
+	.cng-ex .pl-ket.lebar { width: 100%; }
 	.cng-ex .pl-ket .lbl { font-size: 11.5px; border-bottom: 1px dashed #1a1a1a; padding-bottom: 2px; margin-bottom: 4px; }
 	.cng-ex .pl-ket .isi { border-bottom: 1px dashed #1a1a1a; padding-bottom: 2px; }
 	.cng-ex .pl-ttd { width: 58%; display: flex; gap: 10%; margin-top: 4px; page-break-inside: avoid; }
@@ -140,7 +147,8 @@
 		FOB hanya di Invoice (Packing List tanpa harga). HS Code berbeda dalam satu kontainer → dicetak per barang. -#}
 	{%- set pakai_fob = is_si -%}
 	{%- set grup = namespace(no=[]) -%}
-	{%- for k in kontainer %}{% if k.container_no not in grup.no %}{% set grup.no = grup.no + [k.container_no] %}{% endif %}{% endfor -%}
+	{%- for k in kontainer %}{% if k.container_no not in grup.no %}{% set grup.no = grup.no + [k.container_no] %}{% endif %}{% endfor %}
+	<div class="knt-daftar{% if knt_dua_kolom %} dua{% endif %}">
 	{%- for no in grup.no %}
 	{%- set isi = kontainer | selectattr("container_no", "equalto", no) | list -%}
 	{%- set knt = namespace(segel="", vgm=0, hs=[], fob=0) -%}
@@ -173,6 +181,7 @@
 		{%- endif %}
 	</div>
 	{%- endfor %}
+	</div>
 {%- endmacro -%}
 
 <div class="cng-ex">
@@ -245,7 +254,7 @@
 	</div>
 
 	{%- if kontainer %}
-	<div class="pl-ket">
+	<div class="pl-ket{% if knt_dua_kolom %} lebar{% endif %}">
 		<div class="lbl">Keterangan :</div>
 		<div class="isi">{{ daftar_kontainer() }}</div>
 	</div>
@@ -370,7 +379,7 @@
 	</div>
 
 	{%- set terms = (doc.get("terms") or "") | striptags | trim if is_so else "" -%}
-	<div class="ket">
+	<div class="ket{% if not is_so and knt_dua_kolom %} lebar{% endif %}">
 		<div class="lbl">Keterangan</div>
 		{%- if is_so %}
 			{%- if terms %}<div class="terms">{{ doc.terms }}</div>{% endif %}
