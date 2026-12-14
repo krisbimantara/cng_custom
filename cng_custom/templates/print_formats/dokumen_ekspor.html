@@ -4,7 +4,9 @@
 		                 print format Sales Contract men-set judul_so sebelum include)
 		Sales Invoice  → print format "Invoice"
 		Delivery Note  → print format "Packing List" (layout sendiri: kotak bergaris, tanpa harga dan bank)
-	Kop = Letter Head yang dipilih saat print (default "CNG", lihat setup/kop.py).
+	Kop = Letter Head yang dipilih saat print (default "CNG", lihat setup/kop.py). Print format yang men-set kop_kosong
+		("Sales Order Confirmation Tanpa Kop", "Sales Contract Tanpa Kop"; untuk kertas berkop) mencetak ruang kosong setinggi kop CNG sebagai gantinya:
+		SVG kop yang sama disisipkan dengan visibility hidden, jadi tingginya selalu sama dengan kop asli.
 	Dipakai print format masing-masing lewat:
 		{% include "cng_custom/templates/print_formats/dokumen_ekspor.html" %}
 	Kolom dan baris info mengikuti PDF lama; data tambahan ERPNext (Incoterm, PO, B/L) tidak dicetak.
@@ -59,6 +61,7 @@
 	.cng-ex, #footer-html .cng-hal { font-family: "CNG Inter", Arial, Helvetica, sans-serif; }
 	.cng-ex { font-size: 11.5px; color: #1a1a1a; line-height: 1.35; }
 	.cng-ex .kop svg { display: block; width: 100%; height: auto; }
+	.cng-ex .kop-kosong { visibility: hidden; }
 	/* Banner Print / Get PDF halaman printview tidak ikut tercetak walau print.bundle.css gagal dimuat */
 	@media print { .action-banner, .print-hide { display: none !important; } }
 	/* Nomor halaman hanya untuk PDF (Chrome memindahkannya ke footer); di layar/print browser angkanya kosong */
@@ -136,7 +139,9 @@
 {%- endmacro -%}
 
 <div class="cng-ex">
-	{%- if letter_head and not no_letterhead %}
+	{%- if kop_kosong is defined and kop_kosong %}
+	<div class="kop kop-kosong">{% include "cng_custom/templates/print_formats/kop_cng.svg" %}</div>
+	{%- elif letter_head and not no_letterhead %}
 	<div class="kop">{{ letter_head }}</div>
 	{%- endif %}
 
