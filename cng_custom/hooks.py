@@ -202,14 +202,17 @@ doc_events = {
 		"before_validate": "cng_custom.overrides.stock_entry.before_validate",
 		"validate": "cng_custom.overrides.stock_entry.validate",
 	},
-	# Detail kontainer ekspor: SI dari DN menyalin kontainer DN; peringatan bila berat tidak cocok.
+	# Detail kontainer ekspor: SI dari DN menyalin kontainer DN; satu kontainer boleh berisi beberapa barang
+	# (beberapa baris, segel/VGM disamakan); barang wajib bila dokumen multi-barang; peringatan bila berat tidak cocok.
 	"Delivery Note": {
 		"before_validate": "cng_custom.overrides.kontainer.before_validate",
 		"validate": "cng_custom.overrides.kontainer.validate",
+		"before_update_after_submit": "cng_custom.overrides.kontainer.before_update_after_submit",
 	},
 	"Sales Invoice": {
 		"before_validate": "cng_custom.overrides.kontainer.before_validate",
 		"validate": "cng_custom.overrides.kontainer.validate",
+		"before_update_after_submit": "cng_custom.overrides.kontainer.before_update_after_submit",
 	},
 }
 

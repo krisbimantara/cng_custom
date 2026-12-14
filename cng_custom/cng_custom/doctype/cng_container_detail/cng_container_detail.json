@@ -17,7 +17,9 @@
   "package_type",
   "net_weight",
   "gross_weight",
-  "vgm"
+  "vgm",
+  "fob",
+  "fob_manual"
  ],
  "fields": [
   {
@@ -27,7 +29,8 @@
    "reqd": 1,
    "in_list_view": 1,
    "columns": 2,
-   "allow_on_submit": 1
+   "allow_on_submit": 1,
+   "description": "Satu baris per barang per kontainer. Kontainer berisi beberapa barang: tulis No. Kontainer yang sama di beberapa baris."
   },
   {
    "fieldname": "seal_no",
@@ -35,7 +38,8 @@
    "label": "No. Segel",
    "in_list_view": 1,
    "columns": 2,
-   "allow_on_submit": 1
+   "allow_on_submit": 1,
+   "description": "Milik kontainer: cukup diisi di satu baris, disalin ke baris lain kontainer yang sama saat disimpan."
   },
   {
    "fieldname": "barang",
@@ -45,7 +49,7 @@
    "in_list_view": 1,
    "columns": 1,
    "allow_on_submit": 1,
-   "description": "Kosongkan bila dokumen hanya berisi satu barang; terisi otomatis saat disimpan."
+   "description": "Wajib bila dokumen berisi lebih dari satu barang. Dokumen dengan satu barang: boleh dikosongkan, terisi otomatis saat disimpan."
   },
   {
    "fieldname": "item_name",
@@ -88,7 +92,7 @@
    "in_list_view": 1,
    "columns": 1,
    "allow_on_submit": 1,
-   "description": "Net Weight: berat bersih barang."
+   "description": "Net Weight: berat bersih barang di baris ini."
   },
   {
    "fieldname": "gross_weight",
@@ -97,7 +101,7 @@
    "in_list_view": 1,
    "columns": 1,
    "allow_on_submit": 1,
-   "description": "Gross Weight: barang + kemasan."
+   "description": "Gross Weight: barang di baris ini + kemasannya."
   },
   {
    "fieldname": "vgm",
@@ -106,12 +110,31 @@
    "in_list_view": 1,
    "columns": 1,
    "allow_on_submit": 1,
-   "description": "Verified Gross Mass: GW + berat kontainer kosong (SOLAS)."
+   "description": "Verified Gross Mass kontainer: total GW + berat kontainer kosong (SOLAS). Cukup diisi di satu baris kontainer."
+  },
+  {
+   "fieldname": "fob",
+   "fieldtype": "Currency",
+   "label": "FOB",
+   "options": "currency",
+   "in_list_view": 1,
+   "columns": 1,
+   "allow_on_submit": 1,
+   "read_only_depends_on": "eval:!doc.fob_manual",
+   "description": "Nilai FOB barang di baris ini: NW × (harga barang − Ongkos Laut per Kg). Dihitung saat Save; centang FOB Manual untuk mengisi sendiri."
+  },
+  {
+   "fieldname": "fob_manual",
+   "fieldtype": "Check",
+   "label": "FOB Manual",
+   "default": "0",
+   "allow_on_submit": 1,
+   "description": "Centang bila nilai FOB baris ini diisi sendiri (tidak dihitung ulang saat Save)."
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-13 21:30:00.000000",
+ "modified": "2026-12-14 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "CNG Custom",
  "name": "CNG Container Detail",

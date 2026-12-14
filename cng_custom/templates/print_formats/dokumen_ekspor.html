@@ -14,7 +14,8 @@
 	satuan total dicetak kode UN/ECE "KGM" bila semua barang ber-UOM Kg, selain itu UOM-nya (huruf besar).
 	Dokumen valas memakai format angka 1,234.5 (pembeli luar negeri); dokumen IDR memakai format angka sistem.
 	Label total mengikuti Incoterm dokumen: CFR dicetak "Total CNF", lainnya "Total <kode>", tanpa Incoterm "Total".
-	Keterangan: Sales Order = Terms and Conditions; Invoice dan Packing List = baris tabel Detail Kontainer.
+	Keterangan: Sales Order = Terms and Conditions; Invoice dan Packing List = tabel Detail Kontainer, dikelompokkan
+	per No. Kontainer (format di macro daftar_kontainer); nilai FOB per barang dan per kontainer hanya di Invoice.
 	Bank Detail = Bank Account perusahaan (Is Company Account) yang akun GL-nya sama mata uangnya dengan dokumen,
 	lalu yang Is Default.
 -#}
@@ -129,11 +130,47 @@
 </style>
 
 {%- macro daftar_kontainer() -%}
-	{%- for k in kontainer %}
+	{#- Format Keterangan invoice lama CNG, dikelompokkan per No. Kontainer (urutan kemunculan):
+			NO KONTAINER ( SEGEL )
+			Nama barang , Packing n Kemasan                      ← per barang
+			NW .. KGM , GW .. KGM , VGM .. KGM                   ← satu barang
+			NW .. KGM , GW .. KGM , FOB USD ..                   ← beberapa barang: per barang, lalu
+			TOTAL NW .. KGM , GW .. KGM , VGM .. KGM
+			HS Code .. , FOB USD <total kontainer>
+		FOB hanya di Invoice (Packing List tanpa harga). HS Code berbeda dalam satu kontainer → dicetak per barang. -#}
+	{%- set pakai_fob = is_si -%}
+	{%- set grup = namespace(no=[]) -%}
+	{%- for k in kontainer %}{% if k.container_no not in grup.no %}{% set grup.no = grup.no + [k.container_no] %}{% endif %}{% endfor -%}
+	{%- for no in grup.no %}
+	{%- set isi = kontainer | selectattr("container_no", "equalto", no) | list -%}
+	{%- set knt = namespace(segel="", vgm=0, hs=[], fob=0) -%}
+	{%- for k in isi %}
+		{%- set knt.fob = knt.fob + frappe.utils.flt(k.fob) -%}
+		{%- if k.seal_no and not knt.segel %}{% set knt.segel = k.seal_no %}{% endif -%}
+		{%- if k.vgm and not knt.vgm %}{% set knt.vgm = k.vgm %}{% endif -%}
+		{%- if k.hs_code and k.hs_code not in knt.hs %}{% set knt.hs = knt.hs + [k.hs_code] %}{% endif -%}
+	{%- endfor %}
+	{%- set hs_per_barang = knt.hs | length > 1 -%}
+	{%- set total_fob = knt.fob -%}
+	{%- set akhir = [] -%}
+	{%- if knt.hs and not hs_per_barang %}{% set akhir = akhir + ["HS Code " ~ knt.hs[0]] %}{% endif -%}
+	{%- if pakai_fob and total_fob %}{% set akhir = akhir + ["FOB " ~ doc.currency ~ " " ~ angka(total_fob)] %}{% endif %}
 	<div class="knt">
-		<div>{{ k.container_no }}{% if k.seal_no %} / {{ k.seal_no }}{% endif %}</div>
-		<div>{{ k.item_name or k.barang or "" }}{% if k.hs_code %} , HS Code {{ k.hs_code }}{% endif %}{% if k.packages %} , Packing {{ angka(k.packages, 0) }} {{ k.package_type or "Package" }}{% endif %}</div>
-		<div>NW {{ angka(k.net_weight, 3) }} Kg , GW {{ angka(k.gross_weight, 3) }} Kg{% if k.vgm %} , VGM {{ angka(k.vgm, 3) }} Kg{% endif %}</div>
+		<div>{{ no }}{% if knt.segel %} ( {{ knt.segel }} ){% endif %}</div>
+		{%- for k in isi %}
+		<div>{{ k.item_name or k.barang or "" }}{% if hs_per_barang and k.hs_code %} , HS Code {{ k.hs_code }}{% endif %}{% if k.packages %} , Packing {{ angka(k.packages, 0) }} {{ k.package_type or "Package" }}{% endif %}</div>
+		{%- if isi | length == 1 %}
+		<div>NW {{ angka(k.net_weight, 3) }} KGM , GW {{ angka(k.gross_weight, 3) }} KGM{% if knt.vgm %} , VGM {{ angka(knt.vgm, 3) }} KGM{% endif %}</div>
+		{%- else %}
+		<div>NW {{ angka(k.net_weight, 3) }} KGM , GW {{ angka(k.gross_weight, 3) }} KGM{% if pakai_fob and total_fob %} , FOB {{ doc.currency }} {{ angka(k.fob) }}{% endif %}</div>
+		{%- endif %}
+		{%- endfor %}
+		{%- if isi | length > 1 %}
+		<div>TOTAL NW {{ angka(isi | sum(attribute="net_weight"), 3) }} KGM , GW {{ angka(isi | sum(attribute="gross_weight"), 3) }} KGM{% if knt.vgm %} , VGM {{ angka(knt.vgm, 3) }} KGM{% endif %}</div>
+		{%- endif %}
+		{%- if akhir %}
+		<div>{{ akhir | join(" , ") }}</div>
+		{%- endif %}
 	</div>
 	{%- endfor %}
 {%- endmacro -%}
