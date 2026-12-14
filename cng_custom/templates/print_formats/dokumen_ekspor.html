@@ -1,6 +1,7 @@
 {#-
 	Satu template untuk tiga dokumen penjualan yang meniru format PDF lama CNG:
-		Sales Order    → print format "Sales Order Confirmation"
+		Sales Order    → print format "Sales Order Confirmation" dan "Sales Contract" (isi sama, hanya judul berbeda:
+		                 print format Sales Contract men-set judul_so sebelum include)
 		Sales Invoice  → print format "Invoice"
 		Delivery Note  → print format "Packing List" (layout sendiri: kotak bergaris, tanpa harga dan bank)
 	Kop = Letter Head yang dipilih saat print (default "CNG", lihat setup/kop.py).
@@ -216,7 +217,7 @@
 {%- else %}
 	{#- ================= SALES ORDER CONFIRMATION / INVOICE ================= -#}
 	{%- if is_so -%}
-		{%- set judul = "SALES ORDER CONFIRMATION" -%}
+		{%- set judul = judul_so if judul_so is defined else "SALES ORDER CONFIRMATION" -%}
 	{%- else -%}
 		{%- set judul = "Invoice" if not doc.is_return else "Credit Note" -%}
 	{%- endif -%}
