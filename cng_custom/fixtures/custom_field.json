@@ -160,7 +160,7 @@
   "module": "CNG Custom",
   "fieldname": "cng_ongkos_laut_per_kg",
   "fieldtype": "Currency",
-  "label": "Ongkos Laut per Kg",
+  "label": "Ongkos per Kg (USD)",
   "options": "currency",
   "precision": "4",
   "insert_after": "named_place",
@@ -168,7 +168,7 @@
   "is_system_generated": 0,
   "allow_on_submit": 1,
   "no_copy": 0,
-  "description": "Ongkos angkut per Kg yang sudah termasuk di harga (CFR/CNF; CIF: termasuk asuransi). Dikurangkan dari harga untuk menghitung nilai FOB di tab Kontainer."
+  "description": "untuk menghitung nilai FOB di tab Kontainer"
  },
  {
   "doctype": "Custom Field",
@@ -177,7 +177,7 @@
   "module": "CNG Custom",
   "fieldname": "cng_ongkos_laut_per_kg",
   "fieldtype": "Currency",
-  "label": "Ongkos Laut per Kg",
+  "label": "Ongkos per Kg (USD)",
   "options": "currency",
   "precision": "4",
   "insert_after": "named_place",
@@ -185,7 +185,7 @@
   "is_system_generated": 0,
   "allow_on_submit": 1,
   "no_copy": 0,
-  "description": "Ongkos angkut per Kg yang sudah termasuk di harga (CFR/CNF; CIF: termasuk asuransi). Dikurangkan dari harga untuk menghitung nilai FOB di tab Kontainer."
+  "description": "untuk menghitung nilai FOB di tab Kontainer"
  },
  {
   "doctype": "Custom Field",
@@ -194,7 +194,7 @@
   "module": "CNG Custom",
   "fieldname": "cng_ongkos_laut_per_kg",
   "fieldtype": "Currency",
-  "label": "Ongkos Laut per Kg",
+  "label": "Ongkos per Kg (USD)",
   "options": "currency",
   "precision": "4",
   "insert_after": "named_place",
@@ -202,6 +202,6 @@
   "is_system_generated": 0,
   "allow_on_submit": 1,
   "no_copy": 0,
-  "description": "Ongkos angkut per Kg yang sudah termasuk di harga (CFR/CNF; CIF: termasuk asuransi). Dikurangkan dari harga untuk menghitung nilai FOB di tab Kontainer."
+  "description": "untuk menghitung nilai FOB di tab Kontainer"
  }
 ]

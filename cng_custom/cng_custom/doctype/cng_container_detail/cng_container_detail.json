@@ -38,8 +38,7 @@
    "label": "No. Segel",
    "in_list_view": 1,
    "columns": 2,
-   "allow_on_submit": 1,
-   "description": "Milik kontainer: cukup diisi di satu baris, disalin ke baris lain kontainer yang sama saat disimpan."
+   "allow_on_submit": 1
   },
   {
    "fieldname": "barang",
@@ -48,8 +47,7 @@
    "options": "Item",
    "in_list_view": 1,
    "columns": 1,
-   "allow_on_submit": 1,
-   "description": "Wajib bila dokumen berisi lebih dari satu barang. Dokumen dengan satu barang: boleh dikosongkan, terisi otomatis saat disimpan."
+   "allow_on_submit": 1
   },
   {
    "fieldname": "item_name",
@@ -91,8 +89,7 @@
    "label": "NW (Kg)",
    "in_list_view": 1,
    "columns": 1,
-   "allow_on_submit": 1,
-   "description": "Net Weight: berat bersih barang di baris ini."
+   "allow_on_submit": 1
   },
   {
    "fieldname": "gross_weight",
@@ -109,8 +106,7 @@
    "label": "VGM (Kg)",
    "in_list_view": 1,
    "columns": 1,
-   "allow_on_submit": 1,
-   "description": "Verified Gross Mass kontainer: total GW + berat kontainer kosong (SOLAS). Cukup diisi di satu baris kontainer."
+   "allow_on_submit": 1
   },
   {
    "fieldname": "fob",
@@ -120,8 +116,7 @@
    "in_list_view": 1,
    "columns": 1,
    "allow_on_submit": 1,
-   "read_only_depends_on": "eval:!doc.fob_manual",
-   "description": "Nilai FOB barang di baris ini: NW × (harga barang − Ongkos Laut per Kg). Dihitung saat Save; centang FOB Manual untuk mengisi sendiri."
+   "read_only_depends_on": "eval:!doc.fob_manual"
   },
   {
    "fieldname": "fob_manual",
@@ -129,12 +124,12 @@
    "label": "FOB Manual",
    "default": "0",
    "allow_on_submit": 1,
-   "description": "Centang bila nilai FOB baris ini diisi sendiri (tidak dihitung ulang saat Save)."
+   "description": "Centang bila nilai FOB baris ini diisi sendiri."
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 16:00:00.000000",
+ "modified": "2026-12-14 23:30:00.000000",
  "modified_by": "Administrator",
  "module": "CNG Custom",
  "name": "CNG Container Detail",
