@@ -450,6 +450,24 @@
     "keep_closed": 0,
     "hidden": 1,
     "added": 0
+   },
+   {
+    "doctype": "Sidebar Item",
+    "type": "Link",
+    "label": "Charge Export",
+    "link_type": "Report",
+    "link_to": "Charge Export",
+    "url": null,
+    "icon": null,
+    "child": 1,
+    "indent": 0,
+    "collapsible": 1,
+    "keep_closed": 0,
+    "hidden": 0,
+    "added": 1,
+    "key": null,
+    "overrides": null,
+    "anchors": "[{\"after\": \"Link|Report|Gross Profit||\"}, {\"parent_key\": \"88544acf57\"}]"
    }
   ]
  },

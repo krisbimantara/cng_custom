@@ -1,0 +1,55 @@
+{%
+	var perusahaan = (filters.company || "").replace(/\s*\(.*\)\s*$/, "").toUpperCase();
+	if (perusahaan.indexOf("PT ") !== 0) perusahaan = "PT " + perusahaan;
+	var uang = function(nilai, mata_uang) {
+		if (nilai == null || nilai === "") return "";
+		return mata_uang + " " + format_number(nilai, null, 0);
+	};
+%}
+<style>
+	.charge-export { font-size: 11px; }
+	.charge-export h3 { font-size: 14px; font-weight: bold; margin: 0 0 12px; }
+	.charge-export table { width: 100%; border-collapse: collapse; }
+	.charge-export th, .charge-export td { border: 1px solid #555; padding: 3px 6px; vertical-align: top; }
+	.charge-export th { background: #f0f0f0; text-align: center; }
+	.charge-export .uang { text-align: right; white-space: nowrap; }
+	.charge-export .tengah { text-align: center; }
+	.charge-export .total td { font-weight: bold; }
+</style>
+<div class="charge-export">
+	<h3>EXPORT {%= perusahaan %} {%= filters.bulan %} {%= filters.tahun %}</h3>
+	<table>
+		<thead>
+			<tr>
+				<th style="width: 4%">No</th>
+				<th style="width: 14%">No Container</th>
+				<th style="width: 30%">Consignee</th>
+				<th style="width: 22%">Nama Barang</th>
+				<th style="width: 10%">Tujuan</th>
+				<th style="width: 8%">Charge</th>
+				<th style="width: 12%">Customs Charge</th>
+			</tr>
+		</thead>
+		<tbody>
+		{% for (var i = 0; i < data.length; i++) { var r = data[i]; %}
+			{% if (r.is_total) { %}
+			<tr class="total">
+				<td colspan="5">{%= r.container_no %}</td>
+				<td class="uang">{%= uang(r.charge, r.charge_currency) %}</td>
+				<td class="uang">{%= uang(r.customs_charge, r.customs_currency) %}</td>
+			</tr>
+			{% } else if (r.container_no || r.no) { %}
+			<tr>
+				<td class="tengah">{%= r.no || "" %}</td>
+				<td>{%= r.container_no || "" %}</td>
+				<td>{%= r.consignee || "" %}</td>
+				<td>{%= r.nama_barang || "" %}</td>
+				<td>{%= r.tujuan || "" %}</td>
+				<td class="uang">{%= uang(r.charge, r.charge_currency) %}</td>
+				<td class="uang">{%= uang(r.customs_charge, r.customs_currency) %}</td>
+			</tr>
+			{% } %}
+		{% } %}
+		</tbody>
+	</table>
+</div>
