@@ -3,7 +3,8 @@
 		Sales Order    → print format "Sales Order Confirmation" dan "Sales Contract" (isi sama, hanya judul berbeda:
 		                 print format Sales Contract men-set judul_so sebelum include)
 		Sales Invoice  → print format "Invoice"
-		Delivery Note  → print format "Packing List" (layout sendiri: kotak bergaris, tanpa harga dan bank)
+		Delivery Note  → print format "Packing List" (layout sendiri: kotak bergaris, tanpa kolom harga dan bank;
+		                 nilai FOB hanya di Keterangan kontainer)
 	Kop = Letter Head yang dipilih saat print (default "CNG", lihat setup/kop.py). Print format yang men-set kop_kosong
 		("Sales Order Confirmation Tanpa Kop", "Sales Contract Tanpa Kop", "Invoice Tanpa Kop",
 		"Packing List Tanpa Kop"; untuk kertas berkop) mencetak ruang kosong setinggi kop CNG sebagai gantinya:
@@ -16,7 +17,7 @@
 	Dokumen valas memakai format angka 1,234.5 (pembeli luar negeri); dokumen IDR memakai format angka sistem.
 	Label total mengikuti Incoterm dokumen: CFR dicetak "Total CNF", lainnya "Total <kode>", tanpa Incoterm "Total".
 	Keterangan: Sales Order = Terms and Conditions; Invoice dan Packing List = tabel Detail Kontainer, dikelompokkan
-	per No. Kontainer (format di macro daftar_kontainer); nilai FOB per barang dan per kontainer hanya di Invoice.
+	per No. Kontainer (format di macro daftar_kontainer), termasuk nilai FOB per barang dan per kontainer.
 	Bank Detail = Bank Account perusahaan (Is Company Account) yang akun GL-nya sama mata uangnya dengan dokumen,
 	lalu yang Is Default.
 -#}
@@ -145,8 +146,8 @@
 			NW .. KGM , GW .. KGM , FOB USD ..                   ← beberapa barang: per barang, lalu
 			TOTAL NW .. KGM , GW .. KGM , VGM .. KGM
 			HS Code .. , FOB USD <total kontainer>
-		FOB hanya di Invoice (Packing List tanpa harga). HS Code berbeda dalam satu kontainer → dicetak per barang. -#}
-	{%- set pakai_fob = is_si -%}
+		FOB di Invoice dan Packing List (tidak di Sales Order). HS Code berbeda dalam satu kontainer → dicetak per barang. -#}
+	{%- set pakai_fob = is_si or is_dn -%}
 	{%- set grup = namespace(no=[]) -%}
 	{%- for k in kontainer %}{% if k.container_no not in grup.no %}{% set grup.no = grup.no + [k.container_no] %}{% endif %}{% endfor %}
 	<div class="knt-daftar{% if knt_dua_kolom %} dua{% endif %}">

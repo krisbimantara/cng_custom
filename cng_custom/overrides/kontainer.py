@@ -4,7 +4,7 @@ Satu baris = satu barang di satu kontainer. Kontainer berisi beberapa barang dit
 No. Kontainer yang sama; No. Segel dan VGM milik kontainer, cukup diisi di salah satu barisnya lalu disalin ke
 baris lain kontainer itu saat disimpan.
 
-Nilai FOB per baris (dicetak di Invoice) = NW × (harga bersih per Kg barang itu − Ongkos Laut per Kg). Ongkos laut
+Nilai FOB per baris (dicetak di Invoice dan Packing List) = NW × (harga bersih per Kg barang itu − Ongkos Laut per Kg). Ongkos laut
 hanya dipotong untuk Incoterm yang harganya sudah termasuk ongkos angkut (CFR/CNF, CIF, CPT, ...). Baris dengan
 FOB Manual dicentang tidak dihitung ulang.
 
@@ -187,9 +187,9 @@ def hitung_fob(doc):
 
 
 def cek_fob(doc):
-	"""Peringatan FOB, hanya di Sales Invoice (FOB dicetak di Invoice)."""
+	"""Peringatan FOB (FOB dicetak di Invoice dan Packing List)."""
 	rows = doc.get("cng_kontainer") or []
-	if doc.doctype != "Sales Invoice" or not rows:
+	if not rows:
 		return []
 	pesan = []
 	incoterm = doc.get("incoterm")
@@ -207,7 +207,7 @@ def cek_fob(doc):
 			pesan.append(_("Baris {0} ({1}): FOB minus; periksa Ongkos Laut per Kg.").format(row.idx, row.container_no))
 	total_fob = sum(flt(r.fob) for r in rows)
 	if total_fob > flt(doc.net_total) + 0.005:
-		pesan.append(_("Total FOB kontainer {0} lebih besar dari Net Total invoice {1}.").format(
+		pesan.append(_("Total FOB kontainer {0} lebih besar dari Net Total dokumen {1}.").format(
 			frappe.format(total_fob, {"fieldtype": "Float"}), frappe.format(doc.net_total, {"fieldtype": "Float"})))
 	return pesan
 
