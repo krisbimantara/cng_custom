@@ -5,7 +5,8 @@
 		Sales Invoice  → print format "Invoice"
 		Delivery Note  → print format "Packing List" (layout sendiri: kotak bergaris, tanpa harga dan bank)
 	Kop = Letter Head yang dipilih saat print (default "CNG", lihat setup/kop.py). Print format yang men-set kop_kosong
-		("Sales Order Confirmation Tanpa Kop", "Sales Contract Tanpa Kop", "Invoice Tanpa Kop"; untuk kertas berkop) mencetak ruang kosong setinggi kop CNG sebagai gantinya:
+		("Sales Order Confirmation Tanpa Kop", "Sales Contract Tanpa Kop", "Invoice Tanpa Kop",
+		"Packing List Tanpa Kop"; untuk kertas berkop) mencetak ruang kosong setinggi kop CNG sebagai gantinya:
 		SVG kop yang sama disisipkan dengan visibility hidden, jadi tingginya selalu sama dengan kop asli.
 	Dipakai print format masing-masing lewat:
 		{% include "cng_custom/templates/print_formats/dokumen_ekspor.html" %}
