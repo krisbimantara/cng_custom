@@ -2,9 +2,10 @@
 
 1. Item: Item Code yang dikosongkan diisi otomatis dengan kode 6 digit berikutnya (kode Accurate 100001 dst.).
    Kode yang diisi manual (mis. import_barang dari Accurate) tetap dipakai apa adanya.
-2. Dokumen transaksi: seri <AWALAN>-<BULAN>-<TAHUN>-#### yang kembali ke 0001 tiap bulan. Bulan dan tahun diambil
-   dari tanggal dokumen (Posting Date / Transaction Date), bukan tanggal input, jadi transaksi Desember yang baru
-   diinput di Januari tetap bernomor Desember. Nomor ditetapkan saat Save pertama.
+2. Dokumen transaksi: nomor yang kembali ke 0001 tiap bulan. Dokumen utama penjualan/pembelian memakai format
+   gaya Accurate <KODE>.<TAHUN>.<BULAN>.#### (mis. SI.2026.12.0001); dokumen lain <AWALAN>-<BULAN>-<TAHUN>-####.
+   Bulan dan tahun diambil dari tanggal dokumen (Posting Date / Transaction Date), bukan tanggal input, jadi
+   transaksi Desember yang baru diinput di Januari tetap bernomor Desember. Nomor ditetapkan saat Save pertama.
 """
 
 import frappe
@@ -12,25 +13,37 @@ from frappe.utils import getdate, nowdate
 
 # Modul ini juga diimpor hooks.py (daftar SERI), jadi impor berat ditaruh di dalam fungsi.
 
-# Doctype -> (awalan biasa, awalan retur). Urutan opsi: seri biasa dulu (jadi default), lalu seri retur.
+# Doctype -> (seri biasa, seri retur). Urutan opsi: seri biasa dulu (jadi default), lalu seri retur.
+def seri(awalan):
+	"""Format lama: <AWALAN>-<BULAN>-<TAHUN>-####."""
+	return f"{awalan}.BLN.-.THN.-.####"
+
+
+def seri_periode(kode, retur=False):
+	"""Format Accurate: <KODE>.<TAHUN>.<BULAN>.#### (retur: <KODE>.RTR.<TAHUN>.<BULAN>.####). Titik pemisah tidak
+	bisa ditulis langsung (titik adalah pemisah bagian di naming series Frappe), jadi token PERIODE mengembalikan
+	".YYYY.MM." dan token RTR mengembalikan ".RTR"."""
+	return f"{kode}{'.RTR' if retur else ''}.PERIODE.####"
+
+
 SERI = {
-	"Material Request": ("MAT-MR-", None),
-	"Request for Quotation": ("PUR-RFQ-", None),
-	"Supplier Quotation": ("PUR-SQTN-", None),
-	"Purchase Order": ("PUR-ORD-", None),
-	"Purchase Receipt": ("MAT-PRE-", "MAT-PR-RET-"),
-	"Purchase Invoice": ("ACC-PINV-", "ACC-PINV-RET-"),
-	"Landed Cost Voucher": ("MAT-LCV-", None),
-	"Quotation": ("SAL-QTN-", None),
-	"Sales Order": ("SAL-ORD-", None),
-	"Delivery Note": ("MAT-DN-", "MAT-DN-RET-"),
-	"Sales Invoice": ("ACC-SINV-", "ACC-SINV-RET-"),
-	"Payment Entry": ("ACC-PAY-", None),
-	"Journal Entry": ("ACC-JV-", None),
-	"Stock Entry": ("MAT-STE-", None),
-	"Stock Reconciliation": ("MAT-RECO-", None),
-	"Quality Inspection": ("MAT-QA-", None),
-	"Asset": ("ACC-ASS-", None),
+	"Material Request": (seri("MAT-MR-"), None),
+	"Request for Quotation": (seri("PUR-RFQ-"), None),
+	"Supplier Quotation": (seri("PUR-SQTN-"), None),
+	"Purchase Order": (seri_periode("PO"), None),
+	"Purchase Receipt": (seri_periode("PR"), seri_periode("PR", retur=True)),
+	"Purchase Invoice": (seri_periode("PI"), seri_periode("PI", retur=True)),
+	"Landed Cost Voucher": (seri("MAT-LCV-"), None),
+	"Quotation": (seri("SAL-QTN-"), None),
+	"Sales Order": (seri_periode("SO"), None),
+	"Delivery Note": (seri_periode("DO"), seri_periode("DO", retur=True)),
+	"Sales Invoice": (seri_periode("SI"), seri_periode("SI", retur=True)),
+	"Payment Entry": (seri("ACC-PAY-"), None),
+	"Journal Entry": (seri("ACC-JV-"), None),
+	"Stock Entry": (seri("MAT-STE-"), None),
+	"Stock Reconciliation": (seri("MAT-RECO-"), None),
+	"Quality Inspection": (seri("MAT-QA-"), None),
+	"Asset": (seri("ACC-ASS-"), None),
 }
 
 # Field tanggal dokumen, dicek berurutan.
@@ -39,12 +52,8 @@ FIELD_TANGGAL = ("posting_date", "transaction_date", "report_date", "purchase_da
 KUNCI_ITEM = "CNG-ITEM-KODE"  # baris tabSeries penghitung Item Code
 
 
-def seri(awalan):
-	return f"{awalan}.BLN.-.THN.-.####"
-
-
 def opsi_seri(doctype):
-	return "\n".join(seri(a) for a in SERI[doctype] if a)
+	return "\n".join(x for x in SERI[doctype] if x)
 
 
 # ------------------------------------------------------------------ variabel seri (hook naming_series_variables)
@@ -63,6 +72,14 @@ def tahun(doc, part):
 	return _tanggal(doc).strftime("%Y")
 
 
+def periode(doc, part):
+	return _tanggal(doc).strftime(".%Y.%m.")
+
+
+def retur(doc, part):
+	return ".RTR"
+
+
 # ------------------------------------------------------------------ before_insert dokumen transaksi
 def pilih_seri(doc, method=None):
 	"""Seri retur untuk dokumen retur, seri biasa untuk lainnya.
@@ -72,7 +89,7 @@ def pilih_seri(doc, method=None):
 	if doc.doctype not in SERI or doc.get("amended_from"):
 		return
 	biasa, retur = SERI[doc.doctype]
-	doc.naming_series = seri(retur if retur and doc.get("is_return") else biasa)
+	doc.naming_series = retur if retur and doc.get("is_return") else biasa
 
 
 # ------------------------------------------------------------------ Item Code otomatis

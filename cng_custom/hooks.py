@@ -145,7 +145,8 @@ fixtures = [
 					"Payment Entry-main-default_print_format",
 					"Journal Entry-main-default_print_format",
 					# Penomoran: Item Code boleh dikosongkan (nomor otomatis), Item Name wajib; seri dokumen
-					# <AWALAN>-<BULAN>-<TAHUN>-#### (lihat overrides/penomoran.py).
+					# SO/SI/DO/PO/PR/PI <KODE>.<TAHUN>.<BULAN>.####, lainnya <AWALAN>-<BULAN>-<TAHUN>-####
+					# (lihat overrides/penomoran.py).
 					"Item-item_code-reqd",
 					"Item-item_code-description",
 					"Item-item_name-reqd",
@@ -212,7 +213,7 @@ doc_events = {
 	},
 }
 
-# Penomoran: Item Code otomatis bila dikosongkan; seri dokumen per bulan dari tanggal dokumen (token BLN dan THN).
+# Penomoran: Item Code otomatis bila dikosongkan; seri dokumen per bulan dari tanggal dokumen (token BLN, THN, PERIODE, RTR).
 doc_events["Item"] = {"before_insert": "cng_custom.overrides.penomoran.item_before_insert"}
 # Pembelian: gudang baris barang non-stok (bukan aset) dikosongkan.
 for _dt in _PEMBELIAN:
@@ -225,6 +226,8 @@ for _dt in ("Purchase Order", "Sales Order"):
 naming_series_variables = {
 	"BLN": "cng_custom.overrides.penomoran.bulan",
 	"THN": "cng_custom.overrides.penomoran.tahun",
+	"PERIODE": "cng_custom.overrides.penomoran.periode",
+	"RTR": "cng_custom.overrides.penomoran.retur",
 }
 
 # Kurs harian valas→IDR dari Frankfurter (kurs ECB) ke Currency Exchange. 23:30 WIB setelah ECB terbit (±16:00 CET),
