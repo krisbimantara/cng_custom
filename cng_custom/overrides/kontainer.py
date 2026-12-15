@@ -196,7 +196,7 @@ def cek_fob(doc):
 	if not incoterm:
 		pesan.append(_("Incoterm belum diisi: FOB di tab Kontainer dihitung tanpa potongan ongkos laut."))
 	elif incoterm in INCOTERM_DENGAN_ONGKOS and not flt(doc.get("cng_ongkos_laut_per_kg")):
-		pesan.append(_("Incoterm {0}: isi Ongkos per Kg (USD), kalau tidak FOB di tab Kontainer sama dengan nilai {0}.").format(
+		pesan.append(_("Incoterm {0}: isi Ongkos per Kg, kalau tidak FOB di tab Kontainer sama dengan nilai {0}.").format(
 			incoterm))
 	harga = harga_per_kg(doc)
 	for row in rows:
@@ -204,7 +204,7 @@ def cek_fob(doc):
 			pesan.append(_("Baris {0} ({1}): FOB tidak bisa dihitung otomatis (satuan barang bukan Kg); centang FOB Manual "
 				"dan isi sendiri.").format(row.idx, row.container_no))
 		elif flt(row.fob) < 0:
-			pesan.append(_("Baris {0} ({1}): FOB minus; periksa Ongkos per Kg (USD).").format(row.idx, row.container_no))
+			pesan.append(_("Baris {0} ({1}): FOB minus; periksa Ongkos per Kg.").format(row.idx, row.container_no))
 	total_fob = sum(flt(r.fob) for r in rows)
 	if total_fob > flt(doc.net_total) + 0.005:
 		pesan.append(_("Total FOB kontainer {0} lebih besar dari Net Total dokumen {1}.").format(
