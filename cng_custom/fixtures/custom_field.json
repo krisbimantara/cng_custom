@@ -203,5 +203,19 @@
   "allow_on_submit": 1,
   "no_copy": 0,
   "description": "untuk menghitung nilai FOB di tab Kontainer"
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Item-cng_jenis_plastik",
+  "dt": "Item",
+  "module": "CNG Custom",
+  "fieldname": "cng_jenis_plastik",
+  "fieldtype": "Select",
+  "label": "Jenis Plastik",
+  "options": "\nABS\nAS\nEVA\nGPPS\nHDPE\nHIPS\nLCP\nLDPE\nMBS\nMS\nPA\nPA6\nPA66\nPARA\nPBT\nPC\nPC/ABS\nPE\nPEI\nPET\nPET-G\nPEX\nPMMA\nPOM\nPP\nPPA\nPPO\nPS\nPVC\nSMMA\nCAMPURAN",
+  "insert_after": "item_group",
+  "in_list_view": 1,
+  "in_standard_filter": 1,
+  "is_system_generated": 0
  }
 ]
