@@ -200,7 +200,13 @@ doctype_js = {
 	# Default Required By / Delivery Date = tanggal transaksi + 7 hari (cadangan server: overrides/tanggal_default.py).
 	"Purchase Order": "public/js/tanggal_default.js",
 	# Tombol Create / Get Items From → Pick List / Packing Slip disembunyikan (keduanya tidak dipakai CNG).
-	"Sales Order": ["public/js/tanggal_default.js", "public/js/sembunyi_pick_packing.js"],
+	# Company Bank Account (cng_rekening_bank): default dari Customer, dicetak di Bank Detail SO dan Invoice.
+	"Sales Order": [
+		"public/js/tanggal_default.js",
+		"public/js/sembunyi_pick_packing.js",
+		"public/js/rekening_bank.js",
+	],
+	"Sales Invoice": "public/js/rekening_bank.js",
 	"Delivery Note": "public/js/sembunyi_pick_packing.js",
 	"Material Request": "public/js/sembunyi_pick_packing.js",
 }
@@ -243,6 +249,14 @@ for _dt in _SERI:
 	doc_events.setdefault(_dt, {})["before_insert"] = "cng_custom.overrides.penomoran.pilih_seri"
 for _dt in ("Purchase Order", "Sales Order"):
 	doc_events.setdefault(_dt, {})["before_validate"] = "cng_custom.overrides.tanggal_default.before_validate"
+
+# Company Bank Account (cng_rekening_bank): default bila kosong + cek rekening perusahaan aktif milik company dokumen.
+# DN hanya pembawa nilai SO → SI. Ditambahkan ke hook yang sudah ada (kontainer, tanggal_default), bukan menimpa.
+for _dt in ("Sales Order", "Delivery Note", "Sales Invoice"):
+	_ev = doc_events.setdefault(_dt, {})
+	for _event in ("before_validate", "validate", "before_update_after_submit"):
+		_ada = _ev.get(_event) or []
+		_ev[_event] = ([_ada] if isinstance(_ada, str) else _ada) + [f"cng_custom.overrides.rekening_bank.{_event}"]
 
 naming_series_variables = {
 	"BLN": "cng_custom.overrides.penomoran.bulan",

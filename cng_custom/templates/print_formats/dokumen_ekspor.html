@@ -18,8 +18,9 @@
 	Label total mengikuti Incoterm dokumen: CFR dicetak "Total CNF", lainnya "Total <kode>", tanpa Incoterm "Total".
 	Keterangan: Sales Order = Terms and Conditions; Invoice dan Packing List = tabel Detail Kontainer, dikelompokkan
 	per No. Kontainer (format di macro daftar_kontainer), termasuk nilai FOB per barang dan per kontainer.
-	Bank Detail = Bank Account perusahaan (Is Company Account) yang akun GL-nya sama mata uangnya dengan dokumen,
-	lalu yang Is Default.
+	Bank Detail = Company Bank Account dokumen (cng_rekening_bank; default dari master Customer, bisa diganti di SO/SI,
+	lihat overrides/rekening_bank.py). Kosong (dokumen lama) → Bank Account perusahaan (Is Company Account) yang
+	akun GL-nya sama mata uangnya dengan dokumen, lalu yang Is Default.
 -#}
 {%- set NAMA_REKENING = "PT CAKRA NIAGA GUNATAMA" -%}
 {%- set dt = doc.doctype -%}
@@ -303,6 +304,11 @@
 		fields=["name", "bank", "bank_account_no", "branch_code", "iban", "account", "is_default"],
 		order_by="is_default desc, creation asc") -%}
 	{%- set ns_bank = namespace(pilih=none) -%}
+	{%- for r in rekening -%}
+		{%- if r.name == doc.get("cng_rekening_bank") -%}
+			{%- set ns_bank.pilih = r -%}
+		{%- endif -%}
+	{%- endfor -%}
 	{%- for r in rekening -%}
 		{%- if ns_bank.pilih is none and r.account and frappe.db.get_value("Account", r.account, "account_currency") == doc.currency -%}
 			{%- set ns_bank.pilih = r -%}

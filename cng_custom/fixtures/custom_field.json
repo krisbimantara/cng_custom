@@ -217,5 +217,51 @@
   "in_list_view": 1,
   "in_standard_filter": 1,
   "is_system_generated": 0
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Sales Order-cng_rekening_bank",
+  "dt": "Sales Order",
+  "module": "CNG Custom",
+  "fieldname": "cng_rekening_bank",
+  "fieldtype": "Link",
+  "label": "Company Bank Account",
+  "options": "Bank Account",
+  "insert_after": "column_break2",
+  "is_system_generated": 0,
+  "allow_on_submit": 1,
+  "no_copy": 0,
+  "print_hide": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Delivery Note-cng_rekening_bank",
+  "dt": "Delivery Note",
+  "module": "CNG Custom",
+  "fieldname": "cng_rekening_bank",
+  "fieldtype": "Link",
+  "label": "Company Bank Account",
+  "options": "Bank Account",
+  "insert_after": "col_break23",
+  "is_system_generated": 0,
+  "allow_on_submit": 1,
+  "no_copy": 0,
+  "print_hide": 1,
+  "hidden": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Sales Invoice-cng_rekening_bank",
+  "dt": "Sales Invoice",
+  "module": "CNG Custom",
+  "fieldname": "cng_rekening_bank",
+  "fieldtype": "Link",
+  "label": "Company Bank Account",
+  "options": "Bank Account",
+  "insert_after": "column_break2",
+  "is_system_generated": 0,
+  "allow_on_submit": 1,
+  "no_copy": 0,
+  "print_hide": 1
  }
 ]
