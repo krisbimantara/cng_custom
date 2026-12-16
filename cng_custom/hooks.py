@@ -239,8 +239,13 @@ doc_events = {
 		"validate": "cng_custom.overrides.kontainer.validate",
 		"before_update_after_submit": "cng_custom.overrides.kontainer.before_update_after_submit",
 	},
-	# Penerimaan kontainer (impor/beli): hanya No. Kontainer dan No. Segel, dirapikan seperti di DN.
+	# Penerimaan kontainer (impor/beli): hanya No. Kontainer dan No. Segel, dirapikan seperti di DN; PI dari PR
+	# membawa kontainer PR, retur dimulai kosong.
 	"Purchase Receipt": {
+		"before_validate": "cng_custom.overrides.kontainer.penerimaan",
+		"before_update_after_submit": "cng_custom.overrides.kontainer.penerimaan",
+	},
+	"Purchase Invoice": {
 		"before_validate": "cng_custom.overrides.kontainer.penerimaan",
 		"before_update_after_submit": "cng_custom.overrides.kontainer.penerimaan",
 	},

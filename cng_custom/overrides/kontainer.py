@@ -59,9 +59,10 @@ def rapikan(doc):
 
 
 def kosongkan_untuk_retur(doc):
-	"""DN retur dan Credit Note baru ikut membawa kontainer dokumen asal (make_return_doc menyalin semua tabel).
-	Barang retur tidak dikirim dengan kontainer itu, dan NW-nya memicu peringatan Cek Detail Kontainer
-	terhadap qty minus, jadi tabelnya dikosongkan saat dokumen retur pertama kali disimpan."""
+	"""Dokumen retur baru (DN retur, Credit Note, PR retur, Debit Note) ikut membawa kontainer dokumen asal
+	(make_return_doc menyalin semua tabel). Barang retur tidak dikirim/diterima dengan kontainer itu, dan di DN/SI
+	NW-nya memicu peringatan Cek Detail Kontainer terhadap qty minus, jadi tabelnya dikosongkan saat dokumen retur
+	pertama kali disimpan."""
 	if doc.is_new() and doc.get("is_return"):
 		doc.set("cng_kontainer", [])
 
@@ -91,9 +92,45 @@ def salin_dari_delivery_note(doc):
 
 
 def penerimaan(doc, method=None):
-	"""Purchase Receipt: tab Kontainer (CNG Kontainer Penerimaan) hanya No. Kontainer dan No. Segel, cukup dirapikan.
-	Dipasang di before_validate dan before_update_after_submit (tabelnya boleh diubah setelah Submit)."""
+	"""Purchase Receipt dan Purchase Invoice: tab Kontainer (CNG Kontainer Penerimaan) hanya No. Kontainer dan
+	No. Segel. PI dari PR membawa kontainer PR (Create → Purchase Invoice dan Get Items From menyalin tabel yang
+	fieldname-nya sama). Dipasang di before_validate dan before_update_after_submit (boleh diubah setelah Submit)."""
+	kosongkan_untuk_retur(doc)
+	if doc.doctype == "Purchase Invoice":
+		salin_dari_purchase_receipt(doc)
 	rapikan_no_kontainer(doc)
+	buang_kontainer_ganda(doc)
+
+
+def salin_dari_purchase_receipt(doc):
+	"""PI baru yang itemnya dari PR tetapi tabel kontainernya kosong (mis. item ditambahkan lewat jalur lain):
+	kontainer diambil dari PR saat disimpan."""
+	if not doc.is_new() or doc.get("is_return") or doc.get("cng_kontainer"):
+		return
+	for pr in dict.fromkeys(d.purchase_receipt for d in doc.items if d.get("purchase_receipt")):
+		for row in frappe.get_all(
+			"CNG Kontainer Penerimaan",
+			filters={"parenttype": "Purchase Receipt", "parent": pr, "parentfield": "cng_kontainer"},
+			fields=["container_no", "seal_no"],
+			order_by="idx",
+		):
+			doc.append("cng_kontainer", row)
+
+
+def buang_kontainer_ganda(doc):
+	"""Baris kontainer kembar (No. Kontainer dan No. Segel sama) dibuang, mis. PR yang sama diambil dua kali
+	lewat Get Items From."""
+	rows = doc.get("cng_kontainer") or []
+	unik, terlihat = [], set()
+	for row in rows:
+		kunci = (row.container_no, row.seal_no or "")
+		if kunci not in terlihat:
+			terlihat.add(kunci)
+			unik.append(row)
+	if len(unik) < len(rows):
+		doc.set("cng_kontainer", unik)
+		for i, row in enumerate(unik, 1):
+			row.idx = i
 
 
 def rapikan_no_kontainer(doc):
