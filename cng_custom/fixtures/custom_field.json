@@ -123,6 +123,32 @@
  },
  {
   "doctype": "Custom Field",
+  "name": "Purchase Receipt-cng_tab_kontainer",
+  "dt": "Purchase Receipt",
+  "module": "CNG Custom",
+  "fieldname": "cng_tab_kontainer",
+  "fieldtype": "Tab Break",
+  "label": "Kontainer",
+  "insert_after": "terms",
+  "is_system_generated": 0
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Purchase Receipt-cng_kontainer",
+  "dt": "Purchase Receipt",
+  "module": "CNG Custom",
+  "fieldname": "cng_kontainer",
+  "fieldtype": "Table",
+  "label": "Detail Kontainer",
+  "options": "CNG Kontainer Penerimaan",
+  "insert_after": "cng_tab_kontainer",
+  "is_system_generated": 0,
+  "allow_on_submit": 1,
+  "no_copy": 1,
+  "description": null
+ },
+ {
+  "doctype": "Custom Field",
   "name": "Customer-cng_kode_accurate",
   "dt": "Customer",
   "module": "CNG Custom",

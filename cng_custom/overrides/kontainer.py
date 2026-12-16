@@ -90,6 +90,12 @@ def salin_dari_delivery_note(doc):
 			row.idx = i
 
 
+def penerimaan(doc, method=None):
+	"""Purchase Receipt: tab Kontainer (CNG Kontainer Penerimaan) hanya No. Kontainer dan No. Segel, cukup dirapikan.
+	Dipasang di before_validate dan before_update_after_submit (tabelnya boleh diubah setelah Submit)."""
+	rapikan_no_kontainer(doc)
+
+
 def rapikan_no_kontainer(doc):
 	"""No. kontainer ISO 6346 ditulis huruf besar tanpa spasi (TCLU 123456 7 → TCLU1234567), supaya baris
 	kontainer yang sama dikenali sebagai satu kontainer."""

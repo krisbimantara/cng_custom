@@ -238,6 +238,11 @@ doc_events = {
 		"validate": "cng_custom.overrides.kontainer.validate",
 		"before_update_after_submit": "cng_custom.overrides.kontainer.before_update_after_submit",
 	},
+	# Penerimaan kontainer (impor/beli): hanya No. Kontainer dan No. Segel, dirapikan seperti di DN.
+	"Purchase Receipt": {
+		"before_validate": "cng_custom.overrides.kontainer.penerimaan",
+		"before_update_after_submit": "cng_custom.overrides.kontainer.penerimaan",
+	},
 }
 
 # Penomoran: Item Code otomatis bila dikosongkan; seri dokumen per bulan dari tanggal dokumen (token BLN, THN, PERIODE, RTR).
