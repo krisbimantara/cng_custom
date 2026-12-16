@@ -655,7 +655,7 @@
   "field_name": null,
   "property": "default_print_format",
   "property_type": "Data",
-  "value": "Purchase Invoice dengan Jurnal",
+  "value": "Purchase Invoice Classic",
   "module": "CNG Custom",
   "is_system_generated": 0
  },
