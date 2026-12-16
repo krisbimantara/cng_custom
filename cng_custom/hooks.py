@@ -221,6 +221,8 @@ override_doctype_class = {
 # Letter Head CNG (kop seragam). Site baru: setup wizard membuat letter head generik setelah install, jadi
 # initial_config (step_kop) memasangnya lagi; site lama lewat patch pasang_letter_head_cng.
 after_install = "cng_custom.setup.kop.pasang"
+# Keterangan kontainer di print format bawaan ERPNext Purchase Invoice Classic, dipasang lagi setiap migrate.
+after_migrate = ["cng_custom.setup.keterangan_kontainer.pasang"]
 
 doc_events = {
 	"Stock Entry": {
