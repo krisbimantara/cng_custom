@@ -57,6 +57,7 @@ DEFAULT_COMPANY = [
 	("round_off_account", "720008"),  # Pembulatan (akun baru)
 	("capital_work_in_progress_account", "120007"),  # Aset Dalam Penyelesaian
 	("asset_received_but_not_billed", "210214"),  # Aset Diterima Belum Ditagih (akun baru)
+	("write_off_account", "720002"),  # Beban Adm. Bank: tombol Write Off Difference Amount di Payment Entry
 ]
 
 # Uang muka (DP) dicatat di akun terpisah dari piutang/hutang dagang (Company: "Book Advance Payments in Separate
