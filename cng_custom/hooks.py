@@ -160,6 +160,7 @@ fixtures = [
 					"Sales Invoice-main-default_print_format",
 					"Purchase Invoice-main-default_print_format",
 					"Delivery Note-main-default_print_format",
+					"Purchase Receipt-main-default_print_format",
 					"Payment Entry-main-default_print_format",
 					"Journal Entry-main-default_print_format",
 					# Penomoran: Item Code boleh dikosongkan (nomor otomatis), Item Name wajib; seri dokumen
