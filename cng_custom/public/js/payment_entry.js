@@ -27,6 +27,11 @@ frappe.ui.form.on("Payment Entry", {
 frappe.ui.form.on("Payment Entry Deduction", {
 	async deductions_add(frm, cdt, cdn) {
 		const row = locals[cdt][cdn];
+		// Biaya transfer pada pembayaran biasanya baris sendiri di rekening koran: jurnal bank dipecah
+		// (CNGPaymentEntry.add_bank_gl_entries). Penerimaan dicentang manual bila perlu.
+		if (frm.doc.payment_type === "Pay") {
+			await frappe.model.set_value(cdt, cdn, "cng_baris_bank_terpisah", 1);
+		}
 		if (!row.cost_center && frm.doc.company) {
 			const { message } = await frappe.db.get_value("Company", frm.doc.company, "cost_center");
 			if (message?.cost_center) await frappe.model.set_value(cdt, cdn, "cost_center", message.cost_center);
