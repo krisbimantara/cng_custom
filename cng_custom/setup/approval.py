@@ -30,7 +30,8 @@ Alur (satu tingkat, tanpa batas nilai):
   Workflow Action. Workflow Frappe tidak mengisi lonceng notifikasi, jadi tiap dokumen diberi Notification (kanal
   System Notification) "Approval <Dokumen> - Pending Approval": saat state berubah ke Pending Approval, semua user
   ber-role penyetuju mendapat notifikasi di lonceng (kecuali pengaju sendiri, aturan Frappe). Notifikasinya bertipe
-  "Approval" dan juga muncul sebagai pop-up di layar penyetuju yang sedang membuka ERPNext.
+  "Approval" dan juga muncul sebagai pop-up di layar penyetuju yang sedang membuka ERPNext. Saat Approved atau
+  Rejected, pembuat dokumen (owner) mendapat notifikasi dan pop-up yang sama ("Approval <Dokumen> - Approved/Rejected").
 - Sales Manager diberi hak atas Delivery Note dan Sales Invoice, Purchase Manager atas Purchase Receipt dan Purchase
   Invoice (standarnya tidak punya), supaya bisa Approve / Reject / Cancel.
 - Submit atau Cancel langsung yang melewati alur (API, list view) ditolak oleh overrides/approval.py.
@@ -67,13 +68,30 @@ AKSI = (AJUKAN, APPROVE, REJECT, CANCEL)
 # restrict_globals: _() dan frappe.utils tidak tersedia, frappe.get_fullname tersedia. Panel lonceng hanya menampilkan
 # subject (avatar from_user tanpa nama), jadi nama pengaju (modified_by saat aksi) ditulis di subject.
 FIELD_PIHAK = {"Stock Entry": "stock_entry_type"}  # selain ini: customer_name (penjualan) / supplier_name (pembelian)
-SUBJEK = "{{ frappe.get_fullname(doc.modified_by) }} meminta persetujuan {{ doc.doctype }} {{ doc.name }} – {{ doc.%s }}"
-PESAN = (
-	"<p>{{ doc.doctype }} <b>{{ doc.name }}</b> ({{ doc.%s }}) diajukan oleh "
-	"<b>{{ frappe.get_fullname(doc.modified_by) }}</b> dan menunggu persetujuan Anda (Pending Approval).</p>"
-	"{%% if doc.get('grand_total') %%}<p>Total: {{ doc.get_formatted('grand_total') }}</p>{%% endif %%}"
-	"<p>Buka dokumen lalu pilih Actions → Approve atau Reject.</p>"
-)
+# Pengaju/penyetuju = modified_by saat aksi workflow. "%s" diganti field pihak (lihat _field_pihak).
+_ORANG = "{{ frappe.get_fullname(doc.modified_by) }}"
+_DOK = "{{ doc.doctype }} {{ doc.name }} – {{ doc.%s }}"
+_TOTAL = "{% if doc.get('grand_total') %}<p>Total: {{ doc.get_formatted('grand_total') }}</p>{% endif %}"
+# state -> (penerima, subject, pesan). Penerima "penyetuju" = role penyetuju dokumen, "pembuat" = owner dokumen.
+NOTIFIKASI = {
+	MENUNGGU: (
+		"penyetuju",
+		f"{_ORANG} meminta persetujuan {_DOK}",
+		f"<p>{_DOK} diajukan oleh <b>{_ORANG}</b> dan menunggu persetujuan Anda (Pending Approval).</p>{_TOTAL}"
+		"<p>Buka dokumen lalu pilih Actions → Approve atau Reject.</p>",
+	),
+	APPROVED: (
+		"pembuat",
+		f"{_ORANG} menyetujui {_DOK}",
+		f"<p>{_DOK} sudah disetujui oleh <b>{_ORANG}</b> (Approved) dan sudah di-Submit.</p>{_TOTAL}",
+	),
+	REJECTED: (
+		"pembuat",
+		f"{_ORANG} menolak {_DOK}",
+		f"<p>{_DOK} ditolak oleh <b>{_ORANG}</b> (Rejected).</p>{_TOTAL}"
+		"<p>Perbaiki dokumen bila perlu, lalu ajukan lagi lewat Actions → Request for Approval.</p>",
+	),
+}
 
 
 def _field_pihak(doctype):
@@ -199,16 +217,23 @@ def pasang():
 	if not frappe.db.exists("Notification Type", TIPE_NOTIFIKASI):
 		frappe.get_doc({"doctype": "Notification Type", "type_name": TIPE_NOTIFIKASI}).insert(ignore_permissions=True)
 	for doctype in ALUR:
-		_pasang_notifikasi(doctype)
+		for state in NOTIFIKASI:
+			_pasang_notifikasi(doctype, state)
 	frappe.db.commit()
 
 
-def nama_notifikasi(doctype):
-	return f"{nama_workflow(doctype)} - {MENUNGGU}"
+def nama_notifikasi(doctype, state=MENUNGGU):
+	return f"{nama_workflow(doctype)} - {state}"
 
 
-def _pasang_notifikasi(doctype):
-	nama = nama_notifikasi(doctype)
+def _pasang_notifikasi(doctype, state):
+	nama = nama_notifikasi(doctype, state)
+	penerima, subjek, pesan = NOTIFIKASI[state]
+	pihak = _field_pihak(doctype)
+	if penerima == "penyetuju":
+		recipients = [{"receiver_by_role": ALUR[doctype][0]}]
+	else:
+		recipients = [{"receiver_by_document_field": "owner"}]
 	data = {
 		"enabled": 1,
 		"channel": "System Notification",
@@ -217,11 +242,11 @@ def _pasang_notifikasi(doctype):
 		"event": "Value Change",
 		"value_changed": "workflow_state",
 		"condition_type": "Python",
-		"condition": f"doc.workflow_state == {MENUNGGU!r}",
-		"subject": SUBJEK % _field_pihak(doctype),
+		"condition": f"doc.workflow_state == {state!r}",
+		"subject": subjek.replace("%s", pihak),
 		"message_type": "HTML",
-		"message": PESAN % _field_pihak(doctype),
-		"recipients": [{"receiver_by_role": ALUR[doctype][0]}],
+		"message": pesan.replace("%s", pihak),
+		"recipients": recipients,
 	}
 	if frappe.db.exists("Notification", nama):
 		doc = frappe.get_doc("Notification", nama)

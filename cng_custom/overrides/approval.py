@@ -53,7 +53,10 @@ def _cek(doc, docstatus, kata):
 
 
 def notifikasi_popup(doc, method=None):
-	"""Notification Log bertipe Approval: kirim event realtime ke penyetuju untuk pop-up (public/js/approval_popup.js).
+	"""Notification Log bertipe Approval: kirim event realtime ke penerimanya untuk pop-up (public/js/approval_popup.js).
+
+	Penerima: penyetuju (Pending Approval) atau pembuat dokumen (Approved / Rejected); state dokumen ikut dikirim
+	untuk judul dan warna pop-up.
 
 	Event bawaan "notification" tidak membawa isi, jadi pop-up memakai event sendiri.
 	"""
@@ -61,10 +64,14 @@ def notifikasi_popup(doc, method=None):
 
 	if doc.type != TIPE_NOTIFIKASI:
 		return
+	state = None
+	if doc.document_type and doc.document_name and frappe.get_meta(doc.document_type).has_field("workflow_state"):
+		state = frappe.db.get_value(doc.document_type, doc.document_name, "workflow_state")
 	frappe.publish_realtime(
 		"cng_approval_popup",
 		{
 			"judul": doc.subject,
+			"state": state,
 			"document_type": doc.document_type,
 			"document_name": doc.document_name,
 		},
