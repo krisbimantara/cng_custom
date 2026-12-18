@@ -193,6 +193,9 @@ fixtures = [
 	# Sidebar (layer site, bukan per user): Home di setiap module dan menu Accounts
 	# yang tidak dipakai disembunyikan. Satu dokumen per module, nama "cng-custom-<module>".
 	{"dt": "Custom Sidebar", "filters": [["user", "is", "not set"]]},
+	# Ikon SVG sidebar CNG (desain sendiri, sumber: doc/Icon/Ikon Sidebar CNG.zip). Dipakai oleh
+	# header_icon dan icon pada layer Custom Sidebar di atas (modul Accounts/Selling/Buying/Stock/Assets).
+	{"dt": "Custom Icon", "filters": [["icon_name", "like", "cng-%"]]},
 ]
 
 # Dropdown Entry Type di Journal Entry dan Stock Entry Type di Stock Entry hanya menampilkan tipe yang dipakai
@@ -226,7 +229,7 @@ override_doctype_class = {
 # initial_config (step_kop) memasangnya lagi; site lama lewat patch pasang_letter_head_cng.
 after_install = "cng_custom.setup.kop.pasang"
 # Keterangan kontainer di print format bawaan ERPNext Purchase Invoice Classic, dipasang lagi setiap migrate.
-after_migrate = ["cng_custom.setup.keterangan_kontainer.pasang"]
+after_migrate = ["cng_custom.setup.keterangan_kontainer.pasang", "cng_custom.setup.ikon_sidebar.pasang"]
 
 doc_events = {
 	"Stock Entry": {

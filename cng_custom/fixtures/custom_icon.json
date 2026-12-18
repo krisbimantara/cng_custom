@@ -1,0 +1,206 @@
+[
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-aset",
+  "icon_name": "cng-aset",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"3\" y=\"2.5\" width=\"12\" height=\"19\" rx=\"1.7\" fill=\"#E5F3FF\"/>\n  <path d=\"M15 9h4.5a1.5 1.5 0 0 1 1.5 1.5v11h-6Z\" fill=\"#70B7FF\"/>\n  <path d=\"M7 7h.1m3.8 0h.1M7 11h.1m3.8 0h.1M7 15h.1m3.8 0h.1\" fill=\"none\" stroke=\"#203956\" stroke-width=\"2\"/>\n  <path d=\"M9 21v-2.5\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-bagan-akun",
+  "icon_name": "cng-bagan-akun",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"2.5\" y=\"3\" width=\"19\" height=\"17.5\" rx=\"3\" fill=\"#E5F3FF\"/>\n  <circle cx=\"10\" cy=\"11.75\" r=\"4.6\" fill=\"#70B7FF\"/>\n  <path d=\"M17.8 9.5V14M6 20.5v1.2m12-1.2v1.2M10 11.7l1.8-1.9\"/>\n  <circle cx=\"10\" cy=\"11.7\" r=\"1.2\" fill=\"#203956\" stroke=\"none\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-bank",
+  "icon_name": "cng-bank",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M2 8 12 2.5 22 8v1H2Z\" fill=\"#70B7FF\"/>\n  <path d=\"M5 12v5.5M12 12v5.5M19 12v5.5\" fill=\"none\" stroke=\"#203956\" stroke-width=\"2.3\"/>\n  <path d=\"M3 21h18\" fill=\"none\" stroke=\"#203956\" stroke-width=\"2\"/>\n  <circle cx=\"12\" cy=\"6.5\" r=\"0.95\" fill=\"#203956\" stroke=\"none\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-barang",
+  "icon_name": "cng-barang",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"m12 2 9.25 5v10L12 22l-9.25-5V7Z\" fill=\"#FFF0CA\"/>\n  <path d=\"M12 12 21.25 7v10L12 22Z\" fill=\"#FFBE50\"/>\n  <path d=\"m2.75 7 9.25 5M7.4 4.5l9.25 5v3.2\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-customer",
+  "icon_name": "cng-customer",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <circle cx=\"12\" cy=\"7\" r=\"4.5\" fill=\"#FFF0CA\"/>\n  <path d=\"M3.5 20a7 7 0 0 1 7-6.5h3a7 7 0 0 1 7 6.5 1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 20Z\" fill=\"#70B7FF\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-dashboard",
+  "icon_name": "cng-dashboard",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"2.5\" y=\"10\" width=\"4.5\" height=\"10.5\" rx=\"1.3\" fill=\"#4BD3B2\"/>\n  <rect x=\"9.75\" y=\"3\" width=\"4.5\" height=\"17.5\" rx=\"1.3\" fill=\"#70B7FF\"/>\n  <rect x=\"17\" y=\"7\" width=\"4.5\" height=\"13.5\" rx=\"1.3\" fill=\"#FFBE50\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-faktur",
+  "icon_name": "cng-faktur",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M4.5 3.5 7 2l2.5 1.5L12 2l2.5 1.5L17 2l2.5 1.5v18L17 20l-2.5 1.5L12 20l-2.5 1.5L7 20l-2.5 1.5Z\" fill=\"#FFF0CA\"/>\n  <path d=\"M8 8h8M8 12h4\"/>\n  <circle cx=\"16\" cy=\"12\" r=\"0.95\" fill=\"#203956\" stroke=\"none\"/>\n  <path d=\"M8 16h8\" fill=\"none\" stroke=\"#E98121\" stroke-width=\"2.2\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-gudang",
+  "icon_name": "cng-gudang",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M2.5 21V8L12 2.5 21.5 8v13Z\" fill=\"#EEE9FF\"/>\n  <path d=\"M6.5 21V11h11v10Z\" fill=\"#B1A0FA\"/>\n  <path d=\"M6.5 14.5h11M6.5 18h11M10.5 7.5h3\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-jurnal",
+  "icon_name": "cng-jurnal",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"4\" y=\"2.75\" width=\"14.5\" height=\"18.5\" rx=\"2.4\" fill=\"#EEE9FF\"/>\n  <path d=\"M2 7h4M2 12h4M2 17h4M9.5 7h5\"/>\n  <path d=\"m10.2 18.9.9-3.9 7.8-7.8a1.3 1.3 0 0 1 1.9 0l1 1a1.3 1.3 0 0 1 0 1.9L14 18Z\" fill=\"#FFBE50\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-laporan",
+  "icon_name": "cng-laporan",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2.5\" fill=\"#E5F3FF\"/>\n  <path d=\"M3 9V5.5A2.5 2.5 0 0 1 5.5 3h13A2.5 2.5 0 0 1 21 5.5V9Z\" fill=\"#70B7FF\"/>\n  <path d=\"M9 9v12M3 15h18\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-modul-accounts",
+  "icon_name": "cng-modul-accounts",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2.6\" fill=\"#D7F8EC\"/>\n  <rect x=\"7\" y=\"5\" width=\"10\" height=\"4\" rx=\"1\" fill=\"#4BD3B2\"/>\n  <circle cx=\"8\" cy=\"13\" r=\"1.12\" fill=\"#203956\" stroke=\"none\"/>\n  <circle cx=\"12\" cy=\"13\" r=\"1.12\" fill=\"#203956\" stroke=\"none\"/>\n  <circle cx=\"16\" cy=\"13\" r=\"1.12\" fill=\"#203956\" stroke=\"none\"/>\n  <circle cx=\"8\" cy=\"17.5\" r=\"1.12\" fill=\"#203956\" stroke=\"none\"/>\n  <circle cx=\"12\" cy=\"17.5\" r=\"1.12\" fill=\"#203956\" stroke=\"none\"/>\n  <path d=\"M16 13v4.5\" fill=\"none\" stroke=\"#203956\" stroke-width=\"2.1\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-modul-assets",
+  "icon_name": "cng-modul-assets",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M8.5 5 14 2l5.5 3v6L14 14l-5.5-3Z\" fill=\"#FFE4DC\"/>\n  <path d=\"M14 8 19.5 5v6L14 14Z\" fill=\"#FF8D79\"/>\n  <path d=\"m8.5 5 5.5 3\"/>\n  <path d=\"M3 14h4.5l3 2H15q2.2 0 2 2l3.2-1.6q2.1-.8 2.1 1.7l-7 3.4H10l-4.5-2H3Z\" fill=\"#FFE4DC\"/>\n  <path d=\"M17 18h-4\"/>\n  <rect x=\"1.8\" y=\"13.4\" width=\"4\" height=\"7.2\" rx=\"1\" fill=\"#FF8D79\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-modul-buying",
+  "icon_name": "cng-modul-buying",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M4.7 6.5H22L20.1 14a2 2 0 0 1-2 1.5H8.4a2 2 0 0 1-1.95-1.6Z\" fill=\"#FFBE50\"/>\n  <path d=\"M1.8 3h2.1l.8 3.5\"/>\n  <circle cx=\"9\" cy=\"19.7\" r=\"1.55\" fill=\"#FFFFFF\"/>\n  <circle cx=\"18\" cy=\"19.7\" r=\"1.55\" fill=\"#FFFFFF\"/>\n  <path d=\"M13 2v9m-3.2-3 3.2 3.2L16.2 8\" fill=\"none\" stroke=\"#203956\" stroke-width=\"2\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-modul-selling",
+  "icon_name": "cng-modul-selling",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"4\" y=\"7\" width=\"16\" height=\"14\" rx=\"1.8\" fill=\"#E5F3FF\"/>\n  <path d=\"M9 21v-6.7h6V21\" fill=\"#70B7FF\"/>\n  <path d=\"M2 8.5 4.5 3h15L22 8.5a3.34 3.34 0 0 1-6.67 0 3.33 3.33 0 0 1-6.66 0A3.34 3.34 0 0 1 2 8.5Z\" fill=\"#70B7FF\"/>\n  <path d=\"m8.67 8.5.8-5.5h5.06l.8 5.5a3.33 3.33 0 0 1-6.66 0Z\" fill=\"#FFFFFF\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-modul-stock",
+  "icon_name": "cng-modul-stock",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"5\" y=\"3\" width=\"7.5\" height=\"8\" rx=\"1\" fill=\"#EEE9FF\"/>\n  <rect x=\"12.5\" y=\"5\" width=\"6.5\" height=\"6\" rx=\"1\" fill=\"#B1A0FA\"/>\n  <rect x=\"6.5\" y=\"14\" width=\"11\" height=\"6\" rx=\"1\" fill=\"#B1A0FA\"/>\n  <path d=\"M8.7 3v2.4M12 14v2M2.5 3v19m19-19v19M2.5 11h19M2.5 20h19\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-mutasi-aset",
+  "icon_name": "cng-mutasi-aset",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.9\"/>\n  <rect x=\"8.8\" y=\"8.8\" width=\"6.4\" height=\"6.4\" rx=\"1.4\" fill=\"#FF8D79\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-pajak",
+  "icon_name": "cng-pajak",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M9 3.6Q12 .2 15 3.6q5.1-.5 5.4 5.4 3.5 3 0 6-.3 5.9-5.4 5.4-3 3.4-6 0-5.1.5-5.4-5.4-3.5-3 0-6Q4 3 9 3.6Z\" fill=\"#FFE4DC\"/>\n  <path d=\"m8.7 15.3 6.6-6.6\"/>\n  <circle cx=\"9\" cy=\"9\" r=\"1.35\" fill=\"#DA543E\" stroke=\"none\"/>\n  <circle cx=\"15\" cy=\"15\" r=\"1.35\" fill=\"#DA543E\" stroke=\"none\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-pembayaran",
+  "icon_name": "cng-pembayaran",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\" fill=\"#D7F8EC\"/>\n  <circle cx=\"12\" cy=\"12\" r=\"3.6\" fill=\"#4BD3B2\"/>\n  <path d=\"M5.5 9v2m13 2v2\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-penawaran",
+  "icon_name": "cng-penawaran",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M6 2.5h8l5.5 5.6V19a2.5 2.5 0 0 1-2.5 2.5H6A2 2 0 0 1 4 19.5v-15a2 2 0 0 1 2-2Z\" fill=\"#E5F3FF\"/>\n  <path d=\"M14 2.5v4A1.5 1.5 0 0 0 15.5 8h4Z\" fill=\"#70B7FF\"/>\n  <path d=\"M8 12h7.5M8 16h5M8 8h2.2\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-penerimaan-barang",
+  "icon_name": "cng-penerimaan-barang",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"m12 2 9.25 5v10L12 22l-9.25-5V7Z\" fill=\"#FFF0CA\"/>\n  <path d=\"M12 12 21.25 7v10L12 22Z\" fill=\"#FFBE50\"/>\n  <path d=\"m2.75 7 9.25 5M7.4 4.5l9.25 5v3.2\"/>\n  <circle cx=\"17.4\" cy=\"17.3\" r=\"5.4\" fill=\"#4BD3B2\"/>\n  <path d=\"m14.8 17.3 1.8 1.8 3.5-3.7\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.8\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-penyusutan",
+  "icon_name": "cng-penyusutan",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M2.5 5.5 9 12l4-4 8.5 8.5V20h-19Z\" fill=\"#FFE4DC\" stroke=\"none\"/>\n  <path d=\"M2.5 5.5 9 12l4-4 8.5 8.5\" fill=\"none\" stroke=\"#203956\" stroke-width=\"2.15\"/>\n  <path d=\"M21.5 10.5v6h-6\" fill=\"none\" stroke=\"#E4533D\" stroke-width=\"2.35\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-perkakas",
+  "icon_name": "cng-perkakas",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M21 6.4a6.4 6.4 0 0 1-7.9 8.1l-6.3 6.2a2.7 2.7 0 0 1-3.8-3.8l6.3-6.2a6.4 6.4 0 0 1 8.2-7.9l-4 4 .8 2.9 2.9.7Z\" fill=\"#70B7FF\"/>\n  <circle cx=\"5.2\" cy=\"18.5\" r=\"0.9\" fill=\"#203956\" stroke=\"none\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-permintaan-barang",
+  "icon_name": "cng-permintaan-barang",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"4\" y=\"4\" width=\"16\" height=\"17.5\" rx=\"2.4\" fill=\"#EEE9FF\"/>\n  <rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1.5\" fill=\"#B1A0FA\"/>\n  <circle cx=\"8\" cy=\"11\" r=\"1\" fill=\"#203956\" stroke=\"none\"/>\n  <circle cx=\"8\" cy=\"16\" r=\"1\" fill=\"#203956\" stroke=\"none\"/>\n  <path d=\"M11.5 11H16m-4.5 5H16\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-permintaan-bayar",
+  "icon_name": "cng-permintaan-bayar",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M6 2.5h8l5.5 5.6V19a2.5 2.5 0 0 1-2.5 2.5H6A2 2 0 0 1 4 19.5v-15a2 2 0 0 1 2-2Z\" fill=\"#D7F8EC\"/>\n  <path d=\"M14 2.5v4A1.5 1.5 0 0 0 15.5 8h4Z\" fill=\"#4BD3B2\"/>\n  <path d=\"m8 14 2.6 2.6 5.1-5.2\" fill=\"none\" stroke=\"#097868\" stroke-width=\"2.15\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-perubahan-nilai",
+  "icon_name": "cng-perubahan-nilai",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M2.5 6.5h19m-19 11h19\"/>\n  <circle cx=\"8\" cy=\"6.5\" r=\"3.1\" fill=\"#FF8D79\"/>\n  <circle cx=\"16\" cy=\"17.5\" r=\"3.1\" fill=\"#4BD3B2\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-pesanan",
+  "icon_name": "cng-pesanan",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M4.7 6.5H22L20.1 14a2 2 0 0 1-2 1.5H8.4a2 2 0 0 1-1.95-1.6Z\" fill=\"#D7F8EC\"/>\n  <path d=\"M1.8 3h2.1l.8 3.5\"/>\n  <circle cx=\"9\" cy=\"19.7\" r=\"1.55\" fill=\"#FFFFFF\"/>\n  <circle cx=\"18\" cy=\"19.7\" r=\"1.55\" fill=\"#FFFFFF\"/>\n  <path d=\"M10 10l.5 2M15.8 10l-.5 2\" fill=\"none\" stroke=\"#118A79\" stroke-width=\"1.9\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-pos",
+  "icon_name": "cng-pos",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"2\" y=\"3.5\" width=\"20\" height=\"14\" rx=\"2.4\" fill=\"#E5F3FF\"/>\n  <path d=\"M12 17.5v3M7.5 21h9\"/>\n  <rect x=\"5\" y=\"7\" width=\"8\" height=\"7\" rx=\"1\" fill=\"#4BD3B2\" stroke=\"none\"/>\n  <path d=\"M16 8h2.5M16 12h2.5\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-register-aset",
+  "icon_name": "cng-register-aset",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"2\" y=\"3.5\" width=\"20\" height=\"17\" rx=\"2.5\" fill=\"#D7F8EC\"/>\n  <path d=\"M2 9V6a2.5 2.5 0 0 1 2.5-2.5h15A2.5 2.5 0 0 1 22 6v3Z\" fill=\"#4BD3B2\"/>\n  <path d=\"M8.6 9v11.5M15.4 9v11.5M2 14.75h20\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-rfq",
+  "icon_name": "cng-rfq",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M6 2.5h8l5.5 5.6V19a2.5 2.5 0 0 1-2.5 2.5H6A2 2 0 0 1 4 19.5v-15a2 2 0 0 1 2-2Z\" fill=\"#FFF0CA\"/>\n  <path d=\"M14 2.5v4A1.5 1.5 0 0 0 15.5 8h4Z\" fill=\"#FFBE50\"/>\n  <path d=\"M8.5 11a2.7 2.5 0 1 1 4.2 2.1q-1.5.8-1.5 1.8\"/>\n  <circle cx=\"11.2\" cy=\"17.9\" r=\"1\" fill=\"#203956\" stroke=\"none\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-serial-batch",
+  "icon_name": "cng-serial-batch",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"m2 7.5 10-5 10 5-10 5Z\" fill=\"#B1A0FA\"/>\n  <path d=\"m2 12 10 5 10-5m-20 4.5 10 5 10-5\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-setup",
+  "icon_name": "cng-setup",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M3.5 6v12a8.5 3.5 0 0 0 17 0V6\" fill=\"#EEE9FF\"/>\n  <path d=\"M3.5 12a8.5 3.5 0 0 0 17 0\"/>\n  <ellipse cx=\"12\" cy=\"6\" rx=\"8.5\" ry=\"3.5\" fill=\"#B1A0FA\"/>\n  <circle cx=\"7.5\" cy=\"11.4\" r=\"0.85\" fill=\"#203956\" stroke=\"none\"/>\n  <circle cx=\"7.5\" cy=\"17.5\" r=\"0.85\" fill=\"#203956\" stroke=\"none\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-stock-entry",
+  "icon_name": "cng-stock-entry",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M3 7h17m-4-4 4 4-4 4\" fill=\"none\" stroke=\"#2379D5\" stroke-width=\"2.3\"/>\n  <path d=\"M21 17H4m4-4-4 4 4 4\" fill=\"none\" stroke=\"#203956\" stroke-width=\"2.3\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-stock-opname",
+  "icon_name": "cng-stock-opname",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M12 3v17M7.5 21h9M3 6h18M5.5 6l-3.8 8h7.6ZM18.5 6l-3.8 8h7.6Z\"/>\n  <path d=\"M1.7 14a3.8 3.3 0 0 0 7.6 0Zm13 0a3.8 3.3 0 0 0 7.6 0Z\" fill=\"#FFBE50\"/>\n  <circle cx=\"12\" cy=\"6\" r=\"1.8\" fill=\"#FFBE50\"/>\n</svg>"
+ },
+ {
+  "doctype": "Custom Icon",
+  "name": "cng-truk",
+  "icon_name": "cng-truk",
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"2\" y=\"4.5\" width=\"12\" height=\"13\" rx=\"1.6\" fill=\"#70B7FF\"/>\n  <path d=\"M14 8h3.7a1.7 1.7 0 0 1 1.4.8l2.9 4.4v4.3h-8Z\" fill=\"#FFF0CA\"/>\n  <path d=\"M17 9v4h4.7\" fill=\"#E5F3FF\"/>\n  <circle cx=\"6.5\" cy=\"17.7\" r=\"2.25\" fill=\"#FFFFFF\"/>\n  <circle cx=\"18\" cy=\"17.7\" r=\"2.25\" fill=\"#FFFFFF\"/>\n  <path d=\"M5 8h5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.6\"/>\n</svg>"
+ }
+]
