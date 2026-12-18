@@ -48,9 +48,9 @@ HARGA_POKOK = {"100394": 8288.03, "101103": 7285.11, "100502": 9150}
 
 # Pihak
 RDB, GDB = "RDB Plastics GmbH", "GDB International Inc"
-CJS, ARYA, FUJI, MITRA = "PT CHEN JAYA SCRAP", "PT ARYA WIRARAJA PLASTIKINDO", "CV. FUJI BATAM", "CV Mitra Dinamis"
-C2, GLOBAL = "C2 POLYMER SDN BHD.", "GLOBALHUB MARKETING SDN. BHD."
-XINGLONG, CENTRA, ADIRA = "PT. XINGLONG IMPOR DAN EKSPOR TRADING", "PT Centra Kosambi Jaya", "PT.MULTI ADIRA PLASINDO"
+CJS, ARYA, FUJI, MITRA = "PT Chen Jaya Scrap", "PT Arya Wiraraja Plastikindo", "CV Fuji Batam", "CV Mitra Dinamis"
+C2, GLOBAL = "C2 Polymer Sdn Bhd.", "Globalhub Marketing Sdn. Bhd."
+XINGLONG, CENTRA, ADIRA = "PT Xinglong Impor dan Ekspor Trading", "PT Centra Kosambi Jaya", "PT Multi Adira Plasindo"
 
 HASIL = []  # baris daftar: dict(bagian, set, isi, dokumen{label: (doctype, name)}, tugas, hasil)
 SERI_ASET = "ACC-ASS-.BLN.-.THN.-.####"
@@ -625,7 +625,7 @@ def b43():
 	si = buat_si(buat_dn(so, kontainer=[("TCLU5678901", "S-601", "100394", 8, 6400, 6480, 8680)]))
 	catat("4.3", "B", f"{C2}: invoice USD 3.840 tanpa potong DP; DP USD 1.000 sudah diterima", {"Sales Invoice": doc(si),
 		"Payment Entry DP": doc(dp)},
-		"Payment Reconciliation: Customer C2 POLYMER (akun piutang USD) → Get Unreconciled Entries → centang invoice dan DP → "
+		"Payment Reconciliation: Customer C2 Polymer (akun piutang USD) → Get Unreconciled Entries → centang invoice dan DP → "
 		"Allocate → Reconcile.",
 		"Outstanding invoice USD 2.840, status Partly Paid.")
 	# C: DP supplier USD lupa ditarik di tagihan.
@@ -656,7 +656,7 @@ BAGIAN = [
 
 TANPA_DATA = {
 	"3.4": ("Tagihan jasa dan barang non-stok (dibuat langsung, tanpa data siapan)", [
-		("A", "CV. FUJI BATAM: 5 Roll 100478 Kertas SIDU A4 @ Rp 150.000; Expense Head diganti 600028; Supplier Invoice No LAT-3.4-A."),
+		("A", "CV Fuji Batam: 5 Roll 100478 Kertas SIDU A4 @ Rp 150.000; Expense Head diganti 600028; Supplier Invoice No LAT-3.4-A."),
 		("B", "CV Mitra Dinamis: 1 × 100008 Perbaikan Dinamo Rp 2.500.000 + PPN 11%; Expense Head bawaan; Supplier Invoice No LAT-3.4-B."),
 		("C", "Empower Logistics (Singapore) PTE LTD (USD): 1 × 100133 Freight Charge USD 850; Expense Head diganti 210215; Supplier Invoice No LAT-3.4-C."),
 	]),

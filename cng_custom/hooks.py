@@ -255,6 +255,12 @@ doc_events = {
 
 # Penomoran: Item Code otomatis bila dikosongkan; seri dokumen per bulan dari tanggal dokumen (token BLN, THN, PERIODE, RTR).
 doc_events["Item"] = {"before_insert": "cng_custom.overrides.penomoran.item_before_insert"}
+# Customer/Supplier Name dirapikan (Title Case bila diketik huruf besar semua, awalan "PT." → "PT") sebelum menjadi ID.
+for _dt in ("Customer", "Supplier"):
+	doc_events[_dt] = {
+		"before_insert": "cng_custom.overrides.nama_pihak.before_insert",
+		"validate": "cng_custom.overrides.nama_pihak.validate",
+	}
 # Pembelian: gudang baris barang non-stok (bukan aset) dikosongkan.
 for _dt in _PEMBELIAN:
 	doc_events.setdefault(_dt, {})["validate"] = "cng_custom.overrides.pembelian.validate"
