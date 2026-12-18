@@ -18,7 +18,7 @@ bernilai nol). Nomor lot (Batch) tidak dipakai (keputusan 7 Des 2026).
 | Letter Head **CNG** (`setup/kop.py`) | Kop seragam semua print format: isi letter head meng-include `templates/print_formats/kop_cng.svg`. Dipasang patch `pasang_letter_head_cng` (site lama), `after_install`, dan step `step_kop` initial_config (setelah setup wizard): jadi default Letter Head + default company, letter head generik "Company Letterhead" / "- Grey" dinonaktifkan, dokumen yang memakainya dipindah ke CNG |
 | Child DocType **CNG Container Detail** (`overrides/kontainer.py`) | Tab Kontainer di Delivery Note dan Sales Invoice: no. kontainer, no. segel, barang, HS Code (dari Customs Tariff Number item), kemasan, NW/GW/VGM; bisa diubah setelah submit. Barang terisi otomatis bila dokumen hanya satu barang; Sales Invoice baru dari Delivery Note menyalin kontainer DN saat pertama disimpan; peringatan (tidak memblokir) bila total NW ≠ qty Kg atau urutan NW ≤ GW ≤ VGM dilanggar |
 | Print Format **Sales Order Confirmation** / **Packing List** / **Invoice** | Meniru format PDF lama CNG untuk Sales Order / Delivery Note / Sales Invoice: kop dari Letter Head yang dipilih (default CNG), kolom dan info sesuai format lama. SO dan Invoice: Bank Detail (Bank Account perusahaan yang mata uang akunnya sama dengan dokumen, lalu Is Default) dan total berlabel Incoterm (CFR dicetak "Total CNF"). Keterangan: Terms di SO, Detail Kontainer di Invoice dan Packing List. Angka format 1,234.5 untuk dokumen valas. Default print format ketiga doctype (Packing List juga dipakai sebagai surat jalan). Template bersama: `templates/print_formats/dokumen_ekspor.html` |
-| Job **kurs harian** (`kurs_harian.py`) | Kurs USD, EUR, JPY, SGD, CNY → IDR dari Frankfurter (kurs referensi ECB) disimpan sebagai Currency Exchange, 07:30 dan 23:30 WIB; hanya menambah, record yang sudah ada/dikoreksi manual tidak ditimpa |
+| Job **kurs harian** (`kurs_harian.py`) | Kurs USD, EUR, JPY, SGD, CNY → IDR = kurs tengah Kurs Transaksi Bank Indonesia, disimpan sebagai Currency Exchange, 08:15 dan 13:15 WIB; satu-satunya sumber kurs (Currency Exchange Settings nonaktif); hanya menambah, record yang sudah ada/dikoreksi manual tidak ditimpa. Patch `kurs_bi_ganti_frankfurter` mengganti record otomatis lama dari Frankfurter/ECB |
 | Patch `remove_tiket_timbang_and_proses_lot`, `hapus_fitur_lot` | Membersihkan data fitur lama (Tiket Timbang, Proses Lot, lot otomatis, Yield per Lot, Delivery Note dengan Lot); tidak berbuat apa-apa di site baru |
 | Script `setup/initial_config.py` | Settings, fiscal year, mata uang, akun, pajak, gudang, item group, UOM, asset category (idempoten). **Tidak** membuat Item, Supplier, Customer, Territory, kurs manual, pengaturan Quality Inspection, atau akun Bank BCA 662; default bank company dikosongkan bila masih menunjuk akun uang muka |
 
@@ -64,17 +64,25 @@ Prasyarat: setup wizard selesai dengan abbr company **CNG**, mata uang IDR, char
 
 ## Kurs harian
 
-Scheduler menjalankan `cng_custom.kurs_harian.ambil_harian` pukul 07:30 dan 23:30 WIB (kurs ECB terbit ±16:00 CET).
-Setiap jalan mengisi kurs 10 hari terakhir yang belum ada, jadi hari yang terlewat (server mati, internet putus)
-tersusul otomatis. Akhir pekan dan libur ECB tidak punya record; ERPNext memakai kurs hari kerja sebelumnya
-(Accounts Settings *Allow Stale Exchange Rates* harus tetap aktif). Kegagalan tercatat di Error Log
-"Kurs harian Frankfurter".
+Sumber kurs satu-satunya adalah **Kurs Transaksi Bank Indonesia** (web service
+`https://www.bi.go.id/biwebservice/wskursbi.asmx/getSubKursLokal3`). Yang disimpan adalah kurs tengah
+= (kurs beli + kurs jual) / 2, dibagi satuan BI (JPY dikutip per 100), untuk beli dan jual sekaligus. Pengambilan
+kurs bawaan ERPNext (Currency Exchange Settings) dinonaktifkan `initial_config`.
+
+Scheduler menjalankan `cng_custom.kurs_harian.ambil_harian` pukul 08:15 dan 13:15 WIB (BI terbit 08:00 WIB, hari
+kerja). Setiap jalan mengisi kurs 10 hari terakhir yang belum ada, jadi hari yang terlewat (server mati, internet
+putus) tersusul otomatis. Akhir pekan dan libur nasional tidak punya record; ERPNext memakai kurs hari kerja
+sebelumnya (Accounts Settings *Allow Stale Exchange Rates* harus tetap aktif). Kegagalan tercatat di Error Log
+"Kurs harian BI". Server BI memutus koneksi dengan User-Agent bawaan curl/requests, jadi job memakai User-Agent
+browser.
 
 ```bash
 # isi kurs lampau (mis. sebelum go-live / opening balance)
 bench --site cng.localhost execute cng_custom.kurs_harian.isi_mundur --kwargs "{'dari': '2026-01-01'}"
 # jalankan job sekarang
 bench --site cng.localhost execute cng_custom.kurs_harian.ambil_harian
+# ganti record otomatis lama (mis. Frankfurter/ECB) dengan kurs BI; record manual tidak disentuh
+bench --site cng.localhost execute cng_custom.kurs_harian.ganti_otomatis --kwargs "{'dari': '2026-01-01'}"
 ```
 
 Untuk mengoreksi kurs suatu hari, edit record Currency Exchange-nya; job tidak menimpanya. Mata uang yang nonaktif

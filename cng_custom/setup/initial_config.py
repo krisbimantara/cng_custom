@@ -558,7 +558,7 @@ def step_currency(ctx):
 	b = "Kurs"
 	for cur in mata_uang_aktif(ctx):
 		ensure_doc(ctx, b, f"Currency {cur} aktif", "Currency", cur, {"enabled": 1})
-	# Kurs diisi job harian cng_custom.kurs_harian sebagai record Currency Exchange; pengambilan bawaan ERPNext
+	# Kurs diisi job harian cng_custom.kurs_harian (kurs tengah BI) sebagai record Currency Exchange; pengambilan bawaan ERPNext
 	# (on-demand, hanya disimpan di cache) dimatikan.
 	# disimpan lewat set_single_value: save() dokumen ini memvalidasi ke API kurs di internet
 	ensure_fields(

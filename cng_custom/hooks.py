@@ -305,10 +305,10 @@ naming_series_variables = {
 	"RTR": "cng_custom.overrides.penomoran.retur",
 }
 
-# Kurs harian valas→IDR dari Frankfurter (kurs ECB) ke Currency Exchange. 23:30 WIB setelah ECB terbit (±16:00 CET),
-# 07:30 WIB sebagai susulan; setiap jalan mengisi hari yang terlewat dalam 10 hari terakhir.
+# Kurs harian valas→IDR: kurs tengah Kurs Transaksi BI ke Currency Exchange. 08:15 WIB setelah BI terbit (08:00),
+# 13:15 WIB sebagai susulan; setiap jalan mengisi hari yang terlewat dalam 10 hari terakhir.
 scheduler_events = {
 	"cron": {
-		"30 7,23 * * *": ["cng_custom.kurs_harian.ambil_harian"],
+		"15 8,13 * * *": ["cng_custom.kurs_harian.ambil_harian"],
 	},
 }

@@ -12,5 +12,6 @@ cng_custom.patches.hapus_keterangan_item
 cng_custom.patches.pasang_payment_request_dp # 2026-12-11 + Sales User
 cng_custom.patches.ganti_field_barang_kontainer
 cng_custom.patches.pasang_write_off_account
+cng_custom.patches.kurs_bi_ganti_frankfurter
 cng_custom.patches.pasang_approval # 2026-12-18 + notifikasi Pending Approval, Approved, Rejected
 cng_custom.patches.rapikan_nama_pihak
