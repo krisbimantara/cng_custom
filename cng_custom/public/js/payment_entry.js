@@ -55,6 +55,65 @@ function cng_tombol_jurnal_pembayaran(frm) {
 	);
 }
 
+// Accounts: Get Outstanding Invoices mengisi Paid Amount dengan total sisa semua invoice yang diambil. Bila baris
+// invoice dihapus, Paid Amount (dan Received Amount yang masih hasil hitungan otomatis) ikut turun ke total sisa
+// invoice yang tersisa. Hanya untuk penerimaan dari Customer, dan hanya bila Paid Amount masih sama dengan total
+// sebelum baris dihapus: jumlah yang diketik user tidak diubah.
+function cng_total_sisa(frm) {
+	let positif = 0;
+	let negatif = 0;
+	for (const r of frm.doc.references || []) {
+		const sisa = flt(r.outstanding_amount);
+		if (sisa > 0) positif += sisa;
+		else negatif += Math.abs(sisa);
+	}
+	return positif - negatif;
+}
+
+function cng_presisi(frm, field) {
+	return frappe.meta.get_field_precision(frappe.meta.get_field("Payment Entry", field), frm.doc);
+}
+
+frappe.ui.form.on("Payment Entry Reference", {
+	before_references_remove(frm) {
+		const d = frm.doc;
+		// Hapus beberapa baris sekaligus memicu event ini per baris: catat keadaan sebelum baris pertama saja.
+		if (frm._cng_sebelum_hapus || d.docstatus !== 0 || d.payment_type !== "Receive" || d.party_type !== "Customer")
+			return;
+		const p = cng_presisi(frm, "paid_amount");
+		const total = flt(cng_total_sisa(frm), p);
+		if (!flt(d.paid_amount) || flt(d.paid_amount, p) !== total) return;
+		const kurs_ke = flt(d.target_exchange_rate) || 1;
+		const otomatis = flt(d.paid_amount) * flt(d.source_exchange_rate) / kurs_ke;
+		frm._cng_sebelum_hapus = {
+			received_otomatis:
+				d.paid_from_account_currency !== d.paid_to_account_currency &&
+				Math.abs(flt(d.received_amount) - otomatis) < 0.01,
+		};
+	},
+	references_remove(frm) {
+		if (!frm._cng_sebelum_hapus) return;
+		clearTimeout(frm._cng_timer_hapus);
+		frm._cng_timer_hapus = setTimeout(async () => {
+			const info = frm._cng_sebelum_hapus;
+			frm._cng_sebelum_hapus = null;
+			const d = frm.doc;
+			const total = flt(cng_total_sisa(frm), cng_presisi(frm, "paid_amount"));
+			if (total <= 0) return;
+			await frm.set_value("paid_amount", total);
+			await frappe.after_ajax();
+			if (info.received_otomatis) {
+				const kurs_ke = flt(d.target_exchange_rate) || 1;
+				await frm.set_value(
+					"received_amount",
+					flt((total * flt(d.source_exchange_rate)) / kurs_ke, cng_presisi(frm, "received_amount"))
+				);
+				await frappe.after_ajax();
+			}
+		}, 300);
+	},
+});
+
 // Baris Deductions or Loss (Add row): Cost Center diisi cost center default Company (CNG hanya punya Main - CNG),
 // dan Amount diisi otomatis bila kelihatan apa yang perlu ditutup:
 // - Difference Amount positif, misalnya customer membayar kurang dari tagihan karena dipotong biaya bank;

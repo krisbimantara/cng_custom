@@ -973,6 +973,18 @@
  },
  {
   "doctype": "Property Setter",
+  "name": "Payment Entry-section_break_14-depends_on",
+  "doc_type": "Payment Entry",
+  "doctype_or_field": "DocField",
+  "field_name": "section_break_14",
+  "property": "depends_on",
+  "property_type": "Code",
+  "value": "eval:(doc.party && doc.paid_from && doc.paid_to)",
+  "module": "CNG Custom",
+  "is_system_generated": 0
+ },
+ {
+  "doctype": "Property Setter",
   "name": "Journal Entry-cheque_no-mandatory_depends_on",
   "doc_type": "Journal Entry",
   "doctype_or_field": "DocField",

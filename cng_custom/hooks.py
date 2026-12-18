@@ -174,6 +174,10 @@ fixtures = [
 					# (Bank Entry) tidak wajib (lihat overrides/payment_entry.py dan overrides/journal_entry.py).
 					"Payment Entry-reference_no-mandatory_depends_on",
 					"Payment Entry-reference_date-mandatory_depends_on",
+					# Accounts: bagian Reference (Get Outstanding Invoices/Orders) tampil begitu Party dan kedua akun
+					# terisi, tanpa menunggu Paid/Received Amount. Bila Paid Amount masih kosong, ERPNext mengisinya
+					# dengan total sisa invoice yang diambil.
+					"Payment Entry-section_break_14-depends_on",
 					"Journal Entry-cheque_no-mandatory_depends_on",
 					"Journal Entry-cheque_date-mandatory_depends_on",
 					# Payment Request: email ke customer tidak dipakai (lihat overrides/payment_request.py), jadi
