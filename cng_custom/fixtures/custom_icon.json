@@ -3,204 +3,204 @@
   "doctype": "Custom Icon",
   "name": "cng-aset",
   "icon_name": "cng-aset",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"3\" y=\"2.5\" width=\"12\" height=\"19\" rx=\"1.7\" fill=\"#E5F3FF\"/>\n  <path d=\"M15 9h4.5a1.5 1.5 0 0 1 1.5 1.5v11h-6Z\" fill=\"#70B7FF\"/>\n  <path d=\"M7 7h.1m3.8 0h.1M7 11h.1m3.8 0h.1M7 15h.1m3.8 0h.1\" fill=\"none\" stroke=\"#203956\" stroke-width=\"2\"/>\n  <path d=\"M9 21v-2.5\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-aset-d0\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#448FFF\"/>\n      <stop offset=\"1\" stop-color=\"#304BD9\"/>\n    </linearGradient>\n  </defs>\n  <rect x=\"2.5\" y=\"2\" width=\"12.5\" height=\"20\" rx=\"2\" fill=\"url(#cng-aset-d0)\"/>\n  <rect x=\"16.3\" y=\"8\" width=\"5.7\" height=\"14\" rx=\"1.6\" fill=\"#8AC2FF\"/>\n  <path d=\"M6.5 6h.2m4 0h.2\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <path d=\"M6.5 10h.2m4 0h.2\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <path d=\"M6.5 14h.2m4 0h.2\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <rect x=\"7\" y=\"18\" width=\"3.5\" height=\"4\" rx=\"0.6\" fill=\"#fff\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-bagan-akun",
   "icon_name": "cng-bagan-akun",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"2.5\" y=\"3\" width=\"19\" height=\"17.5\" rx=\"3\" fill=\"#E5F3FF\"/>\n  <circle cx=\"10\" cy=\"11.75\" r=\"4.6\" fill=\"#70B7FF\"/>\n  <path d=\"M17.8 9.5V14M6 20.5v1.2m12-1.2v1.2M10 11.7l1.8-1.9\"/>\n  <circle cx=\"10\" cy=\"11.7\" r=\"1.2\" fill=\"#203956\" stroke=\"none\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-bagan-akun-d0\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#448FFF\"/>\n      <stop offset=\"1\" stop-color=\"#304BD9\"/>\n    </linearGradient>\n  </defs>\n  <rect x=\"2\" y=\"3\" width=\"20\" height=\"18\" rx=\"3.5\" fill=\"url(#cng-bagan-akun-d0)\"/>\n  <circle cx=\"10\" cy=\"12\" r=\"4.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.7\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <circle cx=\"10\" cy=\"12\" r=\"1.5\" fill=\"#fff\"/>\n  <path d=\"M17.8 9.8v4.4\" fill=\"none\" stroke=\"#FFBC33\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-bank",
   "icon_name": "cng-bank",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M2 8 12 2.5 22 8v1H2Z\" fill=\"#70B7FF\"/>\n  <path d=\"M5 12v5.5M12 12v5.5M19 12v5.5\" fill=\"none\" stroke=\"#203956\" stroke-width=\"2.3\"/>\n  <path d=\"M3 21h18\" fill=\"none\" stroke=\"#203956\" stroke-width=\"2\"/>\n  <circle cx=\"12\" cy=\"6.5\" r=\"0.95\" fill=\"#203956\" stroke=\"none\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-bank-d0\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#448FFF\"/>\n      <stop offset=\"1\" stop-color=\"#304BD9\"/>\n    </linearGradient>\n  </defs>\n  <path d=\"M1 8 12 1l11 7v1H1Z\" fill=\"url(#cng-bank-d0)\"/>\n  <rect x=\"4\" y=\"10.5\" width=\"3\" height=\"7.5\" rx=\"1\" fill=\"url(#cng-bank-d0)\"/>\n  <rect x=\"10.5\" y=\"10.5\" width=\"3\" height=\"7.5\" rx=\"1\" fill=\"url(#cng-bank-d0)\"/>\n  <rect x=\"17\" y=\"10.5\" width=\"3\" height=\"7.5\" rx=\"1\" fill=\"url(#cng-bank-d0)\"/>\n  <rect x=\"1.5\" y=\"19.5\" width=\"21\" height=\"2.5\" rx=\"1.2\" fill=\"#2B48CA\"/>\n  <circle cx=\"12\" cy=\"5.8\" r=\"1.35\" fill=\"#FFE786\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-barang",
   "icon_name": "cng-barang",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"m12 2 9.25 5v10L12 22l-9.25-5V7Z\" fill=\"#FFF0CA\"/>\n  <path d=\"M12 12 21.25 7v10L12 22Z\" fill=\"#FFBE50\"/>\n  <path d=\"m2.75 7 9.25 5M7.4 4.5l9.25 5v3.2\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-barang-d2\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#FFAF40\"/>\n      <stop offset=\"1\" stop-color=\"#F06425\"/>\n    </linearGradient>\n  </defs>\n  <path d=\"M12 1 22 6.2 12 11.5 2 6.2Z\" fill=\"#FFC449\"/>\n  <path d=\"M2 7.8 11.3 13v10L2 17.8Z\" fill=\"url(#cng-barang-d2)\"/>\n  <path d=\"M22 7.8 12.7 13v10l9.3-5.2Z\" fill=\"#D95821\"/>\n  <path d=\"m6 4.1 2.3-1.2 10 5.3v4.6L16 14V9.4Z\" fill=\"#FFF3CE\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-customer",
   "icon_name": "cng-customer",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <circle cx=\"12\" cy=\"7\" r=\"4.5\" fill=\"#FFF0CA\"/>\n  <path d=\"M3.5 20a7 7 0 0 1 7-6.5h3a7 7 0 0 1 7 6.5 1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 20Z\" fill=\"#70B7FF\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-customer-d0\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#448FFF\"/>\n      <stop offset=\"1\" stop-color=\"#304BD9\"/>\n    </linearGradient>\n  </defs>\n  <circle cx=\"12\" cy=\"6.7\" r=\"5\" fill=\"#66AFFB\"/>\n  <path d=\"M2 21c0-11 20-11 20 0q0 1-2 1H4q-2 0-2-1Z\" fill=\"url(#cng-customer-d0)\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-dashboard",
   "icon_name": "cng-dashboard",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"2.5\" y=\"10\" width=\"4.5\" height=\"10.5\" rx=\"1.3\" fill=\"#4BD3B2\"/>\n  <rect x=\"9.75\" y=\"3\" width=\"4.5\" height=\"17.5\" rx=\"1.3\" fill=\"#70B7FF\"/>\n  <rect x=\"17\" y=\"7\" width=\"4.5\" height=\"13.5\" rx=\"1.3\" fill=\"#FFBE50\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-dashboard-d0\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#448FFF\"/>\n      <stop offset=\"1\" stop-color=\"#304BD9\"/>\n    </linearGradient>\n  </defs>\n  <rect x=\"2\" y=\"3\" width=\"8.6\" height=\"10\" rx=\"2.2\" fill=\"url(#cng-dashboard-d0)\"/>\n  <rect x=\"13\" y=\"3\" width=\"9\" height=\"6\" rx=\"2.2\" fill=\"#1CD0B4\"/>\n  <rect x=\"2\" y=\"15\" width=\"8.6\" height=\"6\" rx=\"2.2\" fill=\"#98C4FF\"/>\n  <rect x=\"13\" y=\"11\" width=\"9\" height=\"10\" rx=\"2.2\" fill=\"url(#cng-dashboard-d0)\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-faktur",
   "icon_name": "cng-faktur",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M4.5 3.5 7 2l2.5 1.5L12 2l2.5 1.5L17 2l2.5 1.5v18L17 20l-2.5 1.5L12 20l-2.5 1.5L7 20l-2.5 1.5Z\" fill=\"#FFF0CA\"/>\n  <path d=\"M8 8h8M8 12h4\"/>\n  <circle cx=\"16\" cy=\"12\" r=\"0.95\" fill=\"#203956\" stroke=\"none\"/>\n  <path d=\"M8 16h8\" fill=\"none\" stroke=\"#E98121\" stroke-width=\"2.2\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-faktur-d2\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#FFAF40\"/>\n      <stop offset=\"1\" stop-color=\"#F06425\"/>\n    </linearGradient>\n  </defs>\n  <path d=\"M4 4Q4 2 6 2h12q2 0 2 2v18l-4-2.5-4 2.5-4-2.5L4 22Z\" fill=\"url(#cng-faktur-d2)\"/>\n  <path d=\"M8 7h8m-8 4h4m-4 4h8\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <circle cx=\"16\" cy=\"11\" r=\"1.1\" fill=\"#fff\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-gudang",
   "icon_name": "cng-gudang",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M2.5 21V8L12 2.5 21.5 8v13Z\" fill=\"#EEE9FF\"/>\n  <path d=\"M6.5 21V11h11v10Z\" fill=\"#B1A0FA\"/>\n  <path d=\"M6.5 14.5h11M6.5 18h11M10.5 7.5h3\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-gudang-d3\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#B184FF\"/>\n      <stop offset=\"1\" stop-color=\"#6940D9\"/>\n    </linearGradient>\n  </defs>\n  <path d=\"M1.5 21V8L12 1.8 22.5 8v13Z\" fill=\"url(#cng-gudang-d3)\"/>\n  <rect x=\"6\" y=\"10\" width=\"12\" height=\"11\" rx=\"1\" fill=\"#fff\"/>\n  <rect x=\"7\" y=\"16\" width=\"4.3\" height=\"5\" rx=\"1\" fill=\"#FFBC33\"/>\n  <rect x=\"12.7\" y=\"16\" width=\"4.3\" height=\"5\" rx=\"1\" fill=\"#FFBC33\"/>\n  <rect x=\"9.9\" y=\"11\" width=\"4.3\" height=\"4\" rx=\"1\" fill=\"#FFBC33\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-jurnal",
   "icon_name": "cng-jurnal",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"4\" y=\"2.75\" width=\"14.5\" height=\"18.5\" rx=\"2.4\" fill=\"#EEE9FF\"/>\n  <path d=\"M2 7h4M2 12h4M2 17h4M9.5 7h5\"/>\n  <path d=\"m10.2 18.9.9-3.9 7.8-7.8a1.3 1.3 0 0 1 1.9 0l1 1a1.3 1.3 0 0 1 0 1.9L14 18Z\" fill=\"#FFBE50\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-jurnal-d2\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#FFAF40\"/>\n      <stop offset=\"1\" stop-color=\"#F06425\"/>\n    </linearGradient>\n    <linearGradient id=\"cng-jurnal-d3\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#B184FF\"/>\n      <stop offset=\"1\" stop-color=\"#6940D9\"/>\n    </linearGradient>\n  </defs>\n  <rect x=\"3\" y=\"2\" width=\"16.5\" height=\"20\" rx=\"3\" fill=\"url(#cng-jurnal-d3)\"/>\n  <path d=\"M2 7h3m-3 5h3m-3 5h3\" fill=\"none\" stroke=\"#5138A2\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <path d=\"M9 7h6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <path d=\"M10 19.8l1-4L20 6.7l3 3L14 19Z\" fill=\"url(#cng-jurnal-d2)\" stroke=\"#fff\" stroke-width=\"1.1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-laporan",
   "icon_name": "cng-laporan",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2.5\" fill=\"#E5F3FF\"/>\n  <path d=\"M3 9V5.5A2.5 2.5 0 0 1 5.5 3h13A2.5 2.5 0 0 1 21 5.5V9Z\" fill=\"#70B7FF\"/>\n  <path d=\"M9 9v12M3 15h18\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-laporan-d1\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#1DCEB6\"/>\n      <stop offset=\"1\" stop-color=\"#008078\"/>\n    </linearGradient>\n  </defs>\n  <rect x=\"3\" y=\"2\" width=\"18\" height=\"20\" rx=\"3.5\" fill=\"url(#cng-laporan-d1)\"/>\n  <path d=\"M7 6h6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <rect x=\"6.5\" y=\"13\" width=\"2.6\" height=\"5\" rx=\"1\" fill=\"#fff\"/>\n  <rect x=\"10.7\" y=\"10\" width=\"2.6\" height=\"8\" rx=\"1\" fill=\"#fff\"/>\n  <rect x=\"14.9\" y=\"8\" width=\"2.6\" height=\"10\" rx=\"1\" fill=\"#FFDB74\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-modul-accounts",
   "icon_name": "cng-modul-accounts",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2.6\" fill=\"#D7F8EC\"/>\n  <rect x=\"7\" y=\"5\" width=\"10\" height=\"4\" rx=\"1\" fill=\"#4BD3B2\"/>\n  <circle cx=\"8\" cy=\"13\" r=\"1.12\" fill=\"#203956\" stroke=\"none\"/>\n  <circle cx=\"12\" cy=\"13\" r=\"1.12\" fill=\"#203956\" stroke=\"none\"/>\n  <circle cx=\"16\" cy=\"13\" r=\"1.12\" fill=\"#203956\" stroke=\"none\"/>\n  <circle cx=\"8\" cy=\"17.5\" r=\"1.12\" fill=\"#203956\" stroke=\"none\"/>\n  <circle cx=\"12\" cy=\"17.5\" r=\"1.12\" fill=\"#203956\" stroke=\"none\"/>\n  <path d=\"M16 13v4.5\" fill=\"none\" stroke=\"#203956\" stroke-width=\"2.1\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-modul-accounts-d1\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#1DCEB6\"/>\n      <stop offset=\"1\" stop-color=\"#008078\"/>\n    </linearGradient>\n  </defs>\n  <rect x=\"3\" y=\"1.5\" width=\"18\" height=\"21\" rx=\"4\" fill=\"url(#cng-modul-accounts-d1)\"/>\n  <rect x=\"6.5\" y=\"5\" width=\"11\" height=\"4\" rx=\"1.2\" fill=\"#fff\"/>\n  <circle cx=\"7.5\" cy=\"13\" r=\"1.3\" fill=\"#fff\"/>\n  <circle cx=\"12\" cy=\"13\" r=\"1.3\" fill=\"#fff\"/>\n  <circle cx=\"16.5\" cy=\"13\" r=\"1.3\" fill=\"#fff\"/>\n  <circle cx=\"7.5\" cy=\"17.7\" r=\"1.3\" fill=\"#fff\"/>\n  <circle cx=\"12\" cy=\"17.7\" r=\"1.3\" fill=\"#fff\"/>\n  <rect x=\"15.1\" y=\"11.7\" width=\"2.8\" height=\"7.3\" rx=\"1.4\" fill=\"#FFE274\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-modul-assets",
   "icon_name": "cng-modul-assets",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M8.5 5 14 2l5.5 3v6L14 14l-5.5-3Z\" fill=\"#FFE4DC\"/>\n  <path d=\"M14 8 19.5 5v6L14 14Z\" fill=\"#FF8D79\"/>\n  <path d=\"m8.5 5 5.5 3\"/>\n  <path d=\"M3 14h4.5l3 2H15q2.2 0 2 2l3.2-1.6q2.1-.8 2.1 1.7l-7 3.4H10l-4.5-2H3Z\" fill=\"#FFE4DC\"/>\n  <path d=\"M17 18h-4\"/>\n  <rect x=\"1.8\" y=\"13.4\" width=\"4\" height=\"7.2\" rx=\"1\" fill=\"#FF8D79\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-modul-assets-d2\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#FFAF40\"/>\n      <stop offset=\"1\" stop-color=\"#F06425\"/>\n    </linearGradient>\n    <linearGradient id=\"cng-modul-assets-d4\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#FF858C\"/>\n      <stop offset=\"1\" stop-color=\"#DF385F\"/>\n    </linearGradient>\n  </defs>\n  <path d=\"M7 5 10 1h8l3 4-7 8Z\" fill=\"url(#cng-modul-assets-d2)\"/>\n  <path d=\"M7 5h14l-7 8Z\" fill=\"#E87222\"/>\n  <path d=\"m11 5 3 8 3-8Z\" fill=\"#FFBC33\"/>\n  <path d=\"M1 14h5v8H1Zm6 0h3l3 1h3.5q2.2.8.5 2.5h-5v1H17l4.5-2.3q2-1 2 1.6L16 22H12l-5-1.8Z\" fill=\"url(#cng-modul-assets-d4)\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-modul-buying",
   "icon_name": "cng-modul-buying",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M4.7 6.5H22L20.1 14a2 2 0 0 1-2 1.5H8.4a2 2 0 0 1-1.95-1.6Z\" fill=\"#FFBE50\"/>\n  <path d=\"M1.8 3h2.1l.8 3.5\"/>\n  <circle cx=\"9\" cy=\"19.7\" r=\"1.55\" fill=\"#FFFFFF\"/>\n  <circle cx=\"18\" cy=\"19.7\" r=\"1.55\" fill=\"#FFFFFF\"/>\n  <path d=\"M13 2v9m-3.2-3 3.2 3.2L16.2 8\" fill=\"none\" stroke=\"#203956\" stroke-width=\"2\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-modul-buying-d2\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#FFAF40\"/>\n      <stop offset=\"1\" stop-color=\"#F06425\"/>\n    </linearGradient>\n  </defs>\n  <path d=\"M4 6h16l2 13q0 3-3 3H5q-3 0-3-3Z\" fill=\"url(#cng-modul-buying-d2)\"/>\n  <path d=\"M8 8V6a4 4 0 0 1 8 0v2\" fill=\"none\" stroke=\"#B64517\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <path d=\"M12 11v7m-3-3 3 3 3-3\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-modul-selling",
   "icon_name": "cng-modul-selling",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"4\" y=\"7\" width=\"16\" height=\"14\" rx=\"1.8\" fill=\"#E5F3FF\"/>\n  <path d=\"M9 21v-6.7h6V21\" fill=\"#70B7FF\"/>\n  <path d=\"M2 8.5 4.5 3h15L22 8.5a3.34 3.34 0 0 1-6.67 0 3.33 3.33 0 0 1-6.66 0A3.34 3.34 0 0 1 2 8.5Z\" fill=\"#70B7FF\"/>\n  <path d=\"m8.67 8.5.8-5.5h5.06l.8 5.5a3.33 3.33 0 0 1-6.66 0Z\" fill=\"#FFFFFF\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-modul-selling-d0\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#448FFF\"/>\n      <stop offset=\"1\" stop-color=\"#304BD9\"/>\n    </linearGradient>\n  </defs>\n  <rect x=\"3.5\" y=\"7\" width=\"17\" height=\"14.5\" rx=\"2.4\" fill=\"url(#cng-modul-selling-d0)\"/>\n  <rect x=\"9\" y=\"14\" width=\"6\" height=\"7.5\" rx=\"1.2\" fill=\"#fff\"/>\n  <path d=\"M1 9 4 2.5h16L23 9a3.67 3.67 0 0 1-7.33 0 3.67 3.67 0 0 1-7.34 0A3.67 3.67 0 0 1 1 9Z\" fill=\"#FFB73D\" stroke=\"#fff\" stroke-width=\"1.1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <path d=\"M8.33 9 9.2 3h5.6l.87 6a3.67 3.67 0 0 1-7.34 0Z\" fill=\"#FFE9AE\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-modul-stock",
   "icon_name": "cng-modul-stock",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"5\" y=\"3\" width=\"7.5\" height=\"8\" rx=\"1\" fill=\"#EEE9FF\"/>\n  <rect x=\"12.5\" y=\"5\" width=\"6.5\" height=\"6\" rx=\"1\" fill=\"#B1A0FA\"/>\n  <rect x=\"6.5\" y=\"14\" width=\"11\" height=\"6\" rx=\"1\" fill=\"#B1A0FA\"/>\n  <path d=\"M8.7 3v2.4M12 14v2M2.5 3v19m19-19v19M2.5 11h19M2.5 20h19\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-modul-stock-d3\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#B184FF\"/>\n      <stop offset=\"1\" stop-color=\"#6940D9\"/>\n    </linearGradient>\n  </defs>\n  <rect x=\"4.5\" y=\"3\" width=\"8\" height=\"7\" rx=\"1.3\" fill=\"url(#cng-modul-stock-d3)\"/>\n  <rect x=\"14\" y=\"5\" width=\"5.5\" height=\"5\" rx=\"1.2\" fill=\"#B699FF\"/>\n  <rect x=\"5.5\" y=\"13\" width=\"13\" height=\"6\" rx=\"1.2\" fill=\"url(#cng-modul-stock-d3)\"/>\n  <path d=\"M2 3v19m20-19v19M2 11h20M2 20h20\" fill=\"none\" stroke=\"#5230A4\" stroke-width=\"1.9\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <path d=\"M12 14v1.6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-mutasi-aset",
   "icon_name": "cng-mutasi-aset",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.9\"/>\n  <rect x=\"8.8\" y=\"8.8\" width=\"6.4\" height=\"6.4\" rx=\"1.4\" fill=\"#FF8D79\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-mutasi-aset-d4\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#FF858C\"/>\n      <stop offset=\"1\" stop-color=\"#DF385F\"/>\n    </linearGradient>\n  </defs>\n  <path d=\"M12 0 17 5h-3v5h5V7l5 5-5 5v-3h-5v5h3l-5 5-5-5h3v-5H5v3l-5-5 5-5v3h5V5H7Z\" fill=\"url(#cng-mutasi-aset-d4)\"/>\n  <circle cx=\"12\" cy=\"12\" r=\"2.2\" fill=\"#fff\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-pajak",
   "icon_name": "cng-pajak",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M9 3.6Q12 .2 15 3.6q5.1-.5 5.4 5.4 3.5 3 0 6-.3 5.9-5.4 5.4-3 3.4-6 0-5.1.5-5.4-5.4-3.5-3 0-6Q4 3 9 3.6Z\" fill=\"#FFE4DC\"/>\n  <path d=\"m8.7 15.3 6.6-6.6\"/>\n  <circle cx=\"9\" cy=\"9\" r=\"1.35\" fill=\"#DA543E\" stroke=\"none\"/>\n  <circle cx=\"15\" cy=\"15\" r=\"1.35\" fill=\"#DA543E\" stroke=\"none\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-pajak-d4\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#FF858C\"/>\n      <stop offset=\"1\" stop-color=\"#DF385F\"/>\n    </linearGradient>\n  </defs>\n  <path d=\"M12 1 15.4 3l4 .4 1.4 4L23 12l-2.2 3.7-1.4 4.2-4 .6L12 23l-3.6-2.5-4-.6-1.2-4.2L1 12l2.2-4.6 1.2-4 4-.4Z\" fill=\"url(#cng-pajak-d4)\"/>\n  <path d=\"M8.5 15.5l7-7\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <circle cx=\"8.5\" cy=\"8.5\" r=\"1.5\" fill=\"#fff\"/>\n  <circle cx=\"15.5\" cy=\"15.5\" r=\"1.5\" fill=\"#fff\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-pembayaran",
   "icon_name": "cng-pembayaran",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\" fill=\"#D7F8EC\"/>\n  <circle cx=\"12\" cy=\"12\" r=\"3.6\" fill=\"#4BD3B2\"/>\n  <path d=\"M5.5 9v2m13 2v2\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-pembayaran-d1\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#1DCEB6\"/>\n      <stop offset=\"1\" stop-color=\"#008078\"/>\n    </linearGradient>\n  </defs>\n  <rect x=\"1\" y=\"5\" width=\"22\" height=\"14\" rx=\"3\" fill=\"url(#cng-pembayaran-d1)\"/>\n  <circle cx=\"12\" cy=\"12\" r=\"4\" fill=\"#fff\"/>\n  <circle cx=\"12\" cy=\"12\" r=\"2.2\" fill=\"#00756D\"/>\n  <path d=\"M4.5 10v4m15-4v4\" fill=\"none\" stroke=\"#AAFFDF\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-penawaran",
   "icon_name": "cng-penawaran",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M6 2.5h8l5.5 5.6V19a2.5 2.5 0 0 1-2.5 2.5H6A2 2 0 0 1 4 19.5v-15a2 2 0 0 1 2-2Z\" fill=\"#E5F3FF\"/>\n  <path d=\"M14 2.5v4A1.5 1.5 0 0 0 15.5 8h4Z\" fill=\"#70B7FF\"/>\n  <path d=\"M8 12h7.5M8 16h5M8 8h2.2\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-penawaran-d0\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#448FFF\"/>\n      <stop offset=\"1\" stop-color=\"#304BD9\"/>\n    </linearGradient>\n  </defs>\n  <path d=\"M3.5 5A3 3 0 0 1 6.5 2H14l6.5 6.5V19a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3Z\" fill=\"url(#cng-penawaran-d0)\"/>\n  <path d=\"M14 2v4.5a2 2 0 0 0 2 2h4.5Z\" fill=\"#ffffff\" fill-opacity=\"0.6\"/>\n  <path d=\"M7.5 7H10m-2.5 5h9\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <path d=\"M7.5 16h5.5\" fill=\"none\" stroke=\"#FFE070\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-penerimaan-barang",
   "icon_name": "cng-penerimaan-barang",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"m12 2 9.25 5v10L12 22l-9.25-5V7Z\" fill=\"#FFF0CA\"/>\n  <path d=\"M12 12 21.25 7v10L12 22Z\" fill=\"#FFBE50\"/>\n  <path d=\"m2.75 7 9.25 5M7.4 4.5l9.25 5v3.2\"/>\n  <circle cx=\"17.4\" cy=\"17.3\" r=\"5.4\" fill=\"#4BD3B2\"/>\n  <path d=\"m14.8 17.3 1.8 1.8 3.5-3.7\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.8\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-penerimaan-barang-d1\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#1DCEB6\"/>\n      <stop offset=\"1\" stop-color=\"#008078\"/>\n    </linearGradient>\n    <linearGradient id=\"cng-penerimaan-barang-d2\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#FFAF40\"/>\n      <stop offset=\"1\" stop-color=\"#F06425\"/>\n    </linearGradient>\n  </defs>\n  <path d=\"M12 1 22 6.2 12 11.5 2 6.2Z\" fill=\"#FFC449\"/>\n  <path d=\"M2 7.8 11.3 13v10L2 17.8Z\" fill=\"url(#cng-penerimaan-barang-d2)\"/>\n  <path d=\"M22 7.8 12.7 13v10l9.3-5.2Z\" fill=\"#D95821\"/>\n  <path d=\"m6 4.1 2.3-1.2 10 5.3v4.6L16 14V9.4Z\" fill=\"#FFF3CE\"/>\n  <circle cx=\"17.5\" cy=\"17.5\" r=\"5.9\" fill=\"url(#cng-penerimaan-barang-d1)\" stroke=\"#fff\" stroke-width=\"1.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <path d=\"m14.9 17.6 1.8 1.8 3.5-3.8\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-penyusutan",
   "icon_name": "cng-penyusutan",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M2.5 5.5 9 12l4-4 8.5 8.5V20h-19Z\" fill=\"#FFE4DC\" stroke=\"none\"/>\n  <path d=\"M2.5 5.5 9 12l4-4 8.5 8.5\" fill=\"none\" stroke=\"#203956\" stroke-width=\"2.15\"/>\n  <path d=\"M21.5 10.5v6h-6\" fill=\"none\" stroke=\"#E4533D\" stroke-width=\"2.35\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <rect x=\"2\" y=\"9\" width=\"4\" height=\"13\" rx=\"1\" fill=\"#FFD2D9\"/>\n  <rect x=\"8\" y=\"12\" width=\"4\" height=\"10\" rx=\"1\" fill=\"#FFD2D9\"/>\n  <rect x=\"14\" y=\"15\" width=\"4\" height=\"7\" rx=\"1\" fill=\"#FFD2D9\"/>\n  <path d=\"M3 3l7 6 4-3 7 7m-6 0h6V7\" fill=\"none\" stroke=\"#E23F60\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-perkakas",
   "icon_name": "cng-perkakas",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M21 6.4a6.4 6.4 0 0 1-7.9 8.1l-6.3 6.2a2.7 2.7 0 0 1-3.8-3.8l6.3-6.2a6.4 6.4 0 0 1 8.2-7.9l-4 4 .8 2.9 2.9.7Z\" fill=\"#70B7FF\"/>\n  <circle cx=\"5.2\" cy=\"18.5\" r=\"0.9\" fill=\"#203956\" stroke=\"none\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-perkakas-d0\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#448FFF\"/>\n      <stop offset=\"1\" stop-color=\"#304BD9\"/>\n    </linearGradient>\n  </defs>\n  <path d=\"M21.7 6.1a6.6 6.6 0 0 1-8.2 8.6L7 21.2a3 3 0 0 1-4.2-4.3l6.4-6.4a6.6 6.6 0 0 1 8.6-8.2l-4.5 4.5 1 2.9 2.9 1Z\" fill=\"url(#cng-perkakas-d0)\"/>\n  <circle cx=\"5.5\" cy=\"18.5\" r=\"1.15\" fill=\"#fff\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-permintaan-barang",
   "icon_name": "cng-permintaan-barang",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"4\" y=\"4\" width=\"16\" height=\"17.5\" rx=\"2.4\" fill=\"#EEE9FF\"/>\n  <rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1.5\" fill=\"#B1A0FA\"/>\n  <circle cx=\"8\" cy=\"11\" r=\"1\" fill=\"#203956\" stroke=\"none\"/>\n  <circle cx=\"8\" cy=\"16\" r=\"1\" fill=\"#203956\" stroke=\"none\"/>\n  <path d=\"M11.5 11H16m-4.5 5H16\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-permintaan-barang-d3\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#B184FF\"/>\n      <stop offset=\"1\" stop-color=\"#6940D9\"/>\n    </linearGradient>\n  </defs>\n  <rect x=\"3\" y=\"3.5\" width=\"18\" height=\"19\" rx=\"3\" fill=\"url(#cng-permintaan-barang-d3)\"/>\n  <rect x=\"8\" y=\"1.6\" width=\"8\" height=\"4.4\" rx=\"1.7\" fill=\"#F8C557\" stroke=\"#fff\" stroke-width=\"1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <path d=\"M11.5 11h5m-5 5h5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <circle cx=\"7.5\" cy=\"11\" r=\"1.1\" fill=\"#fff\"/>\n  <circle cx=\"7.5\" cy=\"16\" r=\"1.1\" fill=\"#fff\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-permintaan-bayar",
   "icon_name": "cng-permintaan-bayar",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M6 2.5h8l5.5 5.6V19a2.5 2.5 0 0 1-2.5 2.5H6A2 2 0 0 1 4 19.5v-15a2 2 0 0 1 2-2Z\" fill=\"#D7F8EC\"/>\n  <path d=\"M14 2.5v4A1.5 1.5 0 0 0 15.5 8h4Z\" fill=\"#4BD3B2\"/>\n  <path d=\"m8 14 2.6 2.6 5.1-5.2\" fill=\"none\" stroke=\"#097868\" stroke-width=\"2.15\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-permintaan-bayar-d1\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#1DCEB6\"/>\n      <stop offset=\"1\" stop-color=\"#008078\"/>\n    </linearGradient>\n  </defs>\n  <path d=\"M3.5 5A3 3 0 0 1 6.5 2H14l6.5 6.5V19a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3Z\" fill=\"url(#cng-permintaan-bayar-d1)\"/>\n  <path d=\"M14 2v4.5a2 2 0 0 0 2 2h4.5Z\" fill=\"#ffffff\" fill-opacity=\"0.6\"/>\n  <path d=\"M7.5 8H10m-2.5 4h4.2\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <circle cx=\"17.5\" cy=\"17.5\" r=\"5.9\" fill=\"url(#cng-permintaan-bayar-d1)\" stroke=\"#fff\" stroke-width=\"1.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <path d=\"m14.9 17.6 1.8 1.8 3.5-3.8\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-perubahan-nilai",
   "icon_name": "cng-perubahan-nilai",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M2.5 6.5h19m-19 11h19\"/>\n  <circle cx=\"8\" cy=\"6.5\" r=\"3.1\" fill=\"#FF8D79\"/>\n  <circle cx=\"16\" cy=\"17.5\" r=\"3.1\" fill=\"#4BD3B2\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-perubahan-nilai-d3\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#B184FF\"/>\n      <stop offset=\"1\" stop-color=\"#6940D9\"/>\n    </linearGradient>\n  </defs>\n  <path d=\"M3 6h18M3 12h18M3 18h18\" fill=\"none\" stroke=\"#CBBBF8\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <circle cx=\"7\" cy=\"6\" r=\"3.1\" fill=\"url(#cng-perubahan-nilai-d3)\"/>\n  <circle cx=\"17\" cy=\"12\" r=\"3.1\" fill=\"url(#cng-perubahan-nilai-d3)\"/>\n  <circle cx=\"11\" cy=\"18\" r=\"3.1\" fill=\"url(#cng-perubahan-nilai-d3)\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-pesanan",
   "icon_name": "cng-pesanan",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M4.7 6.5H22L20.1 14a2 2 0 0 1-2 1.5H8.4a2 2 0 0 1-1.95-1.6Z\" fill=\"#D7F8EC\"/>\n  <path d=\"M1.8 3h2.1l.8 3.5\"/>\n  <circle cx=\"9\" cy=\"19.7\" r=\"1.55\" fill=\"#FFFFFF\"/>\n  <circle cx=\"18\" cy=\"19.7\" r=\"1.55\" fill=\"#FFFFFF\"/>\n  <path d=\"M10 10l.5 2M15.8 10l-.5 2\" fill=\"none\" stroke=\"#118A79\" stroke-width=\"1.9\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-pesanan-d1\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#1DCEB6\"/>\n      <stop offset=\"1\" stop-color=\"#008078\"/>\n    </linearGradient>\n  </defs>\n  <path d=\"M2 3h3l3.7 13h9.9\" fill=\"none\" stroke=\"#0C807B\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <path d=\"M5 6h17.6l-2.3 7.2H7Z\" fill=\"url(#cng-pesanan-d1)\"/>\n  <circle cx=\"9.2\" cy=\"20\" r=\"2.1\" fill=\"#00756D\"/>\n  <circle cx=\"18.1\" cy=\"20\" r=\"2.1\" fill=\"#00756D\"/>\n  <path d=\"M10 9.5h7\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-pos",
   "icon_name": "cng-pos",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"2\" y=\"3.5\" width=\"20\" height=\"14\" rx=\"2.4\" fill=\"#E5F3FF\"/>\n  <path d=\"M12 17.5v3M7.5 21h9\"/>\n  <rect x=\"5\" y=\"7\" width=\"8\" height=\"7\" rx=\"1\" fill=\"#4BD3B2\" stroke=\"none\"/>\n  <path d=\"M16 8h2.5M16 12h2.5\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-pos-d1\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#1DCEB6\"/>\n      <stop offset=\"1\" stop-color=\"#008078\"/>\n    </linearGradient>\n  </defs>\n  <rect x=\"1\" y=\"3\" width=\"22\" height=\"15\" rx=\"3\" fill=\"url(#cng-pos-d1)\"/>\n  <path d=\"M12 18v3m-5 0h10\" fill=\"none\" stroke=\"#04786C\" stroke-width=\"2.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <rect x=\"4.5\" y=\"6\" width=\"8\" height=\"9\" rx=\"1.5\" fill=\"#fff\"/>\n  <path d=\"M16 8h3m-3 4h3\" fill=\"none\" stroke=\"#FFE57A\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-register-aset",
   "icon_name": "cng-register-aset",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"2\" y=\"3.5\" width=\"20\" height=\"17\" rx=\"2.5\" fill=\"#D7F8EC\"/>\n  <path d=\"M2 9V6a2.5 2.5 0 0 1 2.5-2.5h15A2.5 2.5 0 0 1 22 6v3Z\" fill=\"#4BD3B2\"/>\n  <path d=\"M8.6 9v11.5M15.4 9v11.5M2 14.75h20\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-register-aset-d1\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#1DCEB6\"/>\n      <stop offset=\"1\" stop-color=\"#008078\"/>\n    </linearGradient>\n  </defs>\n  <rect x=\"2\" y=\"3\" width=\"20\" height=\"18\" rx=\"3\" fill=\"url(#cng-register-aset-d1)\"/>\n  <path d=\"M2 9h20M2 15h20M9 9v12M15.5 9v12\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <path d=\"M6 6h5\" fill=\"none\" stroke=\"#CBFFF2\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-rfq",
   "icon_name": "cng-rfq",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M6 2.5h8l5.5 5.6V19a2.5 2.5 0 0 1-2.5 2.5H6A2 2 0 0 1 4 19.5v-15a2 2 0 0 1 2-2Z\" fill=\"#FFF0CA\"/>\n  <path d=\"M14 2.5v4A1.5 1.5 0 0 0 15.5 8h4Z\" fill=\"#FFBE50\"/>\n  <path d=\"M8.5 11a2.7 2.5 0 1 1 4.2 2.1q-1.5.8-1.5 1.8\"/>\n  <circle cx=\"11.2\" cy=\"17.9\" r=\"1\" fill=\"#203956\" stroke=\"none\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-rfq-d2\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#FFAF40\"/>\n      <stop offset=\"1\" stop-color=\"#F06425\"/>\n    </linearGradient>\n  </defs>\n  <path d=\"M3.5 5A3 3 0 0 1 6.5 2H14l6.5 6.5V19a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3Z\" fill=\"url(#cng-rfq-d2)\"/>\n  <path d=\"M14 2v4.5a2 2 0 0 0 2 2h4.5Z\" fill=\"#ffffff\" fill-opacity=\"0.6\"/>\n  <path d=\"M8.5 11a2.9 2.4 0 1 1 4.5 2q-1.5.8-1.5 2\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <circle cx=\"11.5\" cy=\"18\" r=\"1.2\" fill=\"#fff\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-serial-batch",
   "icon_name": "cng-serial-batch",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"m2 7.5 10-5 10 5-10 5Z\" fill=\"#B1A0FA\"/>\n  <path d=\"m2 12 10 5 10-5m-20 4.5 10 5 10-5\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <path d=\"M1 17 12 11 23 17 12 23Z\" fill=\"#623FC5\"/>\n  <path d=\"M1 12 12 6 23 12 12 18Z\" fill=\"#8962E8\" stroke=\"#fff\" stroke-width=\"1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <path d=\"M1 7 12 1 23 7 12 13Z\" fill=\"#B396F7\" stroke=\"#fff\" stroke-width=\"1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-setup",
   "icon_name": "cng-setup",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M3.5 6v12a8.5 3.5 0 0 0 17 0V6\" fill=\"#EEE9FF\"/>\n  <path d=\"M3.5 12a8.5 3.5 0 0 0 17 0\"/>\n  <ellipse cx=\"12\" cy=\"6\" rx=\"8.5\" ry=\"3.5\" fill=\"#B1A0FA\"/>\n  <circle cx=\"7.5\" cy=\"11.4\" r=\"0.85\" fill=\"#203956\" stroke=\"none\"/>\n  <circle cx=\"7.5\" cy=\"17.5\" r=\"0.85\" fill=\"#203956\" stroke=\"none\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-setup-d3\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#B184FF\"/>\n      <stop offset=\"1\" stop-color=\"#6940D9\"/>\n    </linearGradient>\n  </defs>\n  <ellipse cx=\"12\" cy=\"5\" rx=\"9.5\" ry=\"3.7\" fill=\"#B099FA\"/>\n  <path d=\"M2.5 7.8C5.6 11 18.4 11 21.5 7.8v4c-2.1 4.6-16.9 4.6-19 0Z\" fill=\"url(#cng-setup-d3)\"/>\n  <path d=\"M2.5 14C6 17.1 18 17.1 21.5 14v4c-1.6 5.2-17.4 5.2-19 0Z\" fill=\"#6443CA\"/>\n  <circle cx=\"6.6\" cy=\"11.6\" r=\"0.85\" fill=\"#fff\"/>\n  <circle cx=\"6.6\" cy=\"17.9\" r=\"0.85\" fill=\"#fff\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-stock-entry",
   "icon_name": "cng-stock-entry",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M3 7h17m-4-4 4 4-4 4\" fill=\"none\" stroke=\"#2379D5\" stroke-width=\"2.3\"/>\n  <path d=\"M21 17H4m4-4-4 4 4 4\" fill=\"none\" stroke=\"#203956\" stroke-width=\"2.3\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-stock-entry-d0\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#448FFF\"/>\n      <stop offset=\"1\" stop-color=\"#304BD9\"/>\n    </linearGradient>\n    <linearGradient id=\"cng-stock-entry-d1\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#1DCEB6\"/>\n      <stop offset=\"1\" stop-color=\"#008078\"/>\n    </linearGradient>\n  </defs>\n  <path d=\"M2 5h13V1l7 6-7 6V9H2Z\" fill=\"url(#cng-stock-entry-d0)\"/>\n  <path d=\"M22 15H9v-4l-7 6 7 6v-4h13Z\" fill=\"url(#cng-stock-entry-d1)\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-stock-opname",
   "icon_name": "cng-stock-opname",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M12 3v17M7.5 21h9M3 6h18M5.5 6l-3.8 8h7.6ZM18.5 6l-3.8 8h7.6Z\"/>\n  <path d=\"M1.7 14a3.8 3.3 0 0 0 7.6 0Zm13 0a3.8 3.3 0 0 0 7.6 0Z\" fill=\"#FFBE50\"/>\n  <circle cx=\"12\" cy=\"6\" r=\"1.8\" fill=\"#FFBE50\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-stock-opname-d2\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#FFAF40\"/>\n      <stop offset=\"1\" stop-color=\"#F06425\"/>\n    </linearGradient>\n  </defs>\n  <path d=\"M12 3v17M7 21h10M4 6h16\" fill=\"none\" stroke=\"#B25219\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <path d=\"M5 6 1.5 14M5 6l3.5 8M19 6l-3.5 8M19 6l3.5 8\" fill=\"none\" stroke=\"#E99832\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <path d=\"M.7 13.5a4.3 4.3 0 0 0 8.6 0Zm14 0a4.3 4.3 0 0 0 8.6 0Z\" fill=\"url(#cng-stock-opname-d2)\"/>\n  <circle cx=\"12\" cy=\"6\" r=\"2.3\" fill=\"#FFBC33\"/>\n</svg>"
  },
  {
   "doctype": "Custom Icon",
   "name": "cng-truk",
   "icon_name": "cng-truk",
-  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#203956\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"2\" y=\"4.5\" width=\"12\" height=\"13\" rx=\"1.6\" fill=\"#70B7FF\"/>\n  <path d=\"M14 8h3.7a1.7 1.7 0 0 1 1.4.8l2.9 4.4v4.3h-8Z\" fill=\"#FFF0CA\"/>\n  <path d=\"M17 9v4h4.7\" fill=\"#E5F3FF\"/>\n  <circle cx=\"6.5\" cy=\"17.7\" r=\"2.25\" fill=\"#FFFFFF\"/>\n  <circle cx=\"18\" cy=\"17.7\" r=\"2.25\" fill=\"#FFFFFF\"/>\n  <path d=\"M5 8h5\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.6\"/>\n</svg>"
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <defs>\n    <linearGradient id=\"cng-truk-d0\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#448FFF\"/>\n      <stop offset=\"1\" stop-color=\"#304BD9\"/>\n    </linearGradient>\n    <linearGradient id=\"cng-truk-d2\" x2=\"0.35\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#FFAF40\"/>\n      <stop offset=\"1\" stop-color=\"#F06425\"/>\n    </linearGradient>\n  </defs>\n  <rect x=\"1\" y=\"4\" width=\"13\" height=\"13\" rx=\"2.5\" fill=\"url(#cng-truk-d0)\"/>\n  <path d=\"M15 8h3.6q1.2 0 1.8 1.2L23 14v3h-8Z\" fill=\"url(#cng-truk-d2)\"/>\n  <path d=\"M16.5 10h2l1.8 3h-3.8Z\" fill=\"#fff\"/>\n  <circle cx=\"6\" cy=\"17.8\" r=\"3\" fill=\"#25385A\" stroke=\"#fff\" stroke-width=\"1.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <circle cx=\"18\" cy=\"17.8\" r=\"3\" fill=\"#25385A\" stroke=\"#fff\" stroke-width=\"1.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n  <path d=\"M4 8h5\" fill=\"none\" stroke=\"#83E3FF\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>\n</svg>"
  }
 ]

@@ -306,7 +306,8 @@ for _dt in (
 
 # Notifikasi approval: pop-up di layar penyetuju saat Notification Log bertipe Approval dibuat.
 doc_events["Notification Log"] = {"after_insert": "cng_custom.overrides.approval.notifikasi_popup"}
-app_include_js = ["/assets/cng_custom/js/approval_popup.js"]
+# ikon_gradien.js: gradien ikon sidebar CNG (Custom Icon cng-*) agar tampil walau sprite display:none.
+app_include_js = ["/assets/cng_custom/js/approval_popup.js", "/assets/cng_custom/js/ikon_gradien.js"]
 # Tipe Approval tidak dikirim lagi lewat email oleh Notification Log (email, bila nanti dipakai, diatur aturan Notification).
 notification_skip_email_types = ["Approval"]
 
