@@ -27,7 +27,10 @@ Alur (satu tingkat, tanpa batas nilai):
 - Pembuat tetap boleh mengubah field "Allow on Submit" pada dokumen Approved (No. Bukti Potong PI, kontainer DN/PR).
 - Batal dokumen Approved hanya lewat aksi Cancel oleh manager penyetujunya (tombol Cancel bawaan disembunyikan Frappe).
 - Email ke penyetuju mati (send_email_alert 0) sampai Email Account aktif; tugas persetujuan tetap muncul di daftar
-  Workflow Action dan notifikasi penyetuju.
+  Workflow Action. Workflow Frappe tidak mengisi lonceng notifikasi, jadi tiap dokumen diberi Notification (kanal
+  System Notification) "Approval <Dokumen> - Pending Approval": saat state berubah ke Pending Approval, semua user
+  ber-role penyetuju mendapat notifikasi di lonceng (kecuali pengaju sendiri, aturan Frappe). Notifikasinya bertipe
+  "Approval" dan juga muncul sebagai pop-up di layar penyetuju yang sedang membuka ERPNext.
 - Sales Manager diberi hak atas Delivery Note dan Sales Invoice, Purchase Manager atas Purchase Receipt dan Purchase
   Invoice (standarnya tidak punya), supaya bisa Approve / Reject / Cancel.
 - Submit atau Cancel langsung yang melewati alur (API, list view) ditolak oleh overrides/approval.py.
@@ -59,6 +62,29 @@ STATE = {DRAFT: "", MENUNGGU: "Primary", REJECTED: "Danger", APPROVED: "Success"
 STATE_LAMA = [f"Menunggu {p}" for p in ("Sales Manager", "Purchase Manager", "Stock Manager")] + ["Request for Approval"]
 AKSI_LAMA = ["Ajukan"]
 AKSI = (AJUKAN, APPROVE, REJECT, CANCEL)
+
+# Isi notifikasi lonceng untuk penyetuju (Jinja, konteks doc). Subject maks. 140 karakter. Template dirender dengan
+# restrict_globals: _() dan frappe.utils tidak tersedia, frappe.get_fullname tersedia. Panel lonceng hanya menampilkan
+# subject (avatar from_user tanpa nama), jadi nama pengaju (modified_by saat aksi) ditulis di subject.
+FIELD_PIHAK = {"Stock Entry": "stock_entry_type"}  # selain ini: customer_name (penjualan) / supplier_name (pembelian)
+SUBJEK = "{{ frappe.get_fullname(doc.modified_by) }} meminta persetujuan {{ doc.doctype }} {{ doc.name }} – {{ doc.%s }}"
+PESAN = (
+	"<p>{{ doc.doctype }} <b>{{ doc.name }}</b> ({{ doc.%s }}) diajukan oleh "
+	"<b>{{ frappe.get_fullname(doc.modified_by) }}</b> dan menunggu persetujuan Anda (Pending Approval).</p>"
+	"{%% if doc.get('grand_total') %%}<p>Total: {{ doc.get_formatted('grand_total') }}</p>{%% endif %%}"
+	"<p>Buka dokumen lalu pilih Actions → Approve atau Reject.</p>"
+)
+
+
+def _field_pihak(doctype):
+	if doctype in FIELD_PIHAK:
+		return FIELD_PIHAK[doctype]
+	return "customer_name" if ALUR[doctype][0] == "Sales Manager" else "supplier_name"
+
+
+# Notification Log dari aturan di atas bertipe ini; overrides/approval.notifikasi_popup memakai tipe ini untuk
+# memunculkan pop-up di layar penyetuju (public/js/approval_popup.js).
+TIPE_NOTIFIKASI = "Approval"
 
 # Hak tambahan untuk penyetuju yang standarnya tidak punya akses ke dokumennya.
 HAK_PENYETUJU = ("read", "write", "submit", "cancel", "print", "email", "report", "export")
@@ -170,7 +196,41 @@ def pasang():
 	for doctype in ALUR:
 		_pasang_workflow(doctype)
 	_hapus_state_lama()
+	if not frappe.db.exists("Notification Type", TIPE_NOTIFIKASI):
+		frappe.get_doc({"doctype": "Notification Type", "type_name": TIPE_NOTIFIKASI}).insert(ignore_permissions=True)
+	for doctype in ALUR:
+		_pasang_notifikasi(doctype)
 	frappe.db.commit()
+
+
+def nama_notifikasi(doctype):
+	return f"{nama_workflow(doctype)} - {MENUNGGU}"
+
+
+def _pasang_notifikasi(doctype):
+	nama = nama_notifikasi(doctype)
+	data = {
+		"enabled": 1,
+		"channel": "System Notification",
+		"notification_type": TIPE_NOTIFIKASI,
+		"document_type": doctype,
+		"event": "Value Change",
+		"value_changed": "workflow_state",
+		"condition_type": "Python",
+		"condition": f"doc.workflow_state == {MENUNGGU!r}",
+		"subject": SUBJEK % _field_pihak(doctype),
+		"message_type": "HTML",
+		"message": PESAN % _field_pihak(doctype),
+		"recipients": [{"receiver_by_role": ALUR[doctype][0]}],
+	}
+	if frappe.db.exists("Notification", nama):
+		doc = frappe.get_doc("Notification", nama)
+		doc.set("recipients", [])
+		doc.update(data)
+		doc.save(ignore_permissions=True)
+	else:
+		doc = frappe.get_doc({"doctype": "Notification", **data})
+		doc.insert(ignore_permissions=True, set_name=nama)
 
 
 def _hapus_state_lama():

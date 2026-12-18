@@ -286,6 +286,12 @@ for _dt in (
 		_ada = _ev.get(_event) or []
 		_ev[_event] = ([_ada] if isinstance(_ada, str) else _ada) + [f"cng_custom.overrides.approval.{_event}"]
 
+# Notifikasi approval: pop-up di layar penyetuju saat Notification Log bertipe Approval dibuat.
+doc_events["Notification Log"] = {"after_insert": "cng_custom.overrides.approval.notifikasi_popup"}
+app_include_js = ["/assets/cng_custom/js/approval_popup.js"]
+# Tipe Approval tidak dikirim lagi lewat email oleh Notification Log (email, bila nanti dipakai, diatur aturan Notification).
+notification_skip_email_types = ["Approval"]
+
 naming_series_variables = {
 	"BLN": "cng_custom.overrides.penomoran.bulan",
 	"THN": "cng_custom.overrides.penomoran.tahun",

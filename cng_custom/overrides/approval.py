@@ -50,3 +50,24 @@ def _cek(doc, docstatus, kata):
 		frappe.PermissionError,
 		title=_("Perlu Persetujuan"),
 	)
+
+
+def notifikasi_popup(doc, method=None):
+	"""Notification Log bertipe Approval: kirim event realtime ke penyetuju untuk pop-up (public/js/approval_popup.js).
+
+	Event bawaan "notification" tidak membawa isi, jadi pop-up memakai event sendiri.
+	"""
+	from cng_custom.setup.approval import TIPE_NOTIFIKASI
+
+	if doc.type != TIPE_NOTIFIKASI:
+		return
+	frappe.publish_realtime(
+		"cng_approval_popup",
+		{
+			"judul": doc.subject,
+			"document_type": doc.document_type,
+			"document_name": doc.document_name,
+		},
+		user=doc.for_user,
+		after_commit=True,
+	)
