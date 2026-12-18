@@ -17,8 +17,13 @@ frappe.ui.form.on("Payment Entry", {
 		};
 	},
 	refresh(frm) {
+		cng_tombol_hitung_valas(frm);
 		cng_tombol_jurnal_pembayaran(frm);
 	},
+	payment_type: cng_tombol_hitung_valas,
+	party_type: cng_tombol_hitung_valas,
+	paid_from_account_currency: cng_tombol_hitung_valas,
+	paid_to_account_currency: cng_tombol_hitung_valas,
 });
 
 // Accounts: Journal Entry selisih kurs (Exchange Gain Or Loss) tidak ikut di General Ledger bila difilter satu
@@ -55,10 +60,40 @@ function cng_tombol_jurnal_pembayaran(frm) {
 	);
 }
 
+// Accounts: piutang valas (mis. USD) dibayar customer ke rekening IDR, dan customer tidak menyebut berapa valas yang
+// dilunasi. Tombol "Hitung USD dari Rupiah" mengisi Paid Amount = Received Amount (IDR) ÷ Source Exchange Rate,
+// lalu ERPNext membagi ulang alokasi ke invoice (pembayaran sebagian) dan menghitung baris selisih kurs.
+// Sengaja tombol, bukan otomatis: untuk pelunasan penuh Paid Amount harus tetap sisa invoice, dan dari angka Rupiah
+// saja sistem tidak bisa membedakan pelunasan penuh berkurs lain dengan pembayaran sebagian.
+function cng_bisa_hitung_valas(frm) {
+	const d = frm.doc;
+	const rupiah = d.company && frappe.get_doc(":Company", d.company)?.default_currency;
+	return (
+		d.docstatus === 0 &&
+		d.payment_type === "Receive" &&
+		d.party_type === "Customer" &&
+		!!rupiah &&
+		!!d.paid_from_account_currency &&
+		d.paid_from_account_currency !== rupiah &&
+		d.paid_to_account_currency === rupiah
+	);
+}
+
+function cng_tombol_hitung_valas(frm) {
+	if (frm._cng_tombol_valas) {
+		frm.remove_custom_button(frm._cng_tombol_valas);
+		frm._cng_tombol_valas = null;
+	}
+	if (!cng_bisa_hitung_valas(frm)) return;
+	const label = __("Hitung {0} dari Rupiah", [frm.doc.paid_from_account_currency]);
+	frm.add_custom_button(label, () => cng_hitung_valas(frm));
+	frm._cng_tombol_valas = label;
+}
+
 // Accounts: Get Outstanding Invoices mengisi Paid Amount dengan total sisa semua invoice yang diambil. Bila baris
 // invoice dihapus, Paid Amount (dan Received Amount yang masih hasil hitungan otomatis) ikut turun ke total sisa
 // invoice yang tersisa. Hanya untuk penerimaan dari Customer, dan hanya bila Paid Amount masih sama dengan total
-// sebelum baris dihapus: jumlah yang diketik user tidak diubah.
+// sebelum baris dihapus: jumlah yang diketik user atau hasil tombol Hitung USD dari Rupiah tidak diubah.
 function cng_total_sisa(frm) {
 	let positif = 0;
 	let negatif = 0;
@@ -113,6 +148,44 @@ frappe.ui.form.on("Payment Entry Reference", {
 		}, 300);
 	},
 });
+
+async function cng_hitung_valas(frm) {
+	const d = frm.doc;
+	const valas = d.paid_from_account_currency;
+	const rupiah = d.paid_to_account_currency;
+	const kurs = flt(d.source_exchange_rate);
+	if (!flt(d.received_amount) || !kurs) {
+		frappe.msgprint(__("Isi Received Amount ({0}) dan Source Exchange Rate dulu.", [rupiah]));
+		return;
+	}
+	const presisi = frappe.meta.get_field_precision(frappe.meta.get_field("Payment Entry", "paid_amount"), d);
+	const jumlah = flt(flt(d.received_amount) / kurs, presisi);
+	await frm.set_value("paid_amount", jumlah);
+	await frappe.after_ajax();
+
+	const sisa = (d.references || []).reduce((s, r) => s + Math.max(flt(r.outstanding_amount), 0), 0);
+	frappe.show_alert(
+		{
+			message: __("Paid Amount = {0} ÷ {1} = {2}", [
+				format_currency(d.received_amount, rupiah),
+				format_number(kurs, null, 4),
+				format_currency(jumlah, valas),
+			]),
+			indicator: "green",
+		},
+		7
+	);
+	if (sisa && jumlah > flt(sisa, presisi)) {
+		frappe.msgprint({
+			title: __("Melebihi sisa invoice"),
+			indicator: "orange",
+			message: __(
+				"Hasil hitung {0} lebih besar dari sisa invoice {1}. Kelebihannya menjadi uang muka customer (Unallocated Amount). Bila maksudnya pelunasan penuh, isi Paid Amount dengan sisa invoice saja.",
+				[format_currency(jumlah, valas), format_currency(sisa, valas)]
+			),
+		});
+	}
+}
 
 // Baris Deductions or Loss (Add row): Cost Center diisi cost center default Company (CNG hanya punya Main - CNG),
 // dan Amount diisi otomatis bila kelihatan apa yang perlu ditutup:
