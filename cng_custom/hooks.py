@@ -254,7 +254,12 @@ doc_events = {
 }
 
 # Penomoran: Item Code otomatis bila dikosongkan; seri dokumen per bulan dari tanggal dokumen (token BLN, THN, PERIODE, RTR).
-doc_events["Item"] = {"before_insert": "cng_custom.overrides.penomoran.item_before_insert"}
+doc_events["Item"] = {
+	"before_insert": "cng_custom.overrides.penomoran.item_before_insert",
+	# Item Name dirapikan (kode jenis plastik tetap di depan) dan tidak boleh sama dengan item lain; ID tetap Item Code.
+	"before_validate": "cng_custom.overrides.item.before_validate",
+	"validate": "cng_custom.overrides.item.validate",
+}
 # Customer/Supplier Name dirapikan (Title Case bila diketik huruf besar semua, awalan "PT." → "PT") sebelum menjadi ID.
 for _dt in ("Customer", "Supplier"):
 	doc_events[_dt] = {
