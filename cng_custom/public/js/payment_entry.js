@@ -16,7 +16,44 @@ frappe.ui.form.on("Payment Entry", {
 			if (names.length) toggle_reqd(names, mandatory);
 		};
 	},
+	refresh(frm) {
+		cng_tombol_jurnal_pembayaran(frm);
+	},
 });
+
+// Accounts: Journal Entry selisih kurs (Exchange Gain Or Loss) tidak ikut di General Ledger bila difilter satu
+// Voucher No. Tombol "Ledger" bawaan ERPNext (show_general_ledger, dipasang di refresh sebelum handler ini) diganti
+// satu dropdown "Ledger": General Ledger (sama dengan tombol bawaan) dan Jurnal + Selisih Kurs (report Jurnal
+// Pembayaran: Payment Entry ini beserta Journal Entry selisih kursnya).
+function cng_tombol_jurnal_pembayaran(frm) {
+	if (frm.doc.docstatus === 0) return;
+	const grup = __("Ledger");
+	frm.remove_custom_button(grup);
+	frm.add_custom_button(
+		__("General Ledger"),
+		() => {
+			frappe.route_options = {
+				voucher_no: frm.doc.name,
+				from_date: frm.doc.posting_date,
+				to_date: moment(frm.doc.modified).format("YYYY-MM-DD"),
+				company: frm.doc.company,
+				categorize_by: "",
+				show_cancelled_entries: frm.doc.docstatus === 2,
+			};
+			frappe.set_route("query-report", "General Ledger");
+		},
+		grup
+	);
+	if (frm.doc.docstatus !== 1) return;
+	frm.add_custom_button(
+		__("Jurnal + Selisih Kurs"),
+		() => {
+			frappe.route_options = { company: frm.doc.company, payment_entry: frm.doc.name };
+			frappe.set_route("query-report", "Jurnal Pembayaran");
+		},
+		grup
+	);
+}
 
 // Baris Deductions or Loss (Add row): Cost Center diisi cost center default Company (CNG hanya punya Main - CNG),
 // dan Amount diisi otomatis bila kelihatan apa yang perlu ditutup:
