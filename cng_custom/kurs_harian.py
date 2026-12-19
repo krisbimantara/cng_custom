@@ -166,7 +166,8 @@ def _ambil(cur, dari, sampai):
 		tgl = (nilai.get("tgl_subkurslokal") or "")[:10]
 		if not tgl or beli <= 0 or jual <= 0:
 			continue
-		kurs[tgl] = flt((beli + jual) / 2 / satuan, 6)
+		# 2 desimal seperti tampilan kurs di sistem (Currency Exchange presisi 2).
+		kurs[tgl] = flt((beli + jual) / 2 / satuan, 2)
 	return kurs
 
 

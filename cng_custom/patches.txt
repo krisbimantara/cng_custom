@@ -17,3 +17,5 @@ cng_custom.patches.pasang_approval # 2026-12-19 + Purchase Deposit
 cng_custom.patches.rapikan_nama_pihak
 cng_custom.patches.rapikan_item_name
 cng_custom.patches.pasang_akun_purchase_deposit
+cng_custom.patches.presisi_dua_digit
+cng_custom.patches.kurs_dua_digit

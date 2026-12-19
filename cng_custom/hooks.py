@@ -59,6 +59,29 @@ _KOLOM_ITEM_PENJUALAN = {
 	("Sales Invoice Item", "warehouse", "in_list_view"): "0",
 }
 
+# Kurs 2 desimal seperti kurs BI (bawaan ERPNext 9). Field kurs tanpa presisi sendiri sudah ikut Float Precision 2
+# (patch presisi_dua_digit). Field ledger hasil hitungan (GL Entry, Account Closing Balance, Advance Payment Ledger
+# Entry) dan BOM tidak diubah. Faktor konversi UOM tetap 9.
+_KURS_2_DIGIT = {
+	"Currency Exchange": ("exchange_rate",),
+	"Quotation": ("conversion_rate", "plc_conversion_rate"),
+	"Sales Order": ("conversion_rate", "plc_conversion_rate"),
+	"Delivery Note": ("conversion_rate", "plc_conversion_rate"),
+	"Sales Invoice": ("conversion_rate", "plc_conversion_rate"),
+	"POS Invoice": ("conversion_rate", "plc_conversion_rate"),
+	"Blanket Order": ("conversion_rate", "plc_conversion_rate"),
+	"Supplier Quotation": ("conversion_rate", "plc_conversion_rate"),
+	"Purchase Order": ("conversion_rate", "plc_conversion_rate"),
+	"Purchase Receipt": ("conversion_rate", "plc_conversion_rate"),
+	"Purchase Invoice": ("conversion_rate", "plc_conversion_rate"),
+	"Subcontracting Order": ("conversion_rate",),
+	"Payment Entry": ("source_exchange_rate", "target_exchange_rate"),
+	"Journal Entry Account": ("exchange_rate",),
+	"Landed Cost Taxes and Charges": ("exchange_rate",),
+	"Exchange Rate Revaluation Account": ("current_exchange_rate", "new_exchange_rate"),
+	"Tax Withholding Entry": ("conversion_rate",),
+}
+
 # Fixtures: custom fields, property setters, stock entry types and site sidebars owned by this app.
 fixtures = [
 	{"dt": "Custom Field", "filters": [["fieldname", "like", "cng_%"]]},
@@ -69,10 +92,11 @@ fixtures = [
 				"name",
 				"in",
 				[
-					# Rate item pembelian 3 desimal (sebelumnya 6, warisan cng_poc).
+					# Rate item pembelian 2 desimal (sebelumnya 3, awalnya 6 warisan cng_poc).
 					"Purchase Order Item-rate-precision",
 					"Purchase Receipt Item-rate-precision",
 					"Purchase Invoice Item-rate-precision",
+					*[f"{dt}-{f}-precision" for dt, fields in _KURS_2_DIGIT.items() for f in fields],
 					# Buying: sembunyikan Price List (tetap terisi default), Scan Barcode, Is Subcontracted,
 					# Ignore Pricing Rule. Request for Quotation tidak punya keempat field ini; Material Request
 					# tidak punya is_subcontracted / ignore_pricing_rule; Supplier Quotation tidak punya scan_barcode.

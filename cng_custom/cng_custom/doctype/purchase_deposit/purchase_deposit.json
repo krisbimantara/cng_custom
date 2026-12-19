@@ -135,7 +135,7 @@
    "fieldname": "exchange_rate",
    "fieldtype": "Float",
    "label": "Exchange Rate",
-   "precision": "9",
+   "precision": "2",
    "no_copy": 1,
    "read_only": 0,
    "allow_on_submit": 1,
