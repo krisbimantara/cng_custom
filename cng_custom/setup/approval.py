@@ -1,6 +1,6 @@
 """Approval dokumen transaksi (permintaan 18 Des 2026).
 
-Tujuh dokumen harus disetujui manager sebelum berlaku (di-Submit):
+Delapan dokumen harus disetujui manager sebelum berlaku (di-Submit):
 
     Dokumen            Pembuat (Request for Approval) Penyetuju
     Sales Order        Sales User                     Sales Manager
@@ -10,6 +10,7 @@ Tujuh dokumen harus disetujui manager sebelum berlaku (di-Submit):
     Purchase Receipt   Purchase User, Stock User      Purchase Manager
     Purchase Invoice   Accounts User                  Purchase Manager
     Stock Entry        Stock User                     Stock Manager
+    Purchase Deposit  Purchase User                  Purchase Manager   (19 Des 2026)
 
 Alur (satu tingkat, tanpa batas nilai):
 
@@ -52,6 +53,7 @@ ALUR = {
 	"Purchase Receipt": ("Purchase Manager", ["Purchase User", "Stock User"]),
 	"Purchase Invoice": ("Purchase Manager", ["Accounts User"]),
 	"Stock Entry": ("Stock Manager", ["Stock User"]),
+	"Purchase Deposit": ("Purchase Manager", ["Purchase User"]),
 }
 
 DRAFT, MENUNGGU, REJECTED, APPROVED, CANCELLED = "Draft", "Pending Approval", "Rejected", "Approved", "Cancelled"
@@ -67,7 +69,7 @@ AKSI = (AJUKAN, APPROVE, REJECT, CANCEL)
 # Isi notifikasi lonceng untuk penyetuju (Jinja, konteks doc). Subject maks. 140 karakter. Template dirender dengan
 # restrict_globals: _() dan frappe.utils tidak tersedia, frappe.get_fullname tersedia. Panel lonceng hanya menampilkan
 # subject (avatar from_user tanpa nama), jadi nama pengaju (modified_by saat aksi) ditulis di subject.
-FIELD_PIHAK = {"Stock Entry": "stock_entry_type"}  # selain ini: customer_name (penjualan) / supplier_name (pembelian)
+FIELD_PIHAK = {"Stock Entry": "stock_entry_type", "Purchase Deposit": "supplier"}  # selain ini: customer_name (penjualan) / supplier_name (pembelian)
 # Pengaju/penyetuju = modified_by saat aksi workflow. "%s" diganti field pihak (lihat _field_pihak).
 _ORANG = "{{ frappe.get_fullname(doc.modified_by) }}"
 _DOK = "{{ doc.doctype }} {{ doc.name }} – {{ doc.%s }}"

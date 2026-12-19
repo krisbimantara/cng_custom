@@ -207,6 +207,8 @@ doctype_js = {
 	"Payment Request": "public/js/payment_request.js",
 	# Default Required By / Delivery Date = tanggal transaksi + 7 hari (cadangan server: overrides/tanggal_default.py).
 	"Purchase Order": "public/js/tanggal_default.js",
+	# Info Purchase Deposit supplier yang masih terbuka (bisa dipotong ke invoice ini).
+	"Purchase Invoice": "public/js/purchase_deposit_pi.js",
 	# Tombol Create / Get Items From → Pick List / Packing Slip disembunyikan (keduanya tidak dipakai CNG).
 	# Company Bank Account (cng_rekening_bank): default dari Customer, dicetak di Bank Detail SO dan Invoice.
 	"Sales Order": [
@@ -217,6 +219,12 @@ doctype_js = {
 	"Sales Invoice": "public/js/rekening_bank.js",
 	"Delivery Note": "public/js/sembunyi_pick_packing.js",
 	"Material Request": "public/js/sembunyi_pick_packing.js",
+}
+
+# Dashboard (Connections) Purchase Order dan Supplier: dokumen Purchase Deposit.
+override_doctype_dashboards = {
+	"Purchase Order": "cng_custom.overrides.purchase_deposit.dashboard_purchase_order",
+	"Supplier": "cng_custom.overrides.purchase_deposit.dashboard_supplier",
 }
 
 override_doctype_class = {
@@ -260,6 +268,12 @@ doc_events = {
 	},
 }
 
+# Purchase Deposit: jurnal buatannya boleh dibatalkan dari Journal Entry, dokumen depositnya menyesuaikan.
+doc_events["Journal Entry"] = {
+	"before_cancel": "cng_custom.overrides.purchase_deposit.je_before_cancel",
+	"on_cancel": "cng_custom.overrides.purchase_deposit.je_on_cancel",
+}
+
 # Penomoran: Item Code otomatis bila dikosongkan; seri dokumen per bulan dari tanggal dokumen (token BLN, THN, PERIODE, RTR).
 doc_events["Item"] = {
 	"before_insert": "cng_custom.overrides.penomoran.item_before_insert",
@@ -289,7 +303,7 @@ for _dt in ("Sales Order", "Delivery Note", "Sales Invoice"):
 		_ada = _ev.get(_event) or []
 		_ev[_event] = ([_ada] if isinstance(_ada, str) else _ada) + [f"cng_custom.overrides.rekening_bank.{_event}"]
 
-# Approval: Submit/Cancel 7 dokumen hanya lewat aksi workflow (Approve / Cancel), lihat setup/approval.py.
+# Approval: Submit/Cancel 8 dokumen hanya lewat aksi workflow (Approve / Cancel), lihat setup/approval.py.
 for _dt in (
 	"Sales Order",
 	"Delivery Note",
@@ -298,6 +312,7 @@ for _dt in (
 	"Purchase Receipt",
 	"Purchase Invoice",
 	"Stock Entry",
+	"Purchase Deposit",
 ):
 	_ev = doc_events.setdefault(_dt, {})
 	for _event in ("before_submit", "before_cancel"):
