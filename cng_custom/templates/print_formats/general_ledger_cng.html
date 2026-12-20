@@ -1,0 +1,77 @@
+{#-
+	Print format laporan General Ledger CNG: selalu daftar jurnal per voucher (Tanggal, Akun COA + party,
+	Voucher, Debit, Kredit), apa pun filternya. Tata letak sama dengan mode "banyak akun" dari print format
+	ERPNext "Statement of Account" (makro dari erpnext report_print_macros). Untuk rekening koran satu party
+	dengan saldo berjalan pakai Statement of Account (tombol di form Customer/Supplier).
+-#}
+{%- import "erpnext/templates/print_formats/report_print_macros.html" as rp -%}
+{%- set show_company = no_letterhead if no_letterhead is defined else not letter_head -%}
+{%- set parties = (filters.party if filters.party is sequence and filters.party is not string else [filters.party]) | select | list -%}
+{%- set accounts = (filters.account if filters.account is sequence and filters.account is not string else [filters.account]) | select | list -%}
+{%- set party = parties[0] if parties | length == 1 else None -%}
+{%- set account = accounts[0] if accounts | length == 1 else None -%}
+{%- set entries = [] -%}
+{%- for row in data if row is mapping and not row.is_total_row and row.voucher_no -%}
+	{%- set ignore = entries.append(row) -%}
+{%- endfor -%}
+{%- set subject = [rp.short(account, filters.company) if account else None, rp.party_name(filters.party_type, party) if party else None] | select | join(" · ") -%}
+{{ rp.styles() }}
+<div class="rpf">
+	{%- if show_company %}{{ rp.company_header(filters.company) }}{% endif %}
+	{{ rp.head(_("General Ledger"), rp.period(filters.from_date, filters.to_date), subject or None) }}
+	{%- set vouchers = {} %}
+	{%- set order = [] %}
+	{%- for row in entries %}
+	{%- set key = row.posting_date ~ "|" ~ row.voucher_type ~ "|" ~ row.voucher_no %}
+	{%- if key not in vouchers %}
+	{%- set ignore = vouchers.update({key: {"date": row.posting_date, "first": row, "legs": []}}) %}
+	{%- set ignore = order.append(key) %}
+	{%- endif %}
+	{%- set ignore = vouchers[key]["legs"].append(row) %}
+	{%- endfor %}
+	<table class="rpf-grid rpf-vouchers">
+		<colgroup><col style="width: 80px"><col><col style="width: 140px"><col style="width: 110px"><col style="width: 110px"></colgroup>
+		<thead>
+			<tr>
+				<th>{{ _("Date") }}</th>
+				<th>{{ _("Account") }}</th>
+				<th>{{ _("Voucher") }}</th>
+				<th class="num">{{ _("Debit") }}</th>
+				<th class="num">{{ _("Credit") }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{%- for key in order %}
+			{%- set voucher = vouchers[key] %}
+			{%- for leg in voucher.legs | sort(attribute="credit") %}
+			<tr class="{{ 'voucher' if loop.first else 'leg' }}">
+				<td class="nowrap">{% if loop.first %}{{ rp.date(voucher.date) }}{% endif %}</td>
+				<td>
+					{{ rp.short(leg.account, filters.company) }}
+					{%- if leg.party %} <span class="muted">· {{ (leg.party_name or leg.party) | e }}</span>{% endif %}
+				</td>
+				<td class="clip">
+					{%- if loop.first %}{{ rp.vch_type(voucher.first) }}{% if loop.last %} <span class="muted">{{ voucher.first.voucher_no | e }}</span>{% endif %}
+					{%- elif loop.index == 2 %}<span class="muted">{{ voucher.first.voucher_no | e }}</span>
+					{%- endif %}
+					{%- if filters.show_remarks and voucher.first.remarks and loop.index == [voucher.legs | length, 2] | min %}<div class="note narration">{{ voucher.first.remarks | e }}</div>{% endif %}
+				</td>
+				<td class="num">{{ rp.money(leg.debit) }}</td>
+				<td class="num">{{ rp.money(leg.credit) }}</td>
+			</tr>
+			{%- endfor %}
+			{%- else %}
+			<tr><td colspan="5" class="rpf-empty">{{ _("No transactions in this period") }}</td></tr>
+			{%- endfor %}
+			{%- if order %}
+			<tr class="total">
+				<td></td>
+				<td colspan="2">{{ _("Total") }} · {{ (_("{0} voucher") if order | length == 1 else _("{0} vouchers")).format(order | length) }}</td>
+				<td class="num"><span class="double">{{ rp.money(entries | map(attribute="debit") | map("float") | sum) }}</span></td>
+				<td class="num"><span class="double">{{ rp.money(entries | map(attribute="credit") | map("float") | sum) }}</span></td>
+			</tr>
+			{%- endif %}
+		</tbody>
+	</table>
+	{{ rp.footnote() }}
+</div>

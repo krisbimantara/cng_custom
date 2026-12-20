@@ -243,6 +243,9 @@ doctype_js = {
 	"Sales Invoice": "public/js/rekening_bank.js",
 	"Delivery Note": "public/js/sembunyi_pick_packing.js",
 	"Material Request": "public/js/sembunyi_pick_packing.js",
+	# Tombol View → Statement of Account: pilih periode, langsung cetak rekening koran party (General Ledger).
+	"Customer": "public/js/statement_of_account.js",
+	"Supplier": "public/js/statement_of_account.js",
 }
 
 # Dashboard (Connections) Purchase Order dan Supplier: dokumen Purchase Deposit.
@@ -261,7 +264,12 @@ override_doctype_class = {
 # initial_config (step_kop) memasangnya lagi; site lama lewat patch pasang_letter_head_cng.
 after_install = "cng_custom.setup.kop.pasang"
 # Keterangan kontainer di print format bawaan ERPNext Purchase Invoice Classic, dipasang lagi setiap migrate.
-after_migrate = ["cng_custom.setup.keterangan_kontainer.pasang", "cng_custom.setup.ikon_sidebar.pasang"]
+# Print format default laporan General Ledger = General Ledger CNG (daftar jurnal per voucher).
+after_migrate = [
+	"cng_custom.setup.keterangan_kontainer.pasang",
+	"cng_custom.setup.ikon_sidebar.pasang",
+	"cng_custom.setup.print_laporan.pasang",
+]
 
 doc_events = {
 	"Stock Entry": {
