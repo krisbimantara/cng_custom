@@ -333,5 +333,19 @@
   "allow_on_submit": 0,
   "no_copy": 0,
   "print_hide": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Payment Entry-cng_hitung_valas",
+  "dt": "Payment Entry",
+  "module": "CNG Custom",
+  "fieldname": "cng_hitung_valas",
+  "fieldtype": "Button",
+  "label": "Hitung Valas dari Rupiah",
+  "insert_after": "received_amount",
+  "hidden": 1,
+  "print_hide": 1,
+  "no_copy": 1,
+  "is_system_generated": 0
  }
 ]
