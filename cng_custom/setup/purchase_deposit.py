@@ -30,7 +30,9 @@ AKUN_BEBAN = ("600042", "Beban Klaim Kontainer", "6000")
 
 
 def _company():
-	return frappe.db.get_single_value("Global Defaults", "default_company") or frappe.get_all("Company", pluck="name")[0]
+	return frappe.db.get_single_value("Global Defaults", "default_company") or next(
+		iter(frappe.get_all("Company", pluck="name", order_by="creation")), None
+	)
 
 
 def _parent(company, nomor):
@@ -66,15 +68,27 @@ def _rencana(company):
 
 
 def run(apply=0):
+	"""Aman dipanggil dari patch di site mana pun: tanpa Company, atau tanpa akun induk (1105 / 6000), akun yang
+	bersangkutan dilewati dengan pesan, tidak error. Setelah Company dan COA ada, jalankan lagi perintah di atas."""
 	company = _company()
+	if not company:
+		print("Purchase Deposit: belum ada Company, akun Uang Jaminan Kontainer / Beban Klaim Kontainer dilewati.")
+		return
 	hasil = []
+	akan_dibuat = set()  # nomor akun grup yang dibuat di dry-run, supaya anak-anaknya tidak dianggap tanpa induk
 	for r in _rencana(company):
 		ada = frappe.db.get_value("Account", {"company": company, "account_number": r["account_number"]}, "name")
 		if ada:
 			hasil.append(f"ada     {ada}")
 			continue
+		induk = _parent(company, r["parent"])
+		if not induk and r["parent"] not in akan_dibuat:
+			hasil.append(f"lewati  {r['account_number']} - {r['account_name']}: akun induk {r['parent']} tidak ada")
+			continue
 		if not int(apply):
 			hasil.append(f"dibuat  {r['account_number']} - {r['account_name']}")
+			if r["is_group"]:
+				akan_dibuat.add(r["account_number"])
 			continue
 		acc = frappe.get_doc(
 			{
@@ -82,7 +96,7 @@ def run(apply=0):
 				"company": company,
 				"account_number": r["account_number"],
 				"account_name": r["account_name"],
-				"parent_account": _parent(company, r["parent"]),
+				"parent_account": induk,
 				"is_group": r["is_group"],
 				"root_type": r["root_type"],
 				"account_currency": r["currency"],
@@ -91,7 +105,7 @@ def run(apply=0):
 		hasil.append(f"dibuat  {acc.name}")
 	if int(apply):
 		frappe.db.commit()
-	print(("APPLY" if int(apply) else "DRY-RUN") + "\n" + "\n".join(hasil))
+	print(("APPLY" if int(apply) else "DRY-RUN") + f" ({company})\n" + "\n".join(hasil))
 
 
 BANK = "1101072 - MAYBANK USD - CNG"
