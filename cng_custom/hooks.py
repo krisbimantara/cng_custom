@@ -335,7 +335,7 @@ for _dt in ("Sales Order", "Delivery Note", "Sales Invoice"):
 		_ada = _ev.get(_event) or []
 		_ev[_event] = ([_ada] if isinstance(_ada, str) else _ada) + [f"cng_custom.overrides.rekening_bank.{_event}"]
 
-# Approval: Submit/Cancel 8 dokumen hanya lewat aksi workflow (Approve / Cancel), lihat setup/approval.py.
+# Approval: Submit/Cancel 7 dokumen hanya lewat aksi workflow (Approve / Cancel), lihat setup/approval.py.
 for _dt in (
 	"Sales Order",
 	"Delivery Note",
@@ -344,7 +344,6 @@ for _dt in (
 	"Purchase Receipt",
 	"Purchase Invoice",
 	"Stock Entry",
-	"Purchase Deposit",
 ):
 	_ev = doc_events.setdefault(_dt, {})
 	for _event in ("before_submit", "before_cancel"):

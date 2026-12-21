@@ -108,6 +108,25 @@ def run(apply=0):
 	print(("APPLY" if int(apply) else "DRY-RUN") + f" ({company})\n" + "\n".join(hasil))
 
 
+# Accounts juga membuat Purchase Deposit (21 Des 2026), jadi perlu membaca Purchase Order (memilih PO di form,
+# membuka PO dari link). Standar ERPNext tidak memberi Accounts hak apa pun atas Purchase Order. Baca saja.
+HAK_PO = ("select", "read", "report", "print")
+ROLE_ACCOUNTS = ("Accounts User", "Accounts Manager")
+
+
+def pasang_hak_po():
+	"""Idempoten. Custom DocPerm pertama menyalin hak standar Purchase Order dulu, jadi role lain tidak berubah."""
+	from frappe.permissions import add_permission, setup_custom_perms, update_permission_property
+
+	setup_custom_perms("Purchase Order")
+	for role in ROLE_ACCOUNTS:
+		if not frappe.db.exists("Custom DocPerm", {"parent": "Purchase Order", "role": role, "permlevel": 0}):
+			add_permission("Purchase Order", role, 0)
+		for hak in HAK_PO:
+			update_permission_property("Purchase Order", role, 0, hak, 1, validate=False)
+	frappe.clear_cache(doctype="Purchase Order")
+
+
 BANK = "1101072 - MAYBANK USD - CNG"
 BANK_IDR = "1101031 - OCBC NISP CAKRA IDR - CNG"
 JAM = "11051302 - Uang Jaminan Kontainer USD - CNG"
@@ -160,13 +179,10 @@ def uji(purchase_invoice="PI.2026.06.00028", po_sumber="PUR-ORD-06-2026-0001"):
 		j = frappe.get_doc(dict(doctype="Purchase Deposit", purchase_order=po.name, grand_total=1500))
 		j.insert()
 		print("1. Draft", j.name, j.status, j.supplier, j.currency, j.supplier_account_currency, j.deposit_account, "rate draft", j.exchange_rate)
-		_harap_gagal("Purchase User submit langsung", lambda: frappe.get_doc("Purchase Deposit", j.name).submit())
-		apply_workflow(frappe.get_doc("Purchase Deposit", j.name), "Request for Approval")
-		print("2.", frappe.db.get_value("Purchase Deposit", j.name, ["workflow_state", "status"]))
-
+		frappe.get_doc("Purchase Deposit", j.name).submit()  # Submit biasa, tanpa approval
+		print("2-3. Submit oleh Purchase User:", frappe.db.get_value("Purchase Deposit", j.name, ["status", "docstatus"]))
+		_harap_gagal("Purchase User bayar", lambda: frappe.get_doc("Purchase Deposit", j.name).pay(BANK))
 		frappe.set_user(pm)
-		apply_workflow(frappe.get_doc("Purchase Deposit", j.name), "Approve")
-		print("3.", frappe.db.get_value("Purchase Deposit", j.name, ["workflow_state", "status", "docstatus"]))
 		_harap_gagal("Purchase Manager bayar", lambda: frappe.get_doc("Purchase Deposit", j.name).pay(BANK))
 
 		frappe.set_user(ac)
@@ -195,8 +211,8 @@ def uji(purchase_invoice="PI.2026.06.00028", po_sumber="PUR-ORD-06-2026-0001"):
 		frappe.get_doc("Journal Entry", hangus_je).cancel()
 		d.reload(); print("8. Cancel jurnal forfeit ->", d.status, "outstanding", d.outstanding_amount, "baris", len(d.settlements))
 
-		frappe.set_user(pm)
-		_harap_gagal("Cancel deposit yang sudah dibayar", lambda: apply_workflow(frappe.get_doc("Purchase Deposit", j.name), "Cancel"))
+		frappe.set_user(pu)
+		_harap_gagal("Cancel deposit yang sudah dibayar", lambda: frappe.get_doc("Purchase Deposit", j.name).cancel())
 
 		# PO Completed ditolak
 		frappe.set_user("Administrator")
@@ -208,8 +224,16 @@ def uji(purchase_invoice="PI.2026.06.00028", po_sumber="PUR-ORD-06-2026-0001"):
 		frappe.set_user(pu)
 		j2 = frappe.get_doc(dict(doctype="Purchase Deposit", purchase_order=po.name, grand_total=250)).insert()
 		print("9. Pengajuan kedua dari PO yang sama:", j2.name, j2.status)
+		j2.submit(); j2.cancel()
+		print("10. Submit lalu Cancel deposit yang belum dibayar (Purchase User):", j2.status, j2.docstatus)
+		frappe.set_user(ac)
+		j3 = frappe.get_doc(dict(doctype="Purchase Deposit", purchase_order=po.name, grand_total=100)).insert()
+		j3.submit()
+		print("11. Accounts User buat + Submit:", j3.name, j3.status, j3.docstatus)
+		print("    Accounts User baca PO:", frappe.has_permission("Purchase Order", "read", po.name),
+			"| select:", frappe.has_permission("Purchase Order", "select"),
+			"| write:", frappe.has_permission("Purchase Order", "write", po.name))
 		frappe.set_user("Administrator")
-		print("   Notifikasi:", frappe.get_all("Notification Log", filters={"document_name": j.name}, pluck="subject"))
 	except Exception:
 		import traceback
 

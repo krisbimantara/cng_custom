@@ -258,7 +258,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-19 17:00:00.000000",
+ "modified": "2026-12-21 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "CNG Custom",
  "name": "Purchase Deposit",
@@ -274,7 +274,10 @@
    "share": 1,
    "create": 1,
    "write": 1,
-   "delete": 1
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
   },
   {
    "role": "Purchase Manager",
@@ -299,7 +302,12 @@
    "export": 1,
    "email": 1,
    "share": 1,
-   "write": 1
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
   },
   {
    "role": "Accounts Manager",
@@ -309,7 +317,12 @@
    "export": 1,
    "email": 1,
    "share": 1,
-   "write": 1
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
   },
   {
    "role": "System Manager",

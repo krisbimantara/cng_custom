@@ -1,4 +1,4 @@
-"""Workflow approval dokumen (SO, DN, SI, PO, PR, PI, Stock Entry, Purchase Deposit) ke Sales/Purchase/Stock Manager dan hak
+"""Workflow approval dokumen (SO, DN, SI, PO, PR, PI, Stock Entry) ke Sales/Purchase/Stock Manager dan hak
 penyetuju atas DN/SI/PR/PI, plus notifikasi lonceng Pending Approval ke penyetuju. Lihat
 cng_custom/setup/approval.py. Idempoten.
 """

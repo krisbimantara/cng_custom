@@ -4,8 +4,8 @@
 
 Alur:
   Purchase User membuat pengajuan dari Purchase Order (PO sudah disetujui, belum Completed / Closed; satu PO boleh
-  beberapa pengajuan), satu nilai total, lalu Request for Approval. Purchase Manager Approve (= Submit, workflow
-  "Approval Purchase Deposit", lihat setup/approval.py). Accounts lalu menjalankan:
+  beberapa pengajuan), satu nilai total, lalu Submit biasa (tanpa approval sejak 21 Des 2026; Purchase User /
+  Purchase Manager / Accounts User / Accounts Manager). Accounts lalu menjalankan:
 
     Pay Deposit         Bank Entry   Dr Deposit Account (party Supplier)            Cr Bank
     Receive Refund      Bank Entry   Dr Bank                                        Cr Deposit Account
@@ -157,7 +157,7 @@ class PurchaseDeposit(Document):
 		if not set(ROLE_ACCOUNTS) & set(frappe.get_roles()):
 			frappe.throw(_("Hanya Accounts yang bisa memproses pembayaran deposit."), frappe.PermissionError)
 		if self.docstatus != 1:
-			frappe.throw(_("Deposit harus disetujui (Approved) dulu."))
+			frappe.throw(_("Deposit harus di-Submit dulu."))
 		if perlu_dibayar and not self.payment_journal_entry:
 			frappe.throw(_("Deposit belum dibayar."))
 		if not perlu_dibayar and self.payment_journal_entry:
