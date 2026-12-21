@@ -19,3 +19,4 @@ cng_custom.patches.rapikan_item_name
 cng_custom.patches.pasang_akun_purchase_deposit
 cng_custom.patches.presisi_dua_digit
 cng_custom.patches.kurs_dua_digit
+cng_custom.patches.pasang_hak_employee

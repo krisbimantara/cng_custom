@@ -950,6 +950,21 @@ def step_payment_request(ctx):
 		prq.pasang_hak()
 
 
+def step_karyawan(ctx):
+	"""Master Employee dikelola Accounts: hak baca/ubah/buat (lihat setup/karyawan.py)."""
+	from cng_custom.setup import karyawan
+
+	b = "Employee"
+	kurang = dict(karyawan.kurang())
+	for role, hak in karyawan.HAK.items():
+		if role in kurang:
+			ctx.add(b, f"Hak {role}", "KURANG", "belum: " + ", ".join(kurang[role]))
+		else:
+			ctx.add(b, f"Hak {role}", "OK", ", ".join(hak))
+	if ctx.write and kurang:
+		karyawan.pasang()
+
+
 STEPS = [
 	step_preflight,
 	step_settings,
@@ -964,6 +979,7 @@ STEPS = [
 	step_bank_account,
 	step_mode_of_payment,
 	step_payment_request,
+	step_karyawan,
 	step_kop,
 ]
 
