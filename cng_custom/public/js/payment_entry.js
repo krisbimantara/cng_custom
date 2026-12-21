@@ -32,37 +32,26 @@ frappe.ui.form.on("Payment Entry", {
 });
 
 // Accounts: Journal Entry selisih kurs (Exchange Gain Or Loss) tidak ikut di General Ledger bila difilter satu
-// Voucher No. Tombol "Ledger" bawaan ERPNext (show_general_ledger, dipasang di refresh sebelum handler ini) diganti
-// satu dropdown "Ledger": General Ledger (sama dengan tombol bawaan) dan Jurnal + Selisih Kurs (report Jurnal
-// Pembayaran: Payment Entry ini beserta Journal Entry selisih kursnya).
+// Voucher No. Bila Payment Entry ini punya Journal Entry selisih kurs, tombol "Ledger" bawaan ERPNext
+// (show_general_ledger, dipasang di refresh sebelum handler ini) diganti satu tombol "Jurnal" yang membuka report
+// Jurnal Pembayaran (Payment Entry ini beserta Journal Entry selisih kursnya). Tanpa selisih kurs, atau dokumen
+// Cancelled, tombol Ledger bawaan tetap dipakai.
 function cng_tombol_jurnal_pembayaran(frm) {
-	if (frm.doc.docstatus === 0) return;
-	const grup = __("Ledger");
-	frm.remove_custom_button(grup);
-	frm.add_custom_button(
-		__("General Ledger"),
-		() => {
-			frappe.route_options = {
-				voucher_no: frm.doc.name,
-				from_date: frm.doc.posting_date,
-				to_date: moment(frm.doc.modified).format("YYYY-MM-DD"),
-				company: frm.doc.company,
-				categorize_by: "",
-				show_cancelled_entries: frm.doc.docstatus === 2,
-			};
-			frappe.set_route("query-report", "General Ledger");
-		},
-		grup
-	);
 	if (frm.doc.docstatus !== 1) return;
-	frm.add_custom_button(
-		__("Jurnal + Selisih Kurs"),
-		() => {
-			frappe.route_options = { company: frm.doc.company, payment_entry: frm.doc.name };
-			frappe.set_route("query-report", "Jurnal Pembayaran");
-		},
-		grup
-	);
+	const nama = frm.doc.name;
+	frappe
+		.xcall("cng_custom.cng_custom.report.jurnal_pembayaran.jurnal_pembayaran.ada_selisih_kurs", {
+			payment_entry: nama,
+		})
+		.then((ada) => {
+			if (!ada || frm.doc.name !== nama || frm.doc.docstatus !== 1) return;
+			frm.remove_custom_button(__("Ledger"));
+			frm.remove_custom_button(__("Jurnal"));
+			frm.add_custom_button(__("Jurnal"), () => {
+				frappe.route_options = { company: frm.doc.company, payment_entry: nama };
+				frappe.set_route("query-report", "Jurnal Pembayaran");
+			});
+		});
 }
 
 // Accounts: piutang valas (mis. USD) dibayar customer ke rekening IDR, dan customer tidak menyebut berapa valas yang

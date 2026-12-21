@@ -18,6 +18,22 @@ from frappe.utils import getdate
 JE_SELISIH_KURS = "Exchange Gain Or Loss"
 
 
+@frappe.whitelist()
+def ada_selisih_kurs(payment_entry):
+	"""True bila Payment Entry punya Journal Entry selisih kurs (untuk tombol Jurnal di form Payment Entry)."""
+	frappe.has_permission("Payment Entry", "read", payment_entry, throw=True)
+	return bool(
+		frappe.db.sql(
+			"""select 1 from `tabJournal Entry Account` jea
+			join `tabJournal Entry` je on je.name = jea.parent
+			where je.docstatus = 1 and je.voucher_type = %s
+				and jea.reference_type = 'Payment Entry' and jea.reference_name = %s
+			limit 1""",
+			(JE_SELISIH_KURS, payment_entry),
+		)
+	)
+
+
 def execute(filters=None):
 	return JurnalPembayaran(frappe._dict(filters or {})).run()
 

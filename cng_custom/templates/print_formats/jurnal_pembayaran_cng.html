@@ -1,0 +1,73 @@
+{#-
+	Print format laporan Jurnal Pembayaran CNG: tata letak sama dengan General Ledger CNG (daftar jurnal per
+	voucher: Tanggal, Akun COA + party, Voucher, Debit, Kredit). Urutan mengikuti report: setiap Payment Entry
+	langsung disusul Journal Entry selisih kursnya.
+-#}
+{%- import "erpnext/templates/print_formats/report_print_macros.html" as rp -%}
+{%- set show_company = no_letterhead if no_letterhead is defined else not letter_head -%}
+{%- set entries = [] -%}
+{%- for row in data if row is mapping and row.voucher_no -%}
+	{%- set ignore = entries.append(row) -%}
+{%- endfor -%}
+{%- set subject = filters.payment_entry or (rp.party_name(filters.party_type, filters.party) if filters.party_type and filters.party else None) -%}
+{%- set period = rp.period(filters.from_date, filters.to_date) if filters.from_date and filters.to_date and not filters.payment_entry else (rp.date(entries[0].posting_date) if entries else "") -%}
+{{ rp.styles() }}
+<div class="rpf">
+	{%- if show_company %}{{ rp.company_header(filters.company) }}{% endif %}
+	{{ rp.head(_("Jurnal Pembayaran"), period, subject or None) }}
+	{%- set vouchers = {} %}
+	{%- set order = [] %}
+	{%- for row in entries %}
+	{%- set key = row.pembayaran ~ "|" ~ row.voucher_type ~ "|" ~ row.voucher_no %}
+	{%- if key not in vouchers %}
+	{%- set ignore = vouchers.update({key: {"date": row.posting_date, "first": row, "legs": []}}) %}
+	{%- set ignore = order.append(key) %}
+	{%- endif %}
+	{%- set ignore = vouchers[key]["legs"].append(row) %}
+	{%- endfor %}
+	<table class="rpf-grid rpf-vouchers">
+		<colgroup><col style="width: 80px"><col><col style="width: 140px"><col style="width: 110px"><col style="width: 110px"></colgroup>
+		<thead>
+			<tr>
+				<th>{{ _("Date") }}</th>
+				<th>{{ _("Account") }}</th>
+				<th>{{ _("Voucher") }}</th>
+				<th class="num">{{ _("Debit") }}</th>
+				<th class="num">{{ _("Credit") }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{%- for key in order %}
+			{%- set voucher = vouchers[key] %}
+			{%- set jenis = "Selisih Kurs" if voucher.first.voucher_type == "Journal Entry" and voucher.first.voucher_subtype == "Exchange Gain Or Loss" else rp.vch_type(voucher.first) %}
+			{%- for leg in voucher.legs %}
+			<tr class="{{ 'voucher' if loop.first else 'leg' }}">
+				<td class="nowrap">{% if loop.first %}{{ rp.date(voucher.date) }}{% endif %}</td>
+				<td>
+					{{ rp.short(leg.account, filters.company) }}
+					{%- if leg.party %} <span class="muted">· {{ rp.party_name(leg.party_type, leg.party) }}</span>{% endif %}
+				</td>
+				<td class="clip">
+					{%- if loop.first %}{{ jenis }}{% if loop.last %} <span class="muted">{{ voucher.first.voucher_no | e }}</span>{% endif %}
+					{%- elif loop.index == 2 %}<span class="muted">{{ voucher.first.voucher_no | e }}</span>
+					{%- endif %}
+				</td>
+				<td class="num">{{ rp.money(leg.debit) }}</td>
+				<td class="num">{{ rp.money(leg.credit) }}</td>
+			</tr>
+			{%- endfor %}
+			{%- else %}
+			<tr><td colspan="5" class="rpf-empty">{{ _("No transactions in this period") }}</td></tr>
+			{%- endfor %}
+			{%- if order %}
+			<tr class="total">
+				<td></td>
+				<td colspan="2">{{ _("Total") }} · {{ (_("{0} voucher") if order | length == 1 else _("{0} vouchers")).format(order | length) }}</td>
+				<td class="num"><span class="double">{{ rp.money(entries | map(attribute="debit") | select | map("float") | sum) }}</span></td>
+				<td class="num"><span class="double">{{ rp.money(entries | map(attribute="credit") | select | map("float") | sum) }}</span></td>
+			</tr>
+			{%- endif %}
+		</tbody>
+	</table>
+	{{ rp.footnote() }}
+</div>

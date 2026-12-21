@@ -1,4 +1,5 @@
-"""Print format default laporan General Ledger = "General Ledger CNG" (daftar jurnal per voucher).
+"""Print format default laporan General Ledger = "General Ledger CNG" (daftar jurnal per voucher), dan
+Jurnal Pembayaran = "Jurnal Pembayaran CNG" (tata letak sama, per pembayaran + jurnal selisih kursnya).
 
 Report General Ledger milik ERPNext; kolom default_print_format tidak ditimpa saat sync ERPNext, tetapi hook
 ini (after_migrate) tetap memasangnya lagi supaya site baru dan hasil restore ikut. Kolom modified tidak diubah.
@@ -8,7 +9,7 @@ Statement of Account di form Customer/Supplier (public/js/statement_of_account.j
 
 import frappe
 
-DEFAULT_PRINT_FORMAT = {"General Ledger": "General Ledger CNG"}
+DEFAULT_PRINT_FORMAT = {"General Ledger": "General Ledger CNG", "Jurnal Pembayaran": "Jurnal Pembayaran CNG"}
 
 
 def pasang():
