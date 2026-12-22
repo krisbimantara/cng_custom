@@ -43,6 +43,12 @@
 					},
 				}),
 			},
+			{
+				fieldname: "bersisa",
+				label: __("Hanya yang bersisa"),
+				fieldtype: "Check",
+				default: 0,
+			},
 		],
 	};
 })();

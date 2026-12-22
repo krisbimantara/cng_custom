@@ -2,15 +2,16 @@
 
 ERPNext tanpa HRMS tidak punya laporan ini, dan Accounts Receivable sengaja membuang party Employee. Data diambil
 dari Payment Ledger Entry party Employee: kasbon adalah voucher yang mendebit akun kasbon (mis. 110319 Piutang
-Karyawan) atas namanya sendiri. Baris pertanggungjawaban / pengembalian (kredit dengan Reference ke kasbon) dan
-kredit tanpa Reference bukan kasbon, jadi tidak tampil.
+Karyawan) atas namanya sendiri. Pertanggungjawaban, pengembalian, dan potongan gaji (kredit dengan Reference ke
+kasbon) tidak tampil sebagai baris, tetapi mengurangi kolom Sisa kasbonnya sampai Per Tanggal. Kredit tanpa Reference
+tidak bisa dikaitkan ke kasbon mana pun, jadi tidak mengurangi Sisa. Sisa minus = dipotong melebihi kasbonnya.
 """
 
 from collections import OrderedDict
 
 import frappe
 from frappe import _
-from frappe.utils import flt, getdate, today
+from frappe.utils import cint, flt, getdate, today
 
 
 def execute(filters=None):
@@ -34,14 +35,20 @@ class AdvanceKaryawan:
 		ple = frappe.qb.DocType("Payment Ledger Entry")
 		q = (
 			frappe.qb.from_(ple)
-			.select(ple.posting_date, ple.account, ple.party, ple.voucher_type, ple.voucher_no, ple.amount)
+			.select(
+				ple.posting_date,
+				ple.account,
+				ple.party,
+				ple.voucher_type,
+				ple.voucher_no,
+				ple.against_voucher_type,
+				ple.against_voucher_no,
+				ple.amount,
+			)
 			.where(ple.company == self.f.company)
 			.where(ple.party_type == "Employee")
 			.where(ple.delinked == 0)
 			.where(ple.posting_date <= self.tanggal)
-			# hanya baris voucher kasbon itu sendiri, bukan penyelesaian yang di-Reference ke kasbon
-			.where(ple.voucher_type == ple.against_voucher_type)
-			.where(ple.voucher_no == ple.against_voucher_no)
 			.orderby(ple.posting_date)
 			.orderby(ple.creation)
 		)
@@ -55,18 +62,25 @@ class AdvanceKaryawan:
 		kasbon = OrderedDict()
 		for e in ple:
 			row = kasbon.setdefault(
-				(e.voucher_type, e.voucher_no, e.party, e.account),
+				(e.against_voucher_type, e.against_voucher_no, e.party, e.account),
 				frappe._dict(
 					posting_date=e.posting_date,
-					voucher_type=e.voucher_type,
-					voucher_no=e.voucher_no,
+					voucher_type=e.against_voucher_type,
+					voucher_no=e.against_voucher_no,
 					employee=e.party,
 					kasbon=0.0,
+					sisa=0.0,
 				),
 			)
-			row.kasbon += flt(e.amount)
+			row.sisa += flt(e.amount)
+			if (e.voucher_type, e.voucher_no) == (e.against_voucher_type, e.against_voucher_no):
+				# baris voucher kasbon itu sendiri; baris lain adalah penyelesaian yang di-Reference ke kasbon
+				row.posting_date = e.posting_date
+				row.kasbon += flt(e.amount)
 
 		rows = [r for r in kasbon.values() if flt(r.kasbon, 2) > 0]
+		if cint(self.f.bersisa):
+			rows = [r for r in rows if flt(r.sisa, 2) > 0]
 		karyawan = self.info_karyawan({r.employee for r in rows})
 		keterangan = self.info_voucher(rows)
 		currency = frappe.get_cached_value("Company", self.f.company, "default_currency")
@@ -80,6 +94,7 @@ class AdvanceKaryawan:
 				department=emp.get("department"),
 				keterangan=keterangan.get((r.voucher_type, r.voucher_no)),
 				kasbon=flt(r.kasbon, 2),
+				sisa=flt(r.sisa, 2),
 				currency=currency,
 			)
 			hasil.append(r)
@@ -124,6 +139,7 @@ class AdvanceKaryawan:
 			{"label": _("Departemen"), "fieldname": "department", "fieldtype": "Link", "options": "Department", "width": 140},
 			{"label": _("Keterangan"), "fieldname": "keterangan", "fieldtype": "Data", "width": 340},
 			{"label": _("Kasbon"), "fieldname": "kasbon", "fieldtype": "Currency", "options": "currency", "width": 150},
+			{"label": _("Sisa"), "fieldname": "sisa", "fieldtype": "Currency", "options": "currency", "width": 150},
 			{"label": _("Voucher Type"), "fieldname": "voucher_type", "fieldtype": "Data", "hidden": 1},
 			{"label": _("Currency"), "fieldname": "currency", "fieldtype": "Link", "options": "Currency", "hidden": 1},
 		]
