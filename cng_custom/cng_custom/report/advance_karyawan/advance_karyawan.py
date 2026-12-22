@@ -48,6 +48,8 @@ class AdvanceKaryawan:
 			.where(ple.company == self.f.company)
 			.where(ple.party_type == "Employee")
 			.where(ple.delinked == 0)
+			# akun Payable party Employee adalah utang ke karyawan, bukan kasbon
+			.where(ple.account_type == "Receivable")
 			.where(ple.posting_date <= self.tanggal)
 			.orderby(ple.posting_date)
 			.orderby(ple.creation)
@@ -68,6 +70,7 @@ class AdvanceKaryawan:
 					voucher_type=e.against_voucher_type,
 					voucher_no=e.against_voucher_no,
 					employee=e.party,
+					account=e.account,
 					kasbon=0.0,
 					sisa=0.0,
 				),
